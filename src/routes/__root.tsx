@@ -114,6 +114,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "shortcut icon", href: "/favicon.ico" },
       { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/site.webmanifest" },
+      { rel: "preload", as: "style", href: appCss },
       { rel: "stylesheet", href: appCss },
       // Performance hints — Google Maps preconnect
       { rel: "preconnect", href: "https://maps.googleapis.com" },
@@ -149,7 +150,18 @@ function RootShell({ children }: { children: React.ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
-        {/* Google Analytics — async so it never blocks rendering */}
+        <style
+          dangerouslySetInnerHTML={{
+            __html: `body{margin:0;background:#ffffff;color:#111827;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;}`,
+          }}
+        />
+        {/* Microsoft Clarity is injected after hydration via RootComponent useEffect — see below */}
+        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: envScript }} />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+        {/* Google Analytics — loaded after body/scripts so it never competes with First Paint */}
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-LQ2MM2T7DK" />
         <script
           dangerouslySetInnerHTML={{
@@ -161,12 +173,6 @@ function RootShell({ children }: { children: React.ReactNode }) {
             `,
           }}
         />
-        {/* Microsoft Clarity is injected after hydration via RootComponent useEffect — see below */}
-        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: envScript }} />
-      </head>
-      <body>
-        {children}
-        <Scripts />
       </body>
     </html>
   );

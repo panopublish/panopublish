@@ -162,6 +162,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const userId = session?.user?.id;
     if (!userId) return;
+    if (typeof window !== "undefined" && localStorage.getItem("google_connected") !== null) {
+      return;
+    }
     let isMounted = true;
     import("@/integrations/supabase/client").then(({ supabase }) => {
       supabase
