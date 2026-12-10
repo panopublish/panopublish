@@ -1771,7 +1771,7 @@ export const getDashboardData = createServerFn({ method: "POST" })
         db.prepare("SELECT COUNT(*) as total FROM clients WHERE user_id = ?").bind(user.id),
         db
           .prepare(
-            "SELECT t.id, t.name, t.status, t.type, t.created_at, t.updated_at, t.cid, t.google_place_id, t.storage_cleared, t.first_published_photo_url, c.name as client_name FROM tours t LEFT JOIN clients c ON t.client_id = c.id WHERE t.user_id = ? ORDER BY t.created_at DESC"
+            "SELECT t.id, t.name, t.status, t.type, t.created_at, t.cid, t.google_place_id, t.storage_cleared, t.first_published_photo_url, c.name as client_name FROM tours t LEFT JOIN clients c ON t.client_id = c.id WHERE t.user_id = ? ORDER BY t.created_at DESC"
           )
           .bind(user.id),
         db.prepare("SELECT id FROM google_tokens WHERE user_id = ? LIMIT 1").bind(user.id),
@@ -1854,7 +1854,7 @@ export const getDashboardData = createServerFn({ method: "POST" })
           ? tours.filter(
               (x) =>
                 x.status === "published" &&
-                new Date(x.updated_at || x.created_at).getTime() >= cycleStartMs
+                new Date(x.created_at).getTime() >= cycleStartMs
             ).length
           : publishedCount;
 
