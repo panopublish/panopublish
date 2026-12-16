@@ -1754,62 +1754,119 @@ function ConnectionsPage() {
       return;
     }
 
-    const containerChanged = overlayPanoContainerRef.current !== overlayPanoRef.current;
-    overlayPanoContainerRef.current = overlayPanoRef.current;
+    let cancelled = false;
+    let retryRaf = 0;
+    const controller = new AbortController();
+    const timers: ReturnType<typeof setTimeout>[] = [];
 
-    if (!overlayViewerRef.current || containerChanged) {
-      overlayViewerRef.current = new window.google.maps.StreetViewPanorama(overlayPanoRef.current, {
-        visible: true,
-        pano: pendingPhoto.id,
-        zoomControl: false,
-        panControl: false,
-        addressControl: false,
-        fullscreenControl: false,
-        linksControl: false,
-        enableCloseButton: false,
-        clickToGo: false,
-        disableDefaultUI: false,
-        panoProvider: (panoId: string) => {
-          const p =
-            panoId === pendingPhoto.id
-              ? pendingPhoto
-              : photosRef.current.find((x) => x.id === panoId);
-          if (!p) return null;
-          return {
-            location: { pano: p.id },
-            copyright: "PanoPublish",
-            tiles: {
-              tileSize: new window.google.maps.Size(4096, 2048),
-              worldSize: new window.google.maps.Size(4096, 2048),
-              centerHeading: 0,
-              getTileUrl: () => p.file_url,
-            },
-          };
-        },
-      });
-    } else {
-      overlayViewerRef.current.setVisible(true);
-      overlayViewerRef.current.setPano(pendingPhoto.id);
-    }
+    const mountOverlayViewer = () => {
+      if (cancelled || !overlayPanoRef.current || !window.google?.maps?.StreetViewPanorama) return;
 
-    // Set initial POV for overlay to point back along connection
-    try {
-      if (active) {
-        const calcH = autoAlign ? calcHeading(active, pendingPhoto) : null;
-        const geoHeading = calcH !== null ? calcH : ((active.heading || 0) + currentHeading) % 360;
-        const initialPixelHeading = geoHeading - (pendingPhoto.heading || 0);
-        overlayViewerRef.current.setPov({ heading: initialPixelHeading, pitch: 0 });
+      if (overlayPanoRef.current.clientWidth === 0 || overlayPanoRef.current.clientHeight === 0) {
+        retryRaf = requestAnimationFrame(mountOverlayViewer);
+        return;
       }
-    } catch {}
+
+      const containerChanged = overlayPanoContainerRef.current !== overlayPanoRef.current;
+      overlayPanoContainerRef.current = overlayPanoRef.current;
+
+      if (!overlayViewerRef.current || containerChanged) {
+        overlayPanoRef.current.innerHTML = "";
+        overlayViewerRef.current = new window.google.maps.StreetViewPanorama(overlayPanoRef.current, {
+          visible: true,
+          pano: pendingPhoto.id,
+          zoomControl: false,
+          panControl: false,
+          addressControl: false,
+          fullscreenControl: false,
+          linksControl: false,
+          enableCloseButton: false,
+          clickToGo: false,
+          disableDefaultUI: false,
+          panoProvider: (panoId: string) => {
+            const p =
+              panoId === pendingPhoto.id
+                ? pendingPhoto
+                : photosRef.current.find((x) => x.id === panoId);
+            if (!p) return null;
+            return {
+              location: { pano: p.id },
+              copyright: "PanoPublish",
+              tiles: {
+                tileSize: new window.google.maps.Size(4096, 2048),
+                worldSize: new window.google.maps.Size(4096, 2048),
+                centerHeading: 0,
+                getTileUrl: () => p.file_url,
+              },
+            };
+          },
+        });
+      } else {
+        overlayViewerRef.current.setVisible(true);
+        overlayViewerRef.current.setPano(pendingPhoto.id);
+      }
+
+      // Set initial POV for overlay to point back along connection
+      try {
+        if (active) {
+          const calcH = autoAlign ? calcHeading(active, pendingPhoto) : null;
+          const geoHeading = calcH !== null ? calcH : ((active.heading || 0) + currentHeading) % 360;
+          const initialPixelHeading = geoHeading - (pendingPhoto.heading || 0);
+          overlayViewerRef.current.setPov({ heading: initialPixelHeading, pitch: 0 });
+        }
+      } catch {}
+
+      [60, 180, 350].forEach((ms) =>
+        timers.push(
+          setTimeout(() => {
+            if (!cancelled && overlayViewerRef.current && window.google?.maps?.event) {
+              window.google.maps.event.trigger(overlayViewerRef.current, "resize");
+            }
+          }, ms),
+        ),
+      );
+    };
+
+    const startOverlay = async () => {
+      if (!loadedPanoIdsRef.current.has(pendingPhoto.id) && pendingPhoto.file_url) {
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          if (cancelled) return;
+          const tid = setTimeout(() => controller.abort(), 25000);
+          try {
+            const res = await fetch(pendingPhoto.file_url, { mode: "cors", signal: controller.signal });
+            clearTimeout(tid);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            await res.blob();
+            if (cancelled) return;
+            loadedPanoIdsRef.current.add(pendingPhoto.id);
+            setPreviewReadyVersion((v) => v + 1);
+            break;
+          } catch {
+            clearTimeout(tid);
+            if (cancelled) return;
+            if (attempt < 2) await new Promise((r) => setTimeout(r, 600));
+          }
+        }
+      }
+      if (!cancelled) {
+        mountOverlayViewer();
+      }
+    };
+
+    startOverlay();
 
     return () => {
+      cancelled = true;
+      controller.abort();
+      if (retryRaf) cancelAnimationFrame(retryRaf);
+      timers.forEach((t) => clearTimeout(t));
       if (overlayViewerRef.current) {
         try {
           overlayViewerRef.current.setVisible(false);
         } catch {}
       }
     };
-  }, [pendingTo, autoAlign, mapsReady, active]);
+  }, [pendingTo, autoAlign, mapsReady, active?.id]);
 
   // Top-Right 360 viewer (instantiated only for non-custom tours when right preview is active)
   useEffect(() => {
@@ -1825,7 +1882,7 @@ function ConnectionsPage() {
     }
 
     const previewPhoto = photos.find((p) => p.id === rightPendingTo) || active;
-    // Wait until the middle viewer has finished loading before starting the top-right preview viewer
+    // Wait until the middle viewer (and alignment overlay, if open) has finished loading before starting the top-right preview viewer
     if (
       !previewPhoto ||
       !rightPanoRef.current ||
@@ -1833,7 +1890,8 @@ function ConnectionsPage() {
       !window.google?.maps ||
       isPanoLoading ||
       panoLoadError ||
-      (active && !loadedPanoIdsRef.current.has(active.id))
+      (active && !loadedPanoIdsRef.current.has(active.id)) ||
+      (pendingTo && pendingTo === previewPhoto.id && !loadedPanoIdsRef.current.has(pendingTo))
     ) {
       if (rightViewerRef.current) {
         try {
@@ -1899,7 +1957,7 @@ function ConnectionsPage() {
         } catch {}
       }
     };
-  }, [rightPendingTo, active?.id, mapsReady, tour?.type, isPanoLoading, panoLoadError, previewReadyVersion]);
+  }, [rightPendingTo, pendingTo, active?.id, mapsReady, tour?.type, isPanoLoading, panoLoadError, previewReadyVersion]);
 
   const handleOpenAddCustomHotspot = async () => {
     if (!active) {
