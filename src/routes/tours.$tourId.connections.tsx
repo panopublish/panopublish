@@ -549,6 +549,7 @@ function ConnectionsPage() {
   }, [activeConnObj]);
   const [helpOpen, setHelpOpen] = useState(false);
   const [isPanoLoading, setIsPanoLoading] = useState(false);
+  const [isOverlayLoading, setIsOverlayLoading] = useState(false);
   const [panoLoadError, setPanoLoadError] = useState(false);
   const [panoRetryNonce, setPanoRetryNonce] = useState(0);
   const [previewReadyVersion, setPreviewReadyVersion] = useState(0);
@@ -1740,17 +1741,16 @@ function ConnectionsPage() {
     };
   }, [photos, conns, active?.id]);
 
-  // Overlay Street View viewer (instantiated only when pending alignment is active)
+  // Overlay Street View viewer (reuses a single WebGL context across all connections to prevent Chrome context exhaustion)
   useEffect(() => {
     const pendingPhoto = photos.find((p) => p.id === pendingTo);
     if (!pendingPhoto || !overlayPanoRef.current || !mapsReady || !window.google?.maps) {
+      setIsOverlayLoading(false);
       if (overlayViewerRef.current) {
         try {
           overlayViewerRef.current.setVisible(false);
         } catch {}
       }
-      overlayViewerRef.current = null;
-      overlayPanoContainerRef.current = null;
       return;
     }
 
@@ -1829,6 +1829,7 @@ function ConnectionsPage() {
 
     const startOverlay = async () => {
       if (!loadedPanoIdsRef.current.has(pendingPhoto.id) && pendingPhoto.file_url) {
+        setIsOverlayLoading(true);
         for (let attempt = 1; attempt <= 2; attempt++) {
           if (cancelled) return;
           const tid = setTimeout(() => controller.abort(), 25000);
@@ -1849,6 +1850,7 @@ function ConnectionsPage() {
         }
       }
       if (!cancelled) {
+        setIsOverlayLoading(false);
         mountOverlayViewer();
       }
     };
@@ -1898,8 +1900,6 @@ function ConnectionsPage() {
           rightViewerRef.current.setVisible(false);
         } catch {}
       }
-      rightViewerRef.current = null;
-      rightPanoContainerRef.current = null;
       return;
     }
 
@@ -4310,10 +4310,18 @@ function ConnectionsPage() {
               </div>
             )}
 
-            {pendingTo && (
-              <div className="absolute inset-0 z-10 pointer-events-none overflow-hidden">
+            <div
+              className={`absolute inset-0 z-10 pointer-events-none overflow-hidden ${
+                pendingTo ? "" : "invisible opacity-0"
+              }`}
+              aria-hidden={!pendingTo}
+            >
                 <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-green-500 shadow-[0_0_8px_#22c55e] z-0 pointer-events-none" />
-                <div className="absolute top-8 left-1/2 -translate-x-1/2 w-[95%] max-w-xl rounded-lg shadow-2xl pointer-events-auto flex flex-col z-20 border border-[#689f38]/30">
+                <div
+                  className={`absolute top-8 left-1/2 -translate-x-1/2 w-[95%] max-w-xl rounded-lg shadow-2xl flex flex-col z-20 border border-[#689f38]/30 ${
+                    pendingTo ? "pointer-events-auto" : "pointer-events-none"
+                  }`}
+                >
                   <div className="flex items-center justify-between px-3 py-2.5 bg-[#689f38] rounded-t-lg border-b border-[#558b2f]/30 text-white gap-3">
                     <div className="w-[28%] flex items-center">
                       <Slider
@@ -4367,11 +4375,16 @@ function ConnectionsPage() {
                     >
                       <div ref={overlayPanoRef} className="w-full h-full" />
                     </div>
+                    {isOverlayLoading && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-slate-950/75 z-20 gap-2 text-white text-xs font-bold">
+                        <div className="w-5 h-5 rounded-full border-2 border-emerald-400 border-t-transparent animate-spin" />
+                        <span>Loading preview...</span>
+                      </div>
+                    )}
                     <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-green-500 z-10 pointer-events-none shadow-[0_0_4px_#22c55e]" />
                   </div>
                 </div>
               </div>
-            )}
 
             <div className="absolute right-2 top-2 flex flex-col gap-1 z-10">
               <button
