@@ -549,6 +549,10 @@ function ConnectionsPage() {
   }, [activeConnObj]);
   const [helpOpen, setHelpOpen] = useState(false);
   const [isPanoLoading, setIsPanoLoading] = useState(false);
+  const [panoLoadError, setPanoLoadError] = useState(false);
+  const [panoRetryNonce, setPanoRetryNonce] = useState(0);
+  const previewBlobMapRef = useRef<Map<string, string>>(new Map());
+  const maxWebglTexSizeRef = useRef<number | null>(null);
   const [currentHeading, setCurrentHeading] = useState(0);
   const [currentPov, setCurrentPov] = useState<{ heading: number; pitch: number; zoom: number }>({
     heading: 0,
@@ -639,46 +643,133 @@ function ConnectionsPage() {
   const activeRef = useRef(active);
   activeRef.current = active;
 
-  // High-priority preload active 360 panorama image (CORS-matched for WebGL + safety timeout)
+  // High-priority CORS fetch + WebGL MAX_TEXTURE_SIZE-safe preview cache (prevents black WebGL sphere on 11K+ or slow networks)
   useEffect(() => {
     if (!active?.file_url) {
       setIsPanoLoading(false);
+      setPanoLoadError(false);
       return;
     }
-    let cancelled = false;
-    setIsPanoLoading(true);
 
-    const safetyTimer = setTimeout(() => {
-      if (!cancelled) setIsPanoLoading(false);
-    }, 8000);
+    const photoId = active.id;
+    const fileUrl = active.file_url;
 
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    // @ts-ignore
-    img.fetchPriority = "high";
-    img.onload = () => {
-      if (!cancelled) {
-        clearTimeout(safetyTimer);
-        setIsPanoLoading(false);
-      }
-    };
-    img.onerror = () => {
-      if (!cancelled) {
-        clearTimeout(safetyTimer);
-        setIsPanoLoading(false);
-      }
-    };
-    img.src = active.file_url;
-    if (img.complete) {
-      clearTimeout(safetyTimer);
+    // Already cached a safe preview URL for this photo in this session
+    if (previewBlobMapRef.current.has(photoId)) {
+      setPanoLoadError(false);
       setIsPanoLoading(false);
+      return;
     }
+
+    let cancelled = false;
+    const controller = new AbortController();
+    setIsPanoLoading(true);
+    setPanoLoadError(false);
+
+    const getMaxTexSize = () => {
+      if (maxWebglTexSizeRef.current !== null) return maxWebglTexSizeRef.current;
+      try {
+        const c = document.createElement("canvas");
+        const gl = c.getContext("webgl") || c.getContext("experimental-webgl");
+        const size = gl ? (gl as WebGLRenderingContext).getParameter((gl as WebGLRenderingContext).MAX_TEXTURE_SIZE) : 8192;
+        maxWebglTexSizeRef.current = typeof size === "number" && size >= 2048 ? size : 8192;
+      } catch {
+        maxWebglTexSizeRef.current = 8192;
+      }
+      return maxWebglTexSizeRef.current;
+    };
+
+    const loadSafePreview = async () => {
+      let lastErr: any = null;
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        if (cancelled) return;
+        const timeoutId = setTimeout(() => controller.abort(), 25000);
+        try {
+          const res = await fetch(fileUrl, { mode: "cors", signal: controller.signal });
+          clearTimeout(timeoutId);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const blob = await res.blob();
+          if (cancelled) return;
+
+          const rawObjUrl = URL.createObjectURL(blob);
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+
+          const decoded = await new Promise<HTMLImageElement>((resolve, reject) => {
+            img.onload = () => resolve(img);
+            img.onerror = (e) => reject(e);
+            img.src = rawObjUrl;
+          });
+          if (cancelled) {
+            URL.revokeObjectURL(rawObjUrl);
+            return;
+          }
+
+          const maxTex = getMaxTexSize();
+          let finalPreviewUrl = rawObjUrl;
+
+          // If image exceeds GPU MAX_TEXTURE_SIZE (e.g. 11K/12K Insta360 on 8K Intel GPU), downscale preview only
+          if (decoded.naturalWidth > maxTex || decoded.naturalHeight > maxTex) {
+            const targetW = Math.min(4096, maxTex);
+            const targetH = Math.round(targetW * (decoded.naturalHeight / decoded.naturalWidth));
+            const canvas = document.createElement("canvas");
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext("2d");
+            if (ctx) {
+              ctx.drawImage(decoded, 0, 0, targetW, targetH);
+              const scaledBlob = await new Promise<Blob | null>((r) =>
+                canvas.toBlob(r, "image/jpeg", 0.9),
+              );
+              if (scaledBlob) {
+                URL.revokeObjectURL(rawObjUrl);
+                finalPreviewUrl = URL.createObjectURL(scaledBlob);
+              }
+            }
+          }
+
+          previewBlobMapRef.current.set(photoId, finalPreviewUrl);
+          if (!cancelled) {
+            setIsPanoLoading(false);
+            setPanoLoadError(false);
+            // Force StreetViewPanorama to re-read getTileUrl with the cached safe blob URL
+            try {
+              if (viewerRef.current && typeof viewerRef.current.setPano === "function") {
+                viewerRef.current.setPano(photoId);
+                if (window.google?.maps?.event) {
+                  window.google.maps.event.trigger(viewerRef.current, "resize");
+                }
+              }
+              if (rightViewerRef.current && typeof rightViewerRef.current.setPano === "function") {
+                rightViewerRef.current.setPano(photoId);
+              }
+            } catch {}
+          }
+          return;
+        } catch (err) {
+          clearTimeout(timeoutId);
+          lastErr = err;
+          if (cancelled) return;
+          if (attempt < 2) {
+            await new Promise((r) => setTimeout(r, 800));
+          }
+        }
+      }
+
+      if (!cancelled) {
+        console.warn("Panorama preview load failed:", lastErr);
+        setIsPanoLoading(false);
+        setPanoLoadError(true);
+      }
+    };
+
+    loadSafePreview();
 
     return () => {
       cancelled = true;
-      clearTimeout(safetyTimer);
+      controller.abort();
     };
-  }, [active?.id, active?.file_url]);
+  }, [active?.id, active?.file_url, panoRetryNonce]);
 
   const connsRef = useRef(conns);
   connsRef.current = conns;
@@ -1092,7 +1183,7 @@ function ConnectionsPage() {
           tileSize: new window.google.maps.Size(4096, 2048),
           worldSize: new window.google.maps.Size(4096, 2048),
           centerHeading: 0,
-          getTileUrl: () => p.file_url,
+          getTileUrl: () => previewBlobMapRef.current.get(p.id) || p.file_url,
         },
       };
     };
@@ -1835,7 +1926,7 @@ function ConnectionsPage() {
               tileSize: new window.google.maps.Size(4096, 2048),
               worldSize: new window.google.maps.Size(4096, 2048),
               centerHeading: 0,
-              getTileUrl: () => p.file_url,
+              getTileUrl: () => previewBlobMapRef.current.get(p.id) || p.file_url,
             },
           };
         },
@@ -4183,6 +4274,21 @@ function ConnectionsPage() {
               <div className="absolute inset-0 flex flex-col items-center justify-center text-white bg-slate-950/80 z-20 gap-3 backdrop-blur-xs transition-opacity duration-300">
                 <div className="w-9 h-9 rounded-full border-3 border-emerald-400 border-t-transparent animate-spin" />
                 <div className="text-xs font-bold tracking-wider text-slate-200">Loading 360 Panorama...</div>
+              </div>
+            )}
+            {active && !isPanoLoading && panoLoadError && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-white bg-slate-950/90 z-20 gap-3 p-4 text-center">
+                <div className="text-sm font-bold text-rose-400">Could not load 360° image</div>
+                <p className="text-xs text-slate-300 max-w-xs">
+                  Your network connection timed out or dropped while downloading this panorama.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setPanoRetryNonce((n) => n + 1)}
+                  className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer transition-colors"
+                >
+                  Retry Loading Image
+                </button>
               </div>
             )}
             {active && (
