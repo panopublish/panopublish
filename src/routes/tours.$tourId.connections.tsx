@@ -551,6 +551,7 @@ function ConnectionsPage() {
   const [isPanoLoading, setIsPanoLoading] = useState(false);
   const [panoLoadError, setPanoLoadError] = useState(false);
   const [panoRetryNonce, setPanoRetryNonce] = useState(0);
+  const [previewReadyVersion, setPreviewReadyVersion] = useState(0);
   const previewBlobMapRef = useRef<Map<string, string>>(new Map());
   const maxWebglTexSizeRef = useRef<number | null>(null);
   const [currentHeading, setCurrentHeading] = useState(0);
@@ -730,6 +731,7 @@ function ConnectionsPage() {
 
           previewBlobMapRef.current.set(photoId, finalPreviewUrl);
           if (!cancelled) {
+            setPreviewReadyVersion((v) => v + 1);
             setIsPanoLoading(false);
             setPanoLoadError(false);
             // Force StreetViewPanorama to re-read getTileUrl with the cached safe blob URL
@@ -1361,6 +1363,8 @@ function ConnectionsPage() {
       };
     } else {
       if (!mapsReady || !window.google?.maps || !panoRef.current) return;
+      // Wait for single CORS fetch + WebGL texture check before instantiating StreetViewPanorama (avoids duplicate 20MB download)
+      if (!previewBlobMapRef.current.has(active.id)) return;
 
       let cancelled = false;
       let retryRaf = 0;
@@ -1531,7 +1535,7 @@ function ConnectionsPage() {
         if (ro) ro.disconnect();
       };
     }
-  }, [active?.id, active?.file_url, mapsReady, tour?.type, previewMode]);
+  }, [active?.id, active?.file_url, mapsReady, tour?.type, previewMode, previewReadyVersion]);
 
   // Clean up StreetViewPanorama refs on unmount so client-side re-entry always creates fresh viewers
   useEffect(() => {
@@ -1887,7 +1891,16 @@ function ConnectionsPage() {
     }
 
     const previewPhoto = photos.find((p) => p.id === rightPendingTo) || active;
-    if (!previewPhoto || !rightPanoRef.current || !mapsReady || !window.google?.maps) {
+    // Wait until the middle viewer has finished loading before starting the top-right preview viewer
+    if (
+      !previewPhoto ||
+      !rightPanoRef.current ||
+      !mapsReady ||
+      !window.google?.maps ||
+      isPanoLoading ||
+      panoLoadError ||
+      (active && !previewBlobMapRef.current.has(active.id))
+    ) {
       if (rightViewerRef.current) {
         try {
           rightViewerRef.current.setVisible(false);
@@ -1952,7 +1965,7 @@ function ConnectionsPage() {
         } catch {}
       }
     };
-  }, [rightPendingTo, active?.id, mapsReady, tour?.type]);
+  }, [rightPendingTo, active?.id, mapsReady, tour?.type, isPanoLoading, panoLoadError, previewReadyVersion]);
 
   const handleOpenAddCustomHotspot = async () => {
     if (!active) {
@@ -4176,7 +4189,7 @@ function ConnectionsPage() {
                             >
                               <div className="aspect-[4/3] relative bg-slate-200 w-full overflow-hidden">
                                 <LazyThumbnail
-                                  src={p.thumbnail_url || p.file_url}
+                                  src={p.thumbnail_url || (!isPanoLoading ? p.file_url : "")}
                                   alt=""
                                   aspectRatio="aspect-auto"
                                   className="group-hover:scale-105 transition-transform relative z-10"
@@ -4619,7 +4632,7 @@ function ConnectionsPage() {
                                     }}
                                   >
                                     <LazyThumbnail
-                                      src={p.thumbnail_url || p.file_url}
+                                      src={p.thumbnail_url || (!isPanoLoading ? p.file_url : "")}
                                       alt=""
                                       aspectRatio="aspect-auto"
                                       className="group-hover:scale-105 transition-transform relative z-10"
