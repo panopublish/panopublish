@@ -552,8 +552,7 @@ function ConnectionsPage() {
   const [panoLoadError, setPanoLoadError] = useState(false);
   const [panoRetryNonce, setPanoRetryNonce] = useState(0);
   const [previewReadyVersion, setPreviewReadyVersion] = useState(0);
-  const previewBlobMapRef = useRef<Map<string, string>>(new Map());
-  const maxWebglTexSizeRef = useRef<number | null>(null);
+  const loadedPanoIdsRef = useRef<Set<string>>(new Set());
   const [currentHeading, setCurrentHeading] = useState(0);
   const [currentPov, setCurrentPov] = useState<{ heading: number; pitch: number; zoom: number }>({
     heading: 0,
@@ -644,7 +643,7 @@ function ConnectionsPage() {
   const activeRef = useRef(active);
   activeRef.current = active;
 
-  // High-priority CORS fetch + WebGL MAX_TEXTURE_SIZE-safe preview cache (prevents black WebGL sphere on 11K+ or slow networks)
+  // High-priority CORS preload into browser cache before instantiating StreetViewPanorama (middle window first)
   useEffect(() => {
     if (!active?.file_url) {
       setIsPanoLoading(false);
@@ -655,8 +654,7 @@ function ConnectionsPage() {
     const photoId = active.id;
     const fileUrl = active.file_url;
 
-    // Already cached a safe preview URL for this photo in this session
-    if (previewBlobMapRef.current.has(photoId)) {
+    if (loadedPanoIdsRef.current.has(photoId)) {
       setPanoLoadError(false);
       setIsPanoLoading(false);
       return;
@@ -667,20 +665,7 @@ function ConnectionsPage() {
     setIsPanoLoading(true);
     setPanoLoadError(false);
 
-    const getMaxTexSize = () => {
-      if (maxWebglTexSizeRef.current !== null) return maxWebglTexSizeRef.current;
-      try {
-        const c = document.createElement("canvas");
-        const gl = c.getContext("webgl") || c.getContext("experimental-webgl");
-        const size = gl ? (gl as WebGLRenderingContext).getParameter((gl as WebGLRenderingContext).MAX_TEXTURE_SIZE) : 8192;
-        maxWebglTexSizeRef.current = typeof size === "number" && size >= 2048 ? size : 8192;
-      } catch {
-        maxWebglTexSizeRef.current = 8192;
-      }
-      return maxWebglTexSizeRef.current;
-    };
-
-    const loadSafePreview = async () => {
+    const preloadMiddleImage = async () => {
       let lastErr: any = null;
       for (let attempt = 1; attempt <= 2; attempt++) {
         if (cancelled) return;
@@ -689,64 +674,13 @@ function ConnectionsPage() {
           const res = await fetch(fileUrl, { mode: "cors", signal: controller.signal });
           clearTimeout(timeoutId);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const blob = await res.blob();
+          await res.blob();
           if (cancelled) return;
 
-          const rawObjUrl = URL.createObjectURL(blob);
-          const img = new Image();
-          img.crossOrigin = "anonymous";
-
-          const decoded = await new Promise<HTMLImageElement>((resolve, reject) => {
-            img.onload = () => resolve(img);
-            img.onerror = (e) => reject(e);
-            img.src = rawObjUrl;
-          });
-          if (cancelled) {
-            URL.revokeObjectURL(rawObjUrl);
-            return;
-          }
-
-          const maxTex = getMaxTexSize();
-          let finalPreviewUrl = rawObjUrl;
-
-          // If image exceeds GPU MAX_TEXTURE_SIZE (e.g. 11K/12K Insta360 on 8K Intel GPU), downscale preview only
-          if (decoded.naturalWidth > maxTex || decoded.naturalHeight > maxTex) {
-            const targetW = Math.min(4096, maxTex);
-            const targetH = Math.round(targetW * (decoded.naturalHeight / decoded.naturalWidth));
-            const canvas = document.createElement("canvas");
-            canvas.width = targetW;
-            canvas.height = targetH;
-            const ctx = canvas.getContext("2d");
-            if (ctx) {
-              ctx.drawImage(decoded, 0, 0, targetW, targetH);
-              const scaledBlob = await new Promise<Blob | null>((r) =>
-                canvas.toBlob(r, "image/jpeg", 0.9),
-              );
-              if (scaledBlob) {
-                URL.revokeObjectURL(rawObjUrl);
-                finalPreviewUrl = URL.createObjectURL(scaledBlob);
-              }
-            }
-          }
-
-          previewBlobMapRef.current.set(photoId, finalPreviewUrl);
-          if (!cancelled) {
-            setPreviewReadyVersion((v) => v + 1);
-            setIsPanoLoading(false);
-            setPanoLoadError(false);
-            // Force StreetViewPanorama to re-read getTileUrl with the cached safe blob URL
-            try {
-              if (viewerRef.current && typeof viewerRef.current.setPano === "function") {
-                viewerRef.current.setPano(photoId);
-                if (window.google?.maps?.event) {
-                  window.google.maps.event.trigger(viewerRef.current, "resize");
-                }
-              }
-              if (rightViewerRef.current && typeof rightViewerRef.current.setPano === "function") {
-                rightViewerRef.current.setPano(photoId);
-              }
-            } catch {}
-          }
+          loadedPanoIdsRef.current.add(photoId);
+          setPreviewReadyVersion((v) => v + 1);
+          setIsPanoLoading(false);
+          setPanoLoadError(false);
           return;
         } catch (err) {
           clearTimeout(timeoutId);
@@ -765,7 +699,7 @@ function ConnectionsPage() {
       }
     };
 
-    loadSafePreview();
+    preloadMiddleImage();
 
     return () => {
       cancelled = true;
@@ -1185,7 +1119,7 @@ function ConnectionsPage() {
           tileSize: new window.google.maps.Size(4096, 2048),
           worldSize: new window.google.maps.Size(4096, 2048),
           centerHeading: 0,
-          getTileUrl: () => previewBlobMapRef.current.get(p.id) || p.file_url,
+          getTileUrl: () => p.file_url,
         },
       };
     };
@@ -1363,8 +1297,8 @@ function ConnectionsPage() {
       };
     } else {
       if (!mapsReady || !window.google?.maps || !panoRef.current) return;
-      // Wait for single CORS fetch + WebGL texture check before instantiating StreetViewPanorama (avoids duplicate 20MB download)
-      if (!previewBlobMapRef.current.has(active.id)) return;
+      // Wait for single CORS fetch into browser cache before instantiating StreetViewPanorama
+      if (!loadedPanoIdsRef.current.has(active.id)) return;
 
       let cancelled = false;
       let retryRaf = 0;
@@ -1899,7 +1833,7 @@ function ConnectionsPage() {
       !window.google?.maps ||
       isPanoLoading ||
       panoLoadError ||
-      (active && !previewBlobMapRef.current.has(active.id))
+      (active && !loadedPanoIdsRef.current.has(active.id))
     ) {
       if (rightViewerRef.current) {
         try {
@@ -1939,7 +1873,7 @@ function ConnectionsPage() {
               tileSize: new window.google.maps.Size(4096, 2048),
               worldSize: new window.google.maps.Size(4096, 2048),
               centerHeading: 0,
-              getTileUrl: () => previewBlobMapRef.current.get(p.id) || p.file_url,
+              getTileUrl: () => p.file_url,
             },
           };
         },
