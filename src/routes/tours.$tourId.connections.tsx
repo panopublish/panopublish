@@ -639,21 +639,45 @@ function ConnectionsPage() {
   const activeRef = useRef(active);
   activeRef.current = active;
 
-  // High-priority preload active 360 panorama image to prevent black screen delay
+  // High-priority preload active 360 panorama image (CORS-matched for WebGL + safety timeout)
   useEffect(() => {
-    if (active?.file_url) {
-      setIsPanoLoading(true);
-      const img = new Image();
-      // @ts-ignore
-      img.fetchPriority = "high";
-      img.onload = () => {
-        setIsPanoLoading(false);
-      };
-      img.onerror = () => {
-        setIsPanoLoading(false);
-      };
-      img.src = active.file_url;
+    if (!active?.file_url) {
+      setIsPanoLoading(false);
+      return;
     }
+    let cancelled = false;
+    setIsPanoLoading(true);
+
+    const safetyTimer = setTimeout(() => {
+      if (!cancelled) setIsPanoLoading(false);
+    }, 8000);
+
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    // @ts-ignore
+    img.fetchPriority = "high";
+    img.onload = () => {
+      if (!cancelled) {
+        clearTimeout(safetyTimer);
+        setIsPanoLoading(false);
+      }
+    };
+    img.onerror = () => {
+      if (!cancelled) {
+        clearTimeout(safetyTimer);
+        setIsPanoLoading(false);
+      }
+    };
+    img.src = active.file_url;
+    if (img.complete) {
+      clearTimeout(safetyTimer);
+      setIsPanoLoading(false);
+    }
+
+    return () => {
+      cancelled = true;
+      clearTimeout(safetyTimer);
+    };
   }, [active?.id, active?.file_url]);
 
   const connsRef = useRef(conns);
@@ -1334,6 +1358,10 @@ function ConnectionsPage() {
             if (pov) {
               setCurrentPov((prev) => ({ ...prev, zoom: pov.zoom ?? 1 }));
             }
+          });
+
+          sv.addListener("tilesloaded", () => {
+            if (!cancelled) setIsPanoLoading(false);
           });
 
           sv.addListener("pano_changed", () => {
