@@ -52,7 +52,28 @@ function ToursPage() {
 
   const load = async () => {
     if (!user) return;
-    if (tours === null) {
+    const cacheKey = `pp_tours_cache_${user.id}`;
+    let hasCached = false;
+
+    if (typeof window !== "undefined" && tours === null) {
+      try {
+        const raw = sessionStorage.getItem(cacheKey);
+        if (raw) {
+          const cached = JSON.parse(raw);
+          if (cached && Array.isArray(cached.tours)) {
+            setTours(cached.tours);
+            if (cached.profile) setProfile(cached.profile);
+            if (Array.isArray(cached.photos)) setPhotos(cached.photos);
+            if (Array.isArray(cached.connections)) setConnections(cached.connections);
+            if (cached.accessToken) setAccessToken(cached.accessToken);
+            setLoading(false);
+            hasCached = true;
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (tours === null && !hasCached) {
       setLoading(true);
     }
     try {
@@ -180,6 +201,34 @@ function ToursPage() {
         if (hasChanges) {
           setTours([...tList]);
         }
+
+        if (typeof window !== "undefined") {
+          try {
+            sessionStorage.setItem(
+              cacheKey,
+              JSON.stringify({
+                tours: tList,
+                profile: profRes.data ?? null,
+                photos: loadedPhotos,
+                connections: uniqueConnectedTourIds.map((tour_id) => ({ tour_id })),
+                accessToken: tokenRes?.data?.access_token ?? null,
+              }),
+            );
+          } catch (_) {}
+        }
+      } else if (typeof window !== "undefined") {
+        try {
+          sessionStorage.setItem(
+            cacheKey,
+            JSON.stringify({
+              tours: [],
+              profile: profRes.data ?? null,
+              photos: [],
+              connections: [],
+              accessToken: null,
+            }),
+          );
+        } catch (_) {}
       }
     } catch (e: any) {
       console.error(e);

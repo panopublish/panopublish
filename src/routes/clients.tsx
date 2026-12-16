@@ -64,17 +64,37 @@ function ClientsPage() {
 
   const load = async () => {
     if (!user) return;
-    const { data: cs } = await supabase
-      .from("clients")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false });
-    const { data: tours } = await supabase.from("tours").select("client_id").eq("user_id", user.id);
+    const cacheKey = `pp_clients_cache_${user.id}`;
+    if (typeof window !== "undefined" && clients === null) {
+      try {
+        const raw = sessionStorage.getItem(cacheKey);
+        if (raw) {
+          const cached = JSON.parse(raw);
+          if (Array.isArray(cached)) setClients(cached);
+        }
+      } catch (_) {}
+    }
+
+    const [{ data: cs }, { data: tours }] = await Promise.all([
+      supabase
+        .from("clients")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
+      supabase.from("tours").select("client_id").eq("user_id", user.id),
+    ]);
+
     const counts = new Map<string, number>();
     (tours ?? []).forEach((t: any) => {
       if (t.client_id) counts.set(t.client_id, (counts.get(t.client_id) ?? 0) + 1);
     });
-    setClients((cs ?? []).map((c: any) => ({ ...c, tour_count: counts.get(c.id) ?? 0 })));
+    const nextClients = (cs ?? []).map((c: any) => ({ ...c, tour_count: counts.get(c.id) ?? 0 }));
+    setClients(nextClients);
+    if (typeof window !== "undefined") {
+      try {
+        sessionStorage.setItem(cacheKey, JSON.stringify(nextClients));
+      } catch (_) {}
+    }
   };
 
   useEffect(() => {
