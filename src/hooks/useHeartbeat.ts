@@ -67,12 +67,8 @@ export function useHeartbeat() {
       }
     };
 
-    // Delay initial ping slightly so it does not compete with critical page data fetching
-    const initialTimer = setTimeout(() => {
-      if (isMounted) {
-        sendPing();
-      }
-    }, 3000);
+    // Initial ping on mount or route transition
+    sendPing();
 
     // Periodic heartbeat interval
     const interval = setInterval(() => {
@@ -92,7 +88,6 @@ export function useHeartbeat() {
 
     return () => {
       isMounted = false;
-      clearTimeout(initialTimer);
       clearInterval(interval);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };

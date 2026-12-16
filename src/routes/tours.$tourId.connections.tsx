@@ -365,54 +365,27 @@ function getHotspotScreenCoords(
 
 function useGoogleMaps() {
   const [ready, setReady] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      !!window.google?.maps?.StreetViewPanorama &&
-      !!window.google?.maps?.geometry?.spherical,
+    () => typeof window !== "undefined" && !!window.google?.maps?.StreetViewPanorama,
   );
 
   useEffect(() => {
     if (!MAPS_KEY) return;
-    let cancelled = false;
-    let libsRequested = false;
+    if (window.google?.maps?.StreetViewPanorama) {
+      setReady(true);
+      return;
+    }
 
     const checkReady = () => {
-      if (cancelled) return false;
-      if (
-        window.google?.maps?.StreetViewPanorama &&
-        window.google?.maps?.geometry?.spherical
-      ) {
+      if (window.google?.maps?.StreetViewPanorama) {
         setReady(true);
         return true;
-      }
-      // If Google Maps loaded earlier without geometry (or with loading=async), dynamically import required libraries
-      if (!libsRequested && typeof window.google?.maps?.importLibrary === "function") {
-        libsRequested = true;
-        Promise.all([
-          window.google.maps.importLibrary("maps"),
-          window.google.maps.importLibrary("streetView"),
-          window.google.maps.importLibrary("geometry"),
-          window.google.maps.importLibrary("places"),
-        ])
-          .then(() => {
-            if (
-              !cancelled &&
-              window.google?.maps?.StreetViewPanorama &&
-              window.google?.maps?.geometry?.spherical
-            ) {
-              setReady(true);
-            }
-          })
-          .catch(() => {
-            libsRequested = false;
-          });
       }
       return false;
     };
 
     if (checkReady()) return;
 
-    // Check if script is already present in document
+    // Check if script is already present in document (e.g. from Route.head)
     const existing = document.querySelector<HTMLScriptElement>(
       "script[src*='maps.googleapis.com']",
     );
@@ -422,9 +395,8 @@ function useGoogleMaps() {
       existing.addEventListener("load", handleLoad);
       const pollTimer = setInterval(() => {
         if (checkReady()) clearInterval(pollTimer);
-      }, 150);
+      }, 250);
       return () => {
-        cancelled = true;
         existing.removeEventListener("load", handleLoad);
         clearInterval(pollTimer);
       };
@@ -443,12 +415,9 @@ function useGoogleMaps() {
 
     const fallbackPoll = setInterval(() => {
       if (checkReady()) clearInterval(fallbackPoll);
-    }, 150);
+    }, 250);
 
-    return () => {
-      cancelled = true;
-      clearInterval(fallbackPoll);
-    };
+    return () => clearInterval(fallbackPoll);
   }, []);
   return ready;
 }
@@ -549,11 +518,6 @@ function ConnectionsPage() {
   }, [activeConnObj]);
   const [helpOpen, setHelpOpen] = useState(false);
   const [isPanoLoading, setIsPanoLoading] = useState(false);
-  const [isOverlayLoading, setIsOverlayLoading] = useState(false);
-  const [panoLoadError, setPanoLoadError] = useState(false);
-  const [panoRetryNonce, setPanoRetryNonce] = useState(0);
-  const [previewReadyVersion, setPreviewReadyVersion] = useState(0);
-  const loadedPanoIdsRef = useRef<Set<string>>(new Set());
   const [currentHeading, setCurrentHeading] = useState(0);
   const [currentPov, setCurrentPov] = useState<{ heading: number; pitch: number; zoom: number }>({
     heading: 0,
@@ -620,7 +584,6 @@ function ConnectionsPage() {
   const headingBadgeRef = useRef<HTMLSpanElement>(null);
   const compassNeedleRef = useRef<SVGSVGElement>(null);
   const panoRef = useRef<HTMLDivElement>(null);
-  const panoContainerRef = useRef<HTMLDivElement | null>(null);
   const viewerRef = useRef<any>(null);
   const marzSceneRef = useRef<any>(null);
   const marzViewRef = useRef<any>(null);
@@ -644,69 +607,22 @@ function ConnectionsPage() {
   const activeRef = useRef(active);
   activeRef.current = active;
 
-  // High-priority CORS preload into browser cache before instantiating StreetViewPanorama (middle window first)
+  // High-priority preload active 360 panorama image to prevent black screen delay
   useEffect(() => {
-    if (!active?.file_url) {
-      setIsPanoLoading(false);
-      setPanoLoadError(false);
-      return;
-    }
-
-    const photoId = active.id;
-    const fileUrl = active.file_url;
-
-    if (loadedPanoIdsRef.current.has(photoId)) {
-      setPanoLoadError(false);
-      setIsPanoLoading(false);
-      return;
-    }
-
-    let cancelled = false;
-    const controller = new AbortController();
-    setIsPanoLoading(true);
-    setPanoLoadError(false);
-
-    const preloadMiddleImage = async () => {
-      let lastErr: any = null;
-      for (let attempt = 1; attempt <= 2; attempt++) {
-        if (cancelled) return;
-        const timeoutId = setTimeout(() => controller.abort(), 25000);
-        try {
-          const res = await fetch(fileUrl, { mode: "cors", signal: controller.signal });
-          clearTimeout(timeoutId);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          await res.blob();
-          if (cancelled) return;
-
-          loadedPanoIdsRef.current.add(photoId);
-          setPreviewReadyVersion((v) => v + 1);
-          setIsPanoLoading(false);
-          setPanoLoadError(false);
-          return;
-        } catch (err) {
-          clearTimeout(timeoutId);
-          lastErr = err;
-          if (cancelled) return;
-          if (attempt < 2) {
-            await new Promise((r) => setTimeout(r, 800));
-          }
-        }
-      }
-
-      if (!cancelled) {
-        console.warn("Panorama preview load failed:", lastErr);
+    if (active?.file_url) {
+      setIsPanoLoading(true);
+      const img = new Image();
+      // @ts-ignore
+      img.fetchPriority = "high";
+      img.onload = () => {
         setIsPanoLoading(false);
-        setPanoLoadError(true);
-      }
-    };
-
-    preloadMiddleImage();
-
-    return () => {
-      cancelled = true;
-      controller.abort();
-    };
-  }, [active?.id, active?.file_url, panoRetryNonce]);
+      };
+      img.onerror = () => {
+        setIsPanoLoading(false);
+      };
+      img.src = active.file_url;
+    }
+  }, [active?.id, active?.file_url]);
 
   const connsRef = useRef(conns);
   connsRef.current = conns;
@@ -1298,189 +1214,149 @@ function ConnectionsPage() {
       };
     } else {
       if (!mapsReady || !window.google?.maps || !panoRef.current) return;
-      // Wait for single CORS fetch into browser cache before instantiating StreetViewPanorama
-      if (!loadedPanoIdsRef.current.has(active.id)) return;
 
-      let cancelled = false;
-      let retryRaf = 0;
-      let ro: ResizeObserver | null = null;
-      const timers: ReturnType<typeof setTimeout>[] = [];
+      const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
 
-      const initOrUpdateStreetView = () => {
-        if (cancelled || !panoRef.current || !window.google?.maps?.StreetViewPanorama) return;
+      if (!viewerRef.current || typeof viewerRef.current.setPano !== "function") {
+        panoRef.current.innerHTML = ""; // Ensure container is clean for Google Maps
+        const panoOptions: any = {
+          visible: true,
+          pano: active.id,
+          pov: { heading: 0, pitch: 0, zoom: 0 },
+          zoomControl: true,
+          panControl: !isMobile,
+          addressControl: false,
+          fullscreenControl: !previewMode,
+          linksControl: true,
+          enableCloseButton: false,
+          showRoadLabels: false,
+          motionTracking: false,
+          motionTrackingControl: false,
+          clickToGo: false,
+          gestureHandling: "greedy",
+          panoProvider: createGoogleMapsPanoProvider(),
+        };
 
-        // Wait for container to have non-zero dimensions (prevents grey/0x0 WebGL canvas after SPA navigation)
-        if (panoRef.current.clientWidth === 0 || panoRef.current.clientHeight === 0) {
-          retryRaf = requestAnimationFrame(initOrUpdateStreetView);
-          return;
+        const sv = new window.google.maps.StreetViewPanorama(panoRef.current, panoOptions);
+        viewerRef.current = sv;
+        prevActiveIdRef.current = active.id;
+
+        // Force viewport layout calculation to eliminate 0x0 WebGL black screen on mobile & desktop
+        const triggerResize = () => {
+          if (viewerRef.current && window.google?.maps?.event) {
+            window.google.maps.event.trigger(viewerRef.current, "resize");
+          }
+        };
+
+        triggerResize();
+        setTimeout(triggerResize, 60);
+        setTimeout(triggerResize, 150);
+        setTimeout(triggerResize, 350);
+        setTimeout(triggerResize, 700);
+
+        if (typeof ResizeObserver !== "undefined" && panoRef.current) {
+          const ro = new ResizeObserver(() => {
+            triggerResize();
+          });
+          ro.observe(panoRef.current);
         }
 
-        const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
-        const containerChanged = panoContainerRef.current !== panoRef.current;
-        panoContainerRef.current = panoRef.current;
+        let povDebounceTimer: any = null;
+        sv.addListener("pov_changed", () => {
+          const pov = sv.getPov();
+          if (pov) {
+            const headingVal = (pov.heading + 360) % 360;
+            lastHeadingRef.current = headingVal;
 
-        if (!viewerRef.current || typeof viewerRef.current.setPano !== "function" || containerChanged) {
-          panoRef.current.innerHTML = ""; // Ensure container is clean for Google Maps
-          const panoOptions: any = {
-            visible: true,
-            pano: active.id,
-            pov: { heading: 0, pitch: 0, zoom: 0 },
-            zoomControl: true,
-            panControl: !isMobile,
-            addressControl: false,
-            fullscreenControl: !previewMode,
-            linksControl: true,
-            enableCloseButton: false,
-            showRoadLabels: false,
-            motionTracking: false,
-            motionTrackingControl: false,
-            clickToGo: false,
-            gestureHandling: "greedy",
-            panoProvider: createGoogleMapsPanoProvider(),
-          };
-
-          const sv = new window.google.maps.StreetViewPanorama(panoRef.current, panoOptions);
-          viewerRef.current = sv;
-          prevActiveIdRef.current = active.id;
-
-          const triggerResize = () => {
-            if (!cancelled && viewerRef.current && window.google?.maps?.event) {
-              window.google.maps.event.trigger(viewerRef.current, "resize");
+            // Ultra-fast 60fps direct DOM updates (0 React re-render lag)
+            if (headingBadgeRef.current) {
+              headingBadgeRef.current.textContent = `H: ${Math.round(headingVal)}°`;
             }
-          };
+            if (compassNeedleRef.current) {
+              const geographicH = ((activeRef.current?.heading || 0) + headingVal) % 360;
+              compassNeedleRef.current.style.transform = `rotate(${-geographicH}deg)`;
+            }
 
-          triggerResize();
-          [60, 180, 350, 700].forEach((ms) => timers.push(setTimeout(triggerResize, ms)));
-
-          if (typeof ResizeObserver !== "undefined" && panoRef.current) {
-            ro = new ResizeObserver(() => {
-              triggerResize();
-            });
-            ro.observe(panoRef.current);
+            // Debounce React state updates to avoid re-rendering entire component tree on drag
+            clearTimeout(povDebounceTimer);
+            povDebounceTimer = setTimeout(() => {
+              setCurrentHeading(headingVal);
+            }, 100);
           }
+        });
 
-          let povDebounceTimer: any = null;
-          sv.addListener("pov_changed", () => {
+        sv.addListener("zoom_changed", () => {
+          const pov = sv.getPov();
+          if (pov) {
+            setCurrentPov((prev) => ({ ...prev, zoom: pov.zoom ?? 1 }));
+          }
+        });
+
+        sv.addListener("pano_changed", () => {
+          const newPano = sv.getPano();
+          const currentActive = activeRef.current;
+          const currentPhotos = photosRef.current;
+
+          if (newPano && currentActive && newPano !== currentActive.id) {
+            const prevHeadingOffset = currentActive.heading || 0;
+            const prevPovHeading = lastHeadingRef.current;
+            const absoluteGeographicHeading = (prevPovHeading + prevHeadingOffset) % 360;
+
+            const targetPhoto = currentPhotos.find((p) => p.id === newPano);
+            if (targetPhoto) {
+              const newHeadingOffset = targetPhoto.heading || 0;
+              const targetPovHeading = (absoluteGeographicHeading - newHeadingOffset + 360) % 360;
+
+              const currentPov = sv.getPov();
+              sv.setPov({
+                heading: targetPovHeading,
+                pitch: currentPov?.pitch ?? 0,
+                zoom: currentPov?.zoom ?? 0,
+              });
+              lastHeadingRef.current = targetPovHeading;
+              setCurrentHeading(targetPovHeading);
+              setCurrentPov({
+                heading: targetPovHeading,
+                pitch: currentPov?.pitch ?? 0,
+                zoom: currentPov?.zoom ?? 0,
+              });
+            }
+
+            const idx = currentPhotos.findIndex((p) => p.id === newPano);
+            if (idx !== -1) setActiveIdx(idx);
+          } else {
             const pov = sv.getPov();
             if (pov) {
               const headingVal = (pov.heading + 360) % 360;
+              setCurrentHeading(headingVal);
+              setCurrentPov({
+                heading: headingVal,
+                pitch: pov.pitch ?? 0,
+                zoom: pov.zoom ?? 0,
+              });
               lastHeadingRef.current = headingVal;
-
-              // Ultra-fast 60fps direct DOM updates (0 React re-render lag)
-              if (headingBadgeRef.current) {
-                headingBadgeRef.current.textContent = `H: ${Math.round(headingVal)}°`;
-              }
-              if (compassNeedleRef.current) {
-                const geographicH = ((activeRef.current?.heading || 0) + headingVal) % 360;
-                compassNeedleRef.current.style.transform = `rotate(${-geographicH}deg)`;
-              }
-
-              // Debounce React state updates to avoid re-rendering entire component tree on drag
-              clearTimeout(povDebounceTimer);
-              povDebounceTimer = setTimeout(() => {
-                setCurrentHeading(headingVal);
-              }, 100);
             }
-          });
-
-          sv.addListener("zoom_changed", () => {
-            const pov = sv.getPov();
-            if (pov) {
-              setCurrentPov((prev) => ({ ...prev, zoom: pov.zoom ?? 1 }));
-            }
-          });
-
-          sv.addListener("tilesloaded", () => {
-            if (!cancelled) setIsPanoLoading(false);
-          });
-
-          sv.addListener("pano_changed", () => {
-            const newPano = sv.getPano();
-            const currentActive = activeRef.current;
-            const currentPhotos = photosRef.current;
-
-            if (newPano && currentActive && newPano !== currentActive.id) {
-              const prevHeadingOffset = currentActive.heading || 0;
-              const prevPovHeading = lastHeadingRef.current;
-              const absoluteGeographicHeading = (prevPovHeading + prevHeadingOffset) % 360;
-
-              const targetPhoto = currentPhotos.find((p) => p.id === newPano);
-              if (targetPhoto) {
-                const newHeadingOffset = targetPhoto.heading || 0;
-                const targetPovHeading = (absoluteGeographicHeading - newHeadingOffset + 360) % 360;
-
-                const currentPov = sv.getPov();
-                sv.setPov({
-                  heading: targetPovHeading,
-                  pitch: currentPov?.pitch ?? 0,
-                  zoom: currentPov?.zoom ?? 0,
-                });
-                lastHeadingRef.current = targetPovHeading;
-                setCurrentHeading(targetPovHeading);
-                setCurrentPov({
-                  heading: targetPovHeading,
-                  pitch: currentPov?.pitch ?? 0,
-                  zoom: currentPov?.zoom ?? 0,
-                });
-              }
-
-              const idx = currentPhotos.findIndex((p) => p.id === newPano);
-              if (idx !== -1) setActiveIdx(idx);
-            } else {
-              const pov = sv.getPov();
-              if (pov) {
-                const headingVal = (pov.heading + 360) % 360;
-                setCurrentHeading(headingVal);
-                setCurrentPov({
-                  heading: headingVal,
-                  pitch: pov.pitch ?? 0,
-                  zoom: pov.zoom ?? 0,
-                });
-                lastHeadingRef.current = headingVal;
-              }
-            }
-          });
-        } else {
-          const currentId = active.id;
-          const viewerPano = viewerRef.current.getPano();
-
-          if (viewerPano !== currentId) {
-            viewerRef.current.setPano(active.id);
           }
+        });
+      } else {
+        const currentId = active.id;
+        const viewerPano = viewerRef.current.getPano();
 
-          viewerRef.current.setVisible(true);
-          timers.push(
-            setTimeout(() => {
-              if (!cancelled && viewerRef.current && window.google?.maps?.event) {
-                window.google.maps.event.trigger(viewerRef.current, "resize");
-              }
-            }, 50),
-          );
-
-          prevActiveIdRef.current = active.id;
+        if (viewerPano !== currentId) {
+          viewerRef.current.setPano(active.id);
         }
-      };
 
-      initOrUpdateStreetView();
+        viewerRef.current.setVisible(true);
+        setTimeout(() => {
+          if (viewerRef.current && window.google?.maps?.event) {
+            window.google.maps.event.trigger(viewerRef.current, "resize");
+          }
+        }, 50);
 
-      return () => {
-        cancelled = true;
-        if (retryRaf) cancelAnimationFrame(retryRaf);
-        timers.forEach((t) => clearTimeout(t));
-        if (ro) ro.disconnect();
-      };
+        prevActiveIdRef.current = active.id;
+      }
     }
-  }, [active?.id, active?.file_url, mapsReady, tour?.type, previewMode, previewReadyVersion]);
-
-  // Clean up StreetViewPanorama refs on unmount so client-side re-entry always creates fresh viewers
-  useEffect(() => {
-    return () => {
-      viewerRef.current = null;
-      panoContainerRef.current = null;
-      rightViewerRef.current = null;
-      rightPanoContainerRef.current = null;
-    };
-  }, []);
+  }, [active?.id, active?.file_url, mapsReady, tour?.type, previewMode]);
 
   // Native Marzipano 3D Hotspots Sync (Zero lag, Zero 3D drift during 360 image rotation)
   useEffect(() => {
@@ -1741,134 +1617,76 @@ function ConnectionsPage() {
     };
   }, [photos, conns, active?.id]);
 
-  // Overlay Street View viewer (reuses a single WebGL context across all connections to prevent Chrome context exhaustion)
+  // Overlay Street View viewer (instantiated only when pending alignment is active)
   useEffect(() => {
     const pendingPhoto = photos.find((p) => p.id === pendingTo);
     if (!pendingPhoto || !overlayPanoRef.current || !mapsReady || !window.google?.maps) {
-      setIsOverlayLoading(false);
       if (overlayViewerRef.current) {
         try {
           overlayViewerRef.current.setVisible(false);
         } catch {}
       }
+      overlayViewerRef.current = null;
+      overlayPanoContainerRef.current = null;
       return;
     }
 
-    let cancelled = false;
-    let retryRaf = 0;
-    const controller = new AbortController();
-    const timers: ReturnType<typeof setTimeout>[] = [];
+    const containerChanged = overlayPanoContainerRef.current !== overlayPanoRef.current;
+    overlayPanoContainerRef.current = overlayPanoRef.current;
 
-    const mountOverlayViewer = () => {
-      if (cancelled || !overlayPanoRef.current || !window.google?.maps?.StreetViewPanorama) return;
+    if (!overlayViewerRef.current || containerChanged) {
+      overlayViewerRef.current = new window.google.maps.StreetViewPanorama(overlayPanoRef.current, {
+        visible: true,
+        pano: pendingPhoto.id,
+        zoomControl: false,
+        panControl: false,
+        addressControl: false,
+        fullscreenControl: false,
+        linksControl: false,
+        enableCloseButton: false,
+        clickToGo: false,
+        disableDefaultUI: false,
+        panoProvider: (panoId: string) => {
+          const p =
+            panoId === pendingPhoto.id
+              ? pendingPhoto
+              : photosRef.current.find((x) => x.id === panoId);
+          if (!p) return null;
+          return {
+            location: { pano: p.id },
+            copyright: "PanoPublish",
+            tiles: {
+              tileSize: new window.google.maps.Size(4096, 2048),
+              worldSize: new window.google.maps.Size(4096, 2048),
+              centerHeading: 0,
+              getTileUrl: () => p.file_url,
+            },
+          };
+        },
+      });
+    } else {
+      overlayViewerRef.current.setVisible(true);
+      overlayViewerRef.current.setPano(pendingPhoto.id);
+    }
 
-      if (overlayPanoRef.current.clientWidth === 0 || overlayPanoRef.current.clientHeight === 0) {
-        retryRaf = requestAnimationFrame(mountOverlayViewer);
-        return;
+    // Set initial POV for overlay to point back along connection
+    try {
+      if (active) {
+        const calcH = autoAlign ? calcHeading(active, pendingPhoto) : null;
+        const geoHeading = calcH !== null ? calcH : ((active.heading || 0) + currentHeading) % 360;
+        const initialPixelHeading = geoHeading - (pendingPhoto.heading || 0);
+        overlayViewerRef.current.setPov({ heading: initialPixelHeading, pitch: 0 });
       }
-
-      const containerChanged = overlayPanoContainerRef.current !== overlayPanoRef.current;
-      overlayPanoContainerRef.current = overlayPanoRef.current;
-
-      if (!overlayViewerRef.current || containerChanged) {
-        overlayPanoRef.current.innerHTML = "";
-        overlayViewerRef.current = new window.google.maps.StreetViewPanorama(overlayPanoRef.current, {
-          visible: true,
-          pano: pendingPhoto.id,
-          zoomControl: false,
-          panControl: false,
-          addressControl: false,
-          fullscreenControl: false,
-          linksControl: false,
-          enableCloseButton: false,
-          clickToGo: false,
-          disableDefaultUI: false,
-          panoProvider: (panoId: string) => {
-            const p =
-              panoId === pendingPhoto.id
-                ? pendingPhoto
-                : photosRef.current.find((x) => x.id === panoId);
-            if (!p) return null;
-            return {
-              location: { pano: p.id },
-              copyright: "PanoPublish",
-              tiles: {
-                tileSize: new window.google.maps.Size(4096, 2048),
-                worldSize: new window.google.maps.Size(4096, 2048),
-                centerHeading: 0,
-                getTileUrl: () => p.file_url,
-              },
-            };
-          },
-        });
-      } else {
-        overlayViewerRef.current.setVisible(true);
-        overlayViewerRef.current.setPano(pendingPhoto.id);
-      }
-
-      // Set initial POV for overlay to point back along connection
-      try {
-        if (active) {
-          const calcH = autoAlign ? calcHeading(active, pendingPhoto) : null;
-          const geoHeading = calcH !== null ? calcH : ((active.heading || 0) + currentHeading) % 360;
-          const initialPixelHeading = geoHeading - (pendingPhoto.heading || 0);
-          overlayViewerRef.current.setPov({ heading: initialPixelHeading, pitch: 0 });
-        }
-      } catch {}
-
-      [60, 180, 350].forEach((ms) =>
-        timers.push(
-          setTimeout(() => {
-            if (!cancelled && overlayViewerRef.current && window.google?.maps?.event) {
-              window.google.maps.event.trigger(overlayViewerRef.current, "resize");
-            }
-          }, ms),
-        ),
-      );
-    };
-
-    const startOverlay = async () => {
-      if (!loadedPanoIdsRef.current.has(pendingPhoto.id) && pendingPhoto.file_url) {
-        setIsOverlayLoading(true);
-        for (let attempt = 1; attempt <= 2; attempt++) {
-          if (cancelled) return;
-          const tid = setTimeout(() => controller.abort(), 25000);
-          try {
-            const res = await fetch(pendingPhoto.file_url, { mode: "cors", signal: controller.signal });
-            clearTimeout(tid);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            await res.blob();
-            if (cancelled) return;
-            loadedPanoIdsRef.current.add(pendingPhoto.id);
-            setPreviewReadyVersion((v) => v + 1);
-            break;
-          } catch {
-            clearTimeout(tid);
-            if (cancelled) return;
-            if (attempt < 2) await new Promise((r) => setTimeout(r, 600));
-          }
-        }
-      }
-      if (!cancelled) {
-        setIsOverlayLoading(false);
-        mountOverlayViewer();
-      }
-    };
-
-    startOverlay();
+    } catch {}
 
     return () => {
-      cancelled = true;
-      controller.abort();
-      if (retryRaf) cancelAnimationFrame(retryRaf);
-      timers.forEach((t) => clearTimeout(t));
       if (overlayViewerRef.current) {
         try {
           overlayViewerRef.current.setVisible(false);
         } catch {}
       }
     };
-  }, [pendingTo, autoAlign, mapsReady, active?.id]);
+  }, [pendingTo, autoAlign, mapsReady, active]);
 
   // Top-Right 360 viewer (instantiated only for non-custom tours when right preview is active)
   useEffect(() => {
@@ -1884,22 +1702,14 @@ function ConnectionsPage() {
     }
 
     const previewPhoto = photos.find((p) => p.id === rightPendingTo) || active;
-    // Wait until the middle viewer (and alignment overlay, if open) has finished loading before starting the top-right preview viewer
-    if (
-      !previewPhoto ||
-      !rightPanoRef.current ||
-      !mapsReady ||
-      !window.google?.maps ||
-      isPanoLoading ||
-      panoLoadError ||
-      (active && !loadedPanoIdsRef.current.has(active.id)) ||
-      (pendingTo && pendingTo === previewPhoto.id && !loadedPanoIdsRef.current.has(pendingTo))
-    ) {
+    if (!previewPhoto || !rightPanoRef.current || !mapsReady || !window.google?.maps) {
       if (rightViewerRef.current) {
         try {
           rightViewerRef.current.setVisible(false);
         } catch {}
       }
+      rightViewerRef.current = null;
+      rightPanoContainerRef.current = null;
       return;
     }
 
@@ -1941,23 +1751,14 @@ function ConnectionsPage() {
       rightViewerRef.current.setPano(previewPhoto.id);
     }
 
-    const rTimers = [120, 350].map((ms) =>
-      setTimeout(() => {
-        if (rightViewerRef.current && window.google?.maps?.event) {
-          window.google.maps.event.trigger(rightViewerRef.current, "resize");
-        }
-      }, ms),
-    );
-
     return () => {
-      rTimers.forEach((t) => clearTimeout(t));
       if (rightViewerRef.current) {
         try {
           rightViewerRef.current.setVisible(false);
         } catch {}
       }
     };
-  }, [rightPendingTo, pendingTo, active?.id, mapsReady, tour?.type, isPanoLoading, panoLoadError, previewReadyVersion]);
+  }, [rightPendingTo, active?.id, mapsReady, tour?.type]);
 
   const handleOpenAddCustomHotspot = async () => {
     if (!active) {
@@ -4181,7 +3982,7 @@ function ConnectionsPage() {
                             >
                               <div className="aspect-[4/3] relative bg-slate-200 w-full overflow-hidden">
                                 <LazyThumbnail
-                                  src={p.thumbnail_url || (!isPanoLoading ? p.file_url : "")}
+                                  src={p.thumbnail_url || p.file_url}
                                   alt=""
                                   aspectRatio="aspect-auto"
                                   className="group-hover:scale-105 transition-transform relative z-10"
@@ -4281,21 +4082,6 @@ function ConnectionsPage() {
                 <div className="text-xs font-bold tracking-wider text-slate-200">Loading 360 Panorama...</div>
               </div>
             )}
-            {active && !isPanoLoading && panoLoadError && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-white bg-slate-950/90 z-20 gap-3 p-4 text-center">
-                <div className="text-sm font-bold text-rose-400">Could not load 360° image</div>
-                <p className="text-xs text-slate-300 max-w-xs">
-                  Your network connection timed out or dropped while downloading this panorama.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setPanoRetryNonce((n) => n + 1)}
-                  className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer transition-colors"
-                >
-                  Retry Loading Image
-                </button>
-              </div>
-            )}
             {active && (
               <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-green-500 shadow-[0_0_8px_#22c55e] z-10 pointer-events-none" />
             )}
@@ -4310,18 +4096,10 @@ function ConnectionsPage() {
               </div>
             )}
 
-            <div
-              className={`absolute inset-0 z-10 pointer-events-none overflow-hidden ${
-                pendingTo ? "" : "invisible opacity-0"
-              }`}
-              aria-hidden={!pendingTo}
-            >
+            {pendingTo && (
+              <div className="absolute inset-0 z-10 pointer-events-none overflow-hidden">
                 <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-green-500 shadow-[0_0_8px_#22c55e] z-0 pointer-events-none" />
-                <div
-                  className={`absolute top-8 left-1/2 -translate-x-1/2 w-[95%] max-w-xl rounded-lg shadow-2xl flex flex-col z-20 border border-[#689f38]/30 ${
-                    pendingTo ? "pointer-events-auto" : "pointer-events-none"
-                  }`}
-                >
+                <div className="absolute top-8 left-1/2 -translate-x-1/2 w-[95%] max-w-xl rounded-lg shadow-2xl pointer-events-auto flex flex-col z-20 border border-[#689f38]/30">
                   <div className="flex items-center justify-between px-3 py-2.5 bg-[#689f38] rounded-t-lg border-b border-[#558b2f]/30 text-white gap-3">
                     <div className="w-[28%] flex items-center">
                       <Slider
@@ -4375,16 +4153,11 @@ function ConnectionsPage() {
                     >
                       <div ref={overlayPanoRef} className="w-full h-full" />
                     </div>
-                    {isOverlayLoading && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-slate-950/75 z-20 gap-2 text-white text-xs font-bold">
-                        <div className="w-5 h-5 rounded-full border-2 border-emerald-400 border-t-transparent animate-spin" />
-                        <span>Loading preview...</span>
-                      </div>
-                    )}
                     <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-green-500 z-10 pointer-events-none shadow-[0_0_4px_#22c55e]" />
                   </div>
                 </div>
               </div>
+            )}
 
             <div className="absolute right-2 top-2 flex flex-col gap-1 z-10">
               <button
@@ -4637,7 +4410,7 @@ function ConnectionsPage() {
                                     }}
                                   >
                                     <LazyThumbnail
-                                      src={p.thumbnail_url || (!isPanoLoading ? p.file_url : "")}
+                                      src={p.thumbnail_url || p.file_url}
                                       alt=""
                                       aspectRatio="aspect-auto"
                                       className="group-hover:scale-105 transition-transform relative z-10"

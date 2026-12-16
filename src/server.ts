@@ -310,20 +310,6 @@ export default {
         } else if (/\.(js|css|mjs)$/.test(pathname) && !pathname.startsWith("/assets/")) {
           // Non-fingerprinted JS/CSS — short cache + revalidate
           headers.set("cache-control", "public, max-age=3600, stale-while-revalidate=86400");
-        } else if (
-          (headers.get("content-type") || "").includes("text/html") &&
-          !pathname.startsWith("/dashboard") &&
-          !pathname.startsWith("/admin") &&
-          !pathname.startsWith("/tours") &&
-          !pathname.startsWith("/clients") &&
-          !pathname.startsWith("/settings") &&
-          !pathname.startsWith("/login") &&
-          !pathname.startsWith("/signup") &&
-          !pathname.startsWith("/auth") &&
-          !pathname.startsWith("/api")
-        ) {
-          // Public/SEO HTML pages — fast browser + edge cache with background revalidation
-          headers.set("cache-control", "public, max-age=300, stale-while-revalidate=86400");
         }
 
         // Safe Security Headers

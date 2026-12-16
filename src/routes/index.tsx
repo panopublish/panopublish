@@ -239,7 +239,6 @@ const faqs = [
 function Landing() {
   const [annual, setAnnual] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [playDemoVideo, setPlayDemoVideo] = useState(false);
 
   return (
     <div className="min-h-screen bg-background flex flex-col font-sans antialiased text-foreground">
@@ -307,36 +306,14 @@ function Landing() {
         <section id="demo" className="container mx-auto px-4 py-16 max-w-5xl scroll-mt-20">
           <div className="relative rounded-2xl border bg-card/60 backdrop-blur-sm p-2 md:p-3 shadow-2xl overflow-hidden">
             <div className="aspect-video w-full rounded-xl bg-slate-950 overflow-hidden relative shadow-inner">
-              {playDemoVideo ? (
-                <iframe
-                  className="w-full h-full border-0"
-                  src="https://www.youtube-nocookie.com/embed/AxjAXSAf_u8?rel=0&autoplay=1"
-                  title="PanoPublish Tutorial — 360° Virtual Tour & Google Street View Publishing"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                />
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setPlayDemoVideo(true)}
-                  className="w-full h-full relative flex items-center justify-center cursor-pointer group focus:outline-none"
-                  aria-label="Play PanoPublish Demo Video"
-                >
-                  <img
-                    src="https://i.ytimg.com/vi/AxjAXSAf_u8/hqdefault.jpg"
-                    alt="PanoPublish 360° Virtual Tour & Google Street View Tutorial"
-                    className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"
-                    loading="lazy"
-                    width={1280}
-                    height={720}
-                  />
-                  <div className="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex items-center justify-center">
-                    <div className="h-16 w-16 rounded-full bg-primary text-white shadow-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
-                      <Play className="h-7 w-7 fill-white translate-x-0.5" />
-                    </div>
-                  </div>
-                </button>
-              )}
+              <iframe
+                className="w-full h-full border-0"
+                src="https://www.youtube-nocookie.com/embed/AxjAXSAf_u8?rel=0"
+                title="PanoPublish Tutorial — 360° Virtual Tour & Google Street View Publishing"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                loading="lazy"
+              />
             </div>
           </div>
         </section>

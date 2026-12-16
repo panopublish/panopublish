@@ -4,7 +4,6 @@ import { useAuth } from "@/lib/auth";
 import { useEffect, useState } from "react";
 import { getEnv } from "@/lib/env";
 import { supabase } from "@/integrations/supabase/client";
-import { getDashboardData } from "@/lib/d1-server";
 import { Button } from "@/components/ui/button";
 import {
   Map,
@@ -78,7 +77,7 @@ type RecentTour = {
 const planLimit: Record<string, number> = { trial: 1, basic: 5, pro: 20, agency: 50 };
 
 function Dashboard() {
-  const { user, session } = useAuth();
+  const { user } = useAuth();
   const [stats, setStats] = useState<Stats | null>(null);
   const [profile, setProfile] = useState<{
     plan: string;
@@ -95,7 +94,6 @@ function Dashboard() {
   const [isGoogleConnected, setIsGoogleConnected] = useState<boolean>(false);
   const [showVideoModal, setShowVideoModal] = useState<boolean>(false);
   const [isTutorialExpanded, setIsTutorialExpanded] = useState<boolean>(true);
-  const [loadVideoIframe, setLoadVideoIframe] = useState<boolean>(false);
   const [loadingData, setLoadingData] = useState<boolean>(true);
 
   // Onboarding Wizard State
@@ -104,81 +102,62 @@ function Dashboard() {
   const [loadingOauth, setLoadingOauth] = useState(false);
 
   useEffect(() => {
-    if (!user || !session?.access_token) return;
-
-    const cacheKey = `pp_dashboard_cache_${user.id}`;
-    let hasCached = false;
-
-    // Instant Stale-While-Revalidate hydration from sessionStorage
-    if (typeof window !== "undefined") {
-      try {
-        const raw = sessionStorage.getItem(cacheKey);
-        if (raw) {
-          const cached = JSON.parse(raw);
-          if (cached && cached.stats) {
-            setProfile(cached.profile ?? null);
-            setIsGoogleConnected(!!cached.hasGoogleToken);
-            setRecentTours(cached.recentTours ?? []);
-            setThumbnails(cached.thumbnails ?? {});
-            setStats(cached.stats);
-            setLoadingData(false);
-            hasCached = true;
-          }
-        }
-      } catch (_) {}
-    }
-
+    if (!user) return;
     (async () => {
-      if (!hasCached) setLoadingData(true);
-      const res: any = await getDashboardData({ data: { token: session.access_token } });
-      if (res?.error || !res?.data) {
-        if (!hasCached) {
-          toast.error("Failed to load dashboard: " + (res?.error?.message || "Unknown error"));
-        }
-        setLoadingData(false);
-        return;
+      setLoadingData(true);
+      const [p, c, t, token, photosCountRes, subsRes] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("plan,onboarding_dismissed,billing_cycle_tours_used,credits,trial_ends_at,created_at")
+          .eq("id", user.id)
+          .maybeSingle(),
+        supabase
+          .from("clients")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", user.id),
+        supabase
+          .from("tours")
+          .select("id,name,status,type,created_at,cid,google_place_id,storage_cleared,first_published_photo_url,client:clients(name)")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false }),
+        supabase.from("google_tokens").select("id").eq("user_id", user.id).maybeSingle(),
+        supabase.from("photos").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+        supabase.from("subscriptions").select("plan,amount_inr,status").eq("user_id", user.id),
+      ]);
+      if (p.error) {
+        console.error("Dashboard profile error:", p.error);
+        toast.error("Profile error: " + p.error.message);
+      }
+      if (c.error) {
+        console.error("Dashboard clients error:", c.error);
+        toast.error("Clients error: " + c.error.message);
+      }
+      if (t.error) {
+        console.error("Dashboard tours error:", t.error);
+        toast.error("Tours error: " + t.error.message);
+      }
+      if (token.error) {
+        console.error("Dashboard google_tokens error:", token.error);
+        toast.error("Google Tokens error: " + token.error.message);
+      }
+      if (photosCountRes.error) {
+        console.error("Dashboard photos error:", photosCountRes.error);
+        toast.error("Photos error: " + photosCountRes.error.message);
       }
 
-      const d = res.data;
-      const userProfile = d.profile ?? null;
-      const hasGoogleToken = !!d.hasGoogleToken;
-
+      const userProfile = p.data ?? null;
       setProfile(userProfile);
+
+      const hasGoogleToken = !!token.data;
       setIsGoogleConnected(hasGoogleToken);
-      setThumbnails(d.thumbnails ?? {});
-      setRecentTours(d.recentTours ?? []);
-      setStats(d.stats);
-      setLoadingData(false);
+      if (hasGoogleToken) {
+        localStorage.setItem("google_connected", "true");
+      } else {
+        localStorage.removeItem("google_connected");
+      }
 
+      // Check onboarding query parameter
       if (typeof window !== "undefined") {
-        if (hasGoogleToken) {
-          localStorage.setItem("google_connected", "true");
-        } else {
-          localStorage.removeItem("google_connected");
-        }
-
-        // Sync trial days cache for AppShell so it skips redundant profile queries
-        if (userProfile?.plan === "trial") {
-          const endsAt = userProfile.trial_ends_at
-            ? Math.min(
-                new Date(userProfile.trial_ends_at).getTime(),
-                userProfile.created_at
-                  ? new Date(userProfile.created_at).getTime() + 7 * 86400000
-                  : Date.now() + 7 * 86400000
-              )
-            : userProfile.created_at
-            ? new Date(userProfile.created_at).getTime() + 7 * 86400000
-            : Date.now() + 7 * 86400000;
-          const days = Math.max(0, Math.min(7, Math.ceil((endsAt - Date.now()) / 86400000)));
-          sessionStorage.setItem("user_trial_days", String(days));
-        } else if (userProfile) {
-          sessionStorage.setItem("user_trial_days", "-1");
-        }
-
-        try {
-          sessionStorage.setItem(cacheKey, JSON.stringify(d));
-        } catch (_) {}
-
         const params = new URLSearchParams(window.location.search);
         if (params.get("onboarding") === "success") {
           setStep(5);
@@ -188,8 +167,135 @@ function Dashboard() {
           setShowWizard(true);
         }
       }
+
+      const tours = (t.data as RecentTour[]) ?? [];
+
+      // Fetch photos only for top recent tours and processing tours (fast, lightweight payload)
+      const targetTourIds = Array.from(
+        new Set([
+          ...tours.slice(0, 8).map((tour) => tour.id),
+          ...tours.filter((tour) => tour.status === "processing").map((tour) => tour.id),
+        ])
+      );
+
+      let targetPhotos: any[] = [];
+      if (targetTourIds.length > 0) {
+        const photosRes = await supabase
+          .from("photos")
+          .select("tour_id,streetview_status,thumbnail_url,file_url")
+          .in("tour_id", targetTourIds);
+        targetPhotos = photosRes.data ?? [];
+      }
+
+      // Self-healing check: Sync tour status based on photos in parallel
+      const statusUpdates: Promise<any>[] = [];
+      for (const tour of tours) {
+        if (tour.type === "custom" || (tour as any).storage_cleared) continue; // Skip custom and cleared tours
+        const tPhotos = targetPhotos.filter((p: any) => p.tour_id === tour.id);
+        if (tPhotos.length > 0) {
+          const allSubmitted = tPhotos.every(
+            (p: any) => p.streetview_status === "PUBLISHED" || p.streetview_status === "PROCESSING",
+          );
+          const anyFailed = tPhotos.some((p: any) => p.streetview_status === "FAILED");
+
+          let newStatus = tour.status;
+          if (allSubmitted) {
+            newStatus = "published";
+          } else if (anyFailed) {
+            newStatus = "rejected";
+          }
+
+          if (newStatus !== tour.status) {
+            tour.status = newStatus;
+            statusUpdates.push(
+              supabase.from("tours").update({ status: newStatus }).eq("id", tour.id)
+            );
+          }
+        }
+      }
+      if (statusUpdates.length > 0) {
+        await Promise.all(statusUpdates);
+      }
+
+      const clientsCount = c.count ?? 0;
+      const toursCount = tours.length;
+      const publishedCount = tours.filter((x: any) => x.status === "published").length;
+      const uploadedCount = photosCountRes.count ?? 0;
+
+      const allDone = clientsCount > 0 && toursCount > 0 && uploadedCount > 0 && publishedCount > 0;
+      
+      if (allDone && userProfile && !userProfile.onboarding_dismissed) {
+        await supabase.from("profiles").update({ onboarding_dismissed: true }).eq("id", user.id);
+        userProfile.onboarding_dismissed = true;
+      }
+
+      // Self-heal: Sync for trial users, or reset for paid users if old trial tours falsely inflated billing_cycle_tours_used
+      const isPaid = userProfile && userProfile.plan && userProfile.plan !== "trial";
+      const cycleStartMs = isPaid
+        ? userProfile.trial_ends_at
+          ? new Date(userProfile.trial_ends_at).getTime() - 30 * 86400000
+          : Date.now() - 30 * 86400000
+        : 0;
+      const currentCyclePublished = isPaid
+        ? tours.filter(
+            (x: any) =>
+              x.status === "published" &&
+              new Date(x.updated_at || x.created_at).getTime() >= cycleStartMs,
+          ).length
+        : publishedCount;
+
+      if (userProfile) {
+        const planBaseLimits: Record<string, number> = { trial: 1, basic: 5, pro: 20, agency: 50 };
+        const userBaseLimit = planBaseLimits[userProfile.plan ?? "trial"] ?? 1;
+        const paygCredits = (subsRes?.data || [])
+          .filter((s: any) => s.plan === "pay_as_you_go" && s.status === "active")
+          .reduce((sum: number, s: any) => sum + Math.round((s.amount_inr || 0) / 100), 0);
+        const expectedCredits = userBaseLimit + paygCredits;
+
+        const updates: any = {};
+        if (userProfile.plan === "trial" && (userProfile.billing_cycle_tours_used ?? 0) < publishedCount) {
+          updates.billing_cycle_tours_used = publishedCount;
+          userProfile.billing_cycle_tours_used = publishedCount;
+        } else if (isPaid && (userProfile.billing_cycle_tours_used ?? 0) > currentCyclePublished) {
+          updates.billing_cycle_tours_used = currentCyclePublished;
+          userProfile.billing_cycle_tours_used = currentCyclePublished;
+        }
+
+        // Self-heal: Ensure user credits match their plan allowance + extra payg credits (fixes legacy hardcoded 9 credits)
+        if (isPaid && userProfile.credits !== expectedCredits) {
+          updates.credits = expectedCredits;
+          userProfile.credits = expectedCredits;
+        }
+
+        if (Object.keys(updates).length > 0) {
+          await supabase
+            .from("profiles")
+            .update(updates)
+            .eq("id", user.id);
+          setProfile({ ...userProfile });
+        }
+      }
+
+      // Build quick thumbnail map for recent tours
+      const photoMap: Record<string, string> = {};
+      targetPhotos.forEach((photo: any) => {
+        if (photo.tour_id && !photoMap[photo.tour_id]) {
+          photoMap[photo.tour_id] = photo.thumbnail_url || photo.file_url || "";
+        }
+      });
+      setThumbnails(photoMap);
+      setRecentTours(tours.slice(0, 6));
+
+      setStats({
+        clients: clientsCount,
+        tours: toursCount,
+        published: publishedCount,
+        processing: tours.filter((x: any) => x.status === "processing").length,
+        uploaded: uploadedCount,
+      });
+      setLoadingData(false);
     })();
-  }, [user, session?.access_token]);
+  }, [user]);
 
   const dismissOnboarding = async () => {
     if (!user) return;
@@ -450,34 +556,14 @@ function Dashboard() {
             {/* 16:9 Video Player Container */}
             <div className="lg:col-span-7">
               <div className="aspect-video w-full rounded-xl bg-slate-950 overflow-hidden relative shadow-lg border border-border/80 group">
-                {loadVideoIframe ? (
-                  <iframe
-                    className="w-full h-full border-0"
-                    src="https://www.youtube-nocookie.com/embed/AxjAXSAf_u8?rel=0&autoplay=1"
-                    title="PanoPublish Tutorial — 360° Virtual Tour & Google Street View Publishing"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                  />
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setLoadVideoIframe(true)}
-                    className="w-full h-full relative flex items-center justify-center cursor-pointer group focus:outline-none"
-                    aria-label="Play PanoPublish Tutorial Video"
-                  >
-                    <img
-                      src="https://i.ytimg.com/vi/AxjAXSAf_u8/hqdefault.jpg"
-                      alt="PanoPublish Tutorial Video Thumbnail"
-                      className="w-full h-full object-cover opacity-85 group-hover:opacity-100 transition-opacity"
-                      loading="lazy"
-                    />
-                    <div className="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex items-center justify-center">
-                      <div className="h-14 w-14 rounded-full bg-primary text-white shadow-xl flex items-center justify-center group-hover:scale-110 transition-transform">
-                        <Play className="h-6 w-6 fill-white translate-x-0.5" />
-                      </div>
-                    </div>
-                  </button>
-                )}
+                <iframe
+                  className="w-full h-full border-0"
+                  src="https://www.youtube-nocookie.com/embed/AxjAXSAf_u8?rel=0"
+                  title="PanoPublish Tutorial — 360° Virtual Tour & Google Street View Publishing"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  loading="lazy"
+                />
               </div>
             </div>
 
