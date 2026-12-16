@@ -365,27 +365,54 @@ function getHotspotScreenCoords(
 
 function useGoogleMaps() {
   const [ready, setReady] = useState(
-    () => typeof window !== "undefined" && !!window.google?.maps?.StreetViewPanorama,
+    () =>
+      typeof window !== "undefined" &&
+      !!window.google?.maps?.StreetViewPanorama &&
+      !!window.google?.maps?.geometry?.spherical,
   );
 
   useEffect(() => {
     if (!MAPS_KEY) return;
-    if (window.google?.maps?.StreetViewPanorama) {
-      setReady(true);
-      return;
-    }
+    let cancelled = false;
+    let libsRequested = false;
 
     const checkReady = () => {
-      if (window.google?.maps?.StreetViewPanorama) {
+      if (cancelled) return false;
+      if (
+        window.google?.maps?.StreetViewPanorama &&
+        window.google?.maps?.geometry?.spherical
+      ) {
         setReady(true);
         return true;
+      }
+      // If Google Maps loaded earlier without geometry (or with loading=async), dynamically import required libraries
+      if (!libsRequested && typeof window.google?.maps?.importLibrary === "function") {
+        libsRequested = true;
+        Promise.all([
+          window.google.maps.importLibrary("maps"),
+          window.google.maps.importLibrary("streetView"),
+          window.google.maps.importLibrary("geometry"),
+          window.google.maps.importLibrary("places"),
+        ])
+          .then(() => {
+            if (
+              !cancelled &&
+              window.google?.maps?.StreetViewPanorama &&
+              window.google?.maps?.geometry?.spherical
+            ) {
+              setReady(true);
+            }
+          })
+          .catch(() => {
+            libsRequested = false;
+          });
       }
       return false;
     };
 
     if (checkReady()) return;
 
-    // Check if script is already present in document (e.g. from Route.head)
+    // Check if script is already present in document
     const existing = document.querySelector<HTMLScriptElement>(
       "script[src*='maps.googleapis.com']",
     );
@@ -395,8 +422,9 @@ function useGoogleMaps() {
       existing.addEventListener("load", handleLoad);
       const pollTimer = setInterval(() => {
         if (checkReady()) clearInterval(pollTimer);
-      }, 250);
+      }, 150);
       return () => {
+        cancelled = true;
         existing.removeEventListener("load", handleLoad);
         clearInterval(pollTimer);
       };
@@ -415,9 +443,12 @@ function useGoogleMaps() {
 
     const fallbackPoll = setInterval(() => {
       if (checkReady()) clearInterval(fallbackPoll);
-    }, 250);
+    }, 150);
 
-    return () => clearInterval(fallbackPoll);
+    return () => {
+      cancelled = true;
+      clearInterval(fallbackPoll);
+    };
   }, []);
   return ready;
 }
@@ -584,6 +615,7 @@ function ConnectionsPage() {
   const headingBadgeRef = useRef<HTMLSpanElement>(null);
   const compassNeedleRef = useRef<SVGSVGElement>(null);
   const panoRef = useRef<HTMLDivElement>(null);
+  const panoContainerRef = useRef<HTMLDivElement | null>(null);
   const viewerRef = useRef<any>(null);
   const marzSceneRef = useRef<any>(null);
   const marzViewRef = useRef<any>(null);
@@ -1215,148 +1247,182 @@ function ConnectionsPage() {
     } else {
       if (!mapsReady || !window.google?.maps || !panoRef.current) return;
 
-      const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+      let cancelled = false;
+      let retryRaf = 0;
+      let ro: ResizeObserver | null = null;
+      const timers: ReturnType<typeof setTimeout>[] = [];
 
-      if (!viewerRef.current || typeof viewerRef.current.setPano !== "function") {
-        panoRef.current.innerHTML = ""; // Ensure container is clean for Google Maps
-        const panoOptions: any = {
-          visible: true,
-          pano: active.id,
-          pov: { heading: 0, pitch: 0, zoom: 0 },
-          zoomControl: true,
-          panControl: !isMobile,
-          addressControl: false,
-          fullscreenControl: !previewMode,
-          linksControl: true,
-          enableCloseButton: false,
-          showRoadLabels: false,
-          motionTracking: false,
-          motionTrackingControl: false,
-          clickToGo: false,
-          gestureHandling: "greedy",
-          panoProvider: createGoogleMapsPanoProvider(),
-        };
+      const initOrUpdateStreetView = () => {
+        if (cancelled || !panoRef.current || !window.google?.maps?.StreetViewPanorama) return;
 
-        const sv = new window.google.maps.StreetViewPanorama(panoRef.current, panoOptions);
-        viewerRef.current = sv;
-        prevActiveIdRef.current = active.id;
-
-        // Force viewport layout calculation to eliminate 0x0 WebGL black screen on mobile & desktop
-        const triggerResize = () => {
-          if (viewerRef.current && window.google?.maps?.event) {
-            window.google.maps.event.trigger(viewerRef.current, "resize");
-          }
-        };
-
-        triggerResize();
-        setTimeout(triggerResize, 60);
-        setTimeout(triggerResize, 150);
-        setTimeout(triggerResize, 350);
-        setTimeout(triggerResize, 700);
-
-        if (typeof ResizeObserver !== "undefined" && panoRef.current) {
-          const ro = new ResizeObserver(() => {
-            triggerResize();
-          });
-          ro.observe(panoRef.current);
+        // Wait for container to have non-zero dimensions (prevents grey/0x0 WebGL canvas after SPA navigation)
+        if (panoRef.current.clientWidth === 0 || panoRef.current.clientHeight === 0) {
+          retryRaf = requestAnimationFrame(initOrUpdateStreetView);
+          return;
         }
 
-        let povDebounceTimer: any = null;
-        sv.addListener("pov_changed", () => {
-          const pov = sv.getPov();
-          if (pov) {
-            const headingVal = (pov.heading + 360) % 360;
-            lastHeadingRef.current = headingVal;
+        const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+        const containerChanged = panoContainerRef.current !== panoRef.current;
+        panoContainerRef.current = panoRef.current;
 
-            // Ultra-fast 60fps direct DOM updates (0 React re-render lag)
-            if (headingBadgeRef.current) {
-              headingBadgeRef.current.textContent = `H: ${Math.round(headingVal)}°`;
-            }
-            if (compassNeedleRef.current) {
-              const geographicH = ((activeRef.current?.heading || 0) + headingVal) % 360;
-              compassNeedleRef.current.style.transform = `rotate(${-geographicH}deg)`;
-            }
+        if (!viewerRef.current || typeof viewerRef.current.setPano !== "function" || containerChanged) {
+          panoRef.current.innerHTML = ""; // Ensure container is clean for Google Maps
+          const panoOptions: any = {
+            visible: true,
+            pano: active.id,
+            pov: { heading: 0, pitch: 0, zoom: 0 },
+            zoomControl: true,
+            panControl: !isMobile,
+            addressControl: false,
+            fullscreenControl: !previewMode,
+            linksControl: true,
+            enableCloseButton: false,
+            showRoadLabels: false,
+            motionTracking: false,
+            motionTrackingControl: false,
+            clickToGo: false,
+            gestureHandling: "greedy",
+            panoProvider: createGoogleMapsPanoProvider(),
+          };
 
-            // Debounce React state updates to avoid re-rendering entire component tree on drag
-            clearTimeout(povDebounceTimer);
-            povDebounceTimer = setTimeout(() => {
-              setCurrentHeading(headingVal);
-            }, 100);
+          const sv = new window.google.maps.StreetViewPanorama(panoRef.current, panoOptions);
+          viewerRef.current = sv;
+          prevActiveIdRef.current = active.id;
+
+          const triggerResize = () => {
+            if (!cancelled && viewerRef.current && window.google?.maps?.event) {
+              window.google.maps.event.trigger(viewerRef.current, "resize");
+            }
+          };
+
+          triggerResize();
+          [60, 180, 350, 700].forEach((ms) => timers.push(setTimeout(triggerResize, ms)));
+
+          if (typeof ResizeObserver !== "undefined" && panoRef.current) {
+            ro = new ResizeObserver(() => {
+              triggerResize();
+            });
+            ro.observe(panoRef.current);
           }
-        });
 
-        sv.addListener("zoom_changed", () => {
-          const pov = sv.getPov();
-          if (pov) {
-            setCurrentPov((prev) => ({ ...prev, zoom: pov.zoom ?? 1 }));
-          }
-        });
-
-        sv.addListener("pano_changed", () => {
-          const newPano = sv.getPano();
-          const currentActive = activeRef.current;
-          const currentPhotos = photosRef.current;
-
-          if (newPano && currentActive && newPano !== currentActive.id) {
-            const prevHeadingOffset = currentActive.heading || 0;
-            const prevPovHeading = lastHeadingRef.current;
-            const absoluteGeographicHeading = (prevPovHeading + prevHeadingOffset) % 360;
-
-            const targetPhoto = currentPhotos.find((p) => p.id === newPano);
-            if (targetPhoto) {
-              const newHeadingOffset = targetPhoto.heading || 0;
-              const targetPovHeading = (absoluteGeographicHeading - newHeadingOffset + 360) % 360;
-
-              const currentPov = sv.getPov();
-              sv.setPov({
-                heading: targetPovHeading,
-                pitch: currentPov?.pitch ?? 0,
-                zoom: currentPov?.zoom ?? 0,
-              });
-              lastHeadingRef.current = targetPovHeading;
-              setCurrentHeading(targetPovHeading);
-              setCurrentPov({
-                heading: targetPovHeading,
-                pitch: currentPov?.pitch ?? 0,
-                zoom: currentPov?.zoom ?? 0,
-              });
-            }
-
-            const idx = currentPhotos.findIndex((p) => p.id === newPano);
-            if (idx !== -1) setActiveIdx(idx);
-          } else {
+          let povDebounceTimer: any = null;
+          sv.addListener("pov_changed", () => {
             const pov = sv.getPov();
             if (pov) {
               const headingVal = (pov.heading + 360) % 360;
-              setCurrentHeading(headingVal);
-              setCurrentPov({
-                heading: headingVal,
-                pitch: pov.pitch ?? 0,
-                zoom: pov.zoom ?? 0,
-              });
               lastHeadingRef.current = headingVal;
+
+              // Ultra-fast 60fps direct DOM updates (0 React re-render lag)
+              if (headingBadgeRef.current) {
+                headingBadgeRef.current.textContent = `H: ${Math.round(headingVal)}°`;
+              }
+              if (compassNeedleRef.current) {
+                const geographicH = ((activeRef.current?.heading || 0) + headingVal) % 360;
+                compassNeedleRef.current.style.transform = `rotate(${-geographicH}deg)`;
+              }
+
+              // Debounce React state updates to avoid re-rendering entire component tree on drag
+              clearTimeout(povDebounceTimer);
+              povDebounceTimer = setTimeout(() => {
+                setCurrentHeading(headingVal);
+              }, 100);
             }
-          }
-        });
-      } else {
-        const currentId = active.id;
-        const viewerPano = viewerRef.current.getPano();
+          });
 
-        if (viewerPano !== currentId) {
-          viewerRef.current.setPano(active.id);
+          sv.addListener("zoom_changed", () => {
+            const pov = sv.getPov();
+            if (pov) {
+              setCurrentPov((prev) => ({ ...prev, zoom: pov.zoom ?? 1 }));
+            }
+          });
+
+          sv.addListener("pano_changed", () => {
+            const newPano = sv.getPano();
+            const currentActive = activeRef.current;
+            const currentPhotos = photosRef.current;
+
+            if (newPano && currentActive && newPano !== currentActive.id) {
+              const prevHeadingOffset = currentActive.heading || 0;
+              const prevPovHeading = lastHeadingRef.current;
+              const absoluteGeographicHeading = (prevPovHeading + prevHeadingOffset) % 360;
+
+              const targetPhoto = currentPhotos.find((p) => p.id === newPano);
+              if (targetPhoto) {
+                const newHeadingOffset = targetPhoto.heading || 0;
+                const targetPovHeading = (absoluteGeographicHeading - newHeadingOffset + 360) % 360;
+
+                const currentPov = sv.getPov();
+                sv.setPov({
+                  heading: targetPovHeading,
+                  pitch: currentPov?.pitch ?? 0,
+                  zoom: currentPov?.zoom ?? 0,
+                });
+                lastHeadingRef.current = targetPovHeading;
+                setCurrentHeading(targetPovHeading);
+                setCurrentPov({
+                  heading: targetPovHeading,
+                  pitch: currentPov?.pitch ?? 0,
+                  zoom: currentPov?.zoom ?? 0,
+                });
+              }
+
+              const idx = currentPhotos.findIndex((p) => p.id === newPano);
+              if (idx !== -1) setActiveIdx(idx);
+            } else {
+              const pov = sv.getPov();
+              if (pov) {
+                const headingVal = (pov.heading + 360) % 360;
+                setCurrentHeading(headingVal);
+                setCurrentPov({
+                  heading: headingVal,
+                  pitch: pov.pitch ?? 0,
+                  zoom: pov.zoom ?? 0,
+                });
+                lastHeadingRef.current = headingVal;
+              }
+            }
+          });
+        } else {
+          const currentId = active.id;
+          const viewerPano = viewerRef.current.getPano();
+
+          if (viewerPano !== currentId) {
+            viewerRef.current.setPano(active.id);
+          }
+
+          viewerRef.current.setVisible(true);
+          timers.push(
+            setTimeout(() => {
+              if (!cancelled && viewerRef.current && window.google?.maps?.event) {
+                window.google.maps.event.trigger(viewerRef.current, "resize");
+              }
+            }, 50),
+          );
+
+          prevActiveIdRef.current = active.id;
         }
+      };
 
-        viewerRef.current.setVisible(true);
-        setTimeout(() => {
-          if (viewerRef.current && window.google?.maps?.event) {
-            window.google.maps.event.trigger(viewerRef.current, "resize");
-          }
-        }, 50);
+      initOrUpdateStreetView();
 
-        prevActiveIdRef.current = active.id;
-      }
+      return () => {
+        cancelled = true;
+        if (retryRaf) cancelAnimationFrame(retryRaf);
+        timers.forEach((t) => clearTimeout(t));
+        if (ro) ro.disconnect();
+      };
     }
   }, [active?.id, active?.file_url, mapsReady, tour?.type, previewMode]);
+
+  // Clean up StreetViewPanorama refs on unmount so client-side re-entry always creates fresh viewers
+  useEffect(() => {
+    return () => {
+      viewerRef.current = null;
+      panoContainerRef.current = null;
+      rightViewerRef.current = null;
+      rightPanoContainerRef.current = null;
+    };
+  }, []);
 
   // Native Marzipano 3D Hotspots Sync (Zero lag, Zero 3D drift during 360 image rotation)
   useEffect(() => {
@@ -1751,7 +1817,16 @@ function ConnectionsPage() {
       rightViewerRef.current.setPano(previewPhoto.id);
     }
 
+    const rTimers = [120, 350].map((ms) =>
+      setTimeout(() => {
+        if (rightViewerRef.current && window.google?.maps?.event) {
+          window.google.maps.event.trigger(rightViewerRef.current, "resize");
+        }
+      }, ms),
+    );
+
     return () => {
+      rTimers.forEach((t) => clearTimeout(t));
       if (rightViewerRef.current) {
         try {
           rightViewerRef.current.setVisible(false);

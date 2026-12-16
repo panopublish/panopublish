@@ -36,15 +36,38 @@ declare global {
 
 function loadGoogleMaps(key: string): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve();
-  if (window.google?.maps?.places) return Promise.resolve();
+  if (window.google?.maps?.places && window.google?.maps?.geometry?.spherical) return Promise.resolve();
   return new Promise((resolve, reject) => {
-    const existing = document.querySelector<HTMLScriptElement>("script[data-gmaps]");
+    const existing = document.querySelector<HTMLScriptElement>("script[src*='maps.googleapis.com']");
     if (existing) {
-      existing.addEventListener("load", () => resolve());
+      const check = async () => {
+        if (window.google?.maps) {
+          if (typeof window.google.maps.importLibrary === "function") {
+            try {
+              await Promise.all([
+                window.google.maps.importLibrary("places"),
+                window.google.maps.importLibrary("geometry"),
+              ]);
+            } catch {}
+          }
+          if (window.google?.maps?.places) {
+            resolve();
+            return true;
+          }
+        }
+        return false;
+      };
+      check().then((ok) => {
+        if (ok) return;
+        existing.addEventListener("load", () => { check(); });
+        const t = setInterval(async () => {
+          if (await check()) clearInterval(t);
+        }, 150);
+      });
       return;
     }
     const s = document.createElement("script");
-    s.src = `https://maps.googleapis.com/maps/api/js?key=${key}&libraries=places&loading=async`;
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${key}&libraries=places,geometry&loading=async`;
     s.async = true;
     s.defer = true;
     s.dataset.gmaps = "1";

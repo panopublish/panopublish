@@ -158,15 +158,34 @@ export function usePanoramaMap(
     }
   }, [options.centerLat, options.centerLng]);
 
-  // Initial fitBounds when nodes load
-  const initialFitDoneRef = useRef(false);
+  // Initial fitBounds when nodes load (clamp zoom to <= 19 so single/identical points don't zoom to level 22)
+  const lastFittedCountRef = useRef(0);
   useEffect(() => {
-    if (mapInstanceRef.current && options.nodes.length > 0 && !initialFitDoneRef.current) {
-      initialFitDoneRef.current = true;
+    if (
+      mapInstanceRef.current &&
+      options.nodes.length > 0 &&
+      (lastFittedCountRef.current === 0 || (lastFittedCountRef.current <= 1 && options.nodes.length > 1))
+    ) {
+      lastFittedCountRef.current = options.nodes.length;
       try {
         const bounds = new window.google.maps.LatLngBounds();
         options.nodes.forEach((n) => bounds.extend({ lat: n.lat, lng: n.lng }));
-        mapInstanceRef.current.fitBounds(bounds, 60);
+        const ne = bounds.getNorthEast();
+        const sw = bounds.getSouthWest();
+        const isSinglePoint =
+          Math.abs(ne.lat() - sw.lat()) < 0.00001 && Math.abs(ne.lng() - sw.lng()) < 0.00001;
+
+        if (isSinglePoint) {
+          mapInstanceRef.current.setCenter(ne);
+          mapInstanceRef.current.setZoom(19);
+        } else {
+          mapInstanceRef.current.fitBounds(bounds, 60);
+          window.google.maps.event.addListenerOnce(mapInstanceRef.current, "idle", () => {
+            if (mapInstanceRef.current && mapInstanceRef.current.getZoom() > 19) {
+              mapInstanceRef.current.setZoom(19);
+            }
+          });
+        }
         if (window.google?.maps?.event) {
           window.google.maps.event.trigger(mapInstanceRef.current, "resize");
         }
