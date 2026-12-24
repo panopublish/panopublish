@@ -3,6 +3,7 @@ import "./lib/error-capture";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { submitToIndexNow } from "./lib/indexnow";
+import { applyRazorpayRenewalToD1 } from "./lib/razorpay-sync";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -255,6 +256,100 @@ export default {
         }
 
         return new Response(JSON.stringify({ success: true, deleted: deletedCount }), {
+          headers: { "content-type": "application/json" },
+        });
+      }
+
+      // Razorpay HTTP Webhook Endpoint (updates Cloudflare D1 directly on subscription renewals/cancellations)
+      if (url.pathname === "/api/razorpay/webhook" && request.method === "POST") {
+        const db = (env as any).DB;
+        const webhookSecret =
+          (env as any)?.RAZORPAY_WEBHOOK_SECRET ||
+          (env as any)?.RAZORPAY_KEY_SECRET ||
+          process.env.RAZORPAY_WEBHOOK_SECRET ||
+          process.env.RAZORPAY_KEY_SECRET ||
+          "";
+
+        const rawBody = await request.text();
+        const sigHeader = request.headers.get("x-razorpay-signature") || "";
+
+        if (webhookSecret && sigHeader) {
+          const encoder = new TextEncoder();
+          const cryptoKey = await crypto.subtle.importKey(
+            "raw",
+            encoder.encode(webhookSecret),
+            { name: "HMAC", hash: "SHA-256" },
+            false,
+            ["sign"],
+          );
+          const sigBuf = await crypto.subtle.sign("HMAC", cryptoKey, encoder.encode(rawBody));
+          const expectedSig = Array.from(new Uint8Array(sigBuf))
+            .map((b) => b.toString(16).padStart(2, "0"))
+            .join("");
+
+          if (expectedSig !== sigHeader) {
+            return new Response(JSON.stringify({ error: "Invalid webhook signature" }), {
+              status: 400,
+              headers: { "content-type": "application/json" },
+            });
+          }
+        } else if (!sigHeader) {
+          return new Response(JSON.stringify({ error: "Missing signature" }), {
+            status: 400,
+            headers: { "content-type": "application/json" },
+          });
+        }
+
+        const webhookPayload: any = JSON.parse(rawBody || "{}");
+        const event = webhookPayload.event;
+        const subEntity = webhookPayload.payload?.subscription?.entity;
+        const subscriptionId = subEntity?.id;
+
+        if (db && subscriptionId) {
+          const subRow: any = await db
+            .prepare(
+              "SELECT user_id, plan, amount_inr FROM subscriptions WHERE razorpay_subscription_id = ? ORDER BY created_at DESC LIMIT 1",
+            )
+            .bind(subscriptionId)
+            .first();
+
+          if (subRow?.user_id) {
+            if (event === "subscription.charged" || event === "subscription.activated") {
+              const planLower = (subRow.plan || "pro").toLowerCase();
+              const periodEndIso = subEntity?.current_end
+                ? new Date(Number(subEntity.current_end) * 1000).toISOString()
+                : new Date(Date.now() + 30 * 86400000).toISOString();
+              const paymentEntity = webhookPayload.payload?.payment?.entity;
+              const paymentId = paymentEntity?.id || `${subscriptionId}_${subEntity?.paid_count || Date.now()}`;
+              const amountInr = paymentEntity?.amount
+                ? Math.round(Number(paymentEntity.amount) / 100)
+                : subRow.amount_inr || 499;
+
+              await applyRazorpayRenewalToD1(db, {
+                userId: subRow.user_id,
+                subscriptionId,
+                planLower,
+                periodEndIso,
+                paymentId,
+                amountInr,
+              });
+            } else if (event === "subscription.cancelled" || event === "subscription.halted") {
+              await db
+                .prepare("UPDATE subscriptions SET status = 'cancelled' WHERE razorpay_subscription_id = ?")
+                .bind(subscriptionId)
+                .run();
+              if (event === "subscription.halted") {
+                await db
+                  .prepare("UPDATE profiles SET plan = 'trial' WHERE id = ?")
+                  .bind(subRow.user_id)
+                  .run();
+              }
+            }
+          }
+        }
+
+        return new Response(JSON.stringify({ success: true }), {
+          status: 200,
           headers: { "content-type": "application/json" },
         });
       }

@@ -2,6 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { getEnv, getBinding } from "./env";
 import { verifyJWT, hashPassword, signJWT } from "./auth-server";
 import { formatEmailMarkdownToHtml, parseInlineMarkdown } from "./email-formatter";
+import {
+  syncExpiredUserSubscription,
+  syncAllExpiredRazorpaySubscriptions,
+} from "./razorpay-sync";
 
 function decodeJWT(token: string) {
   try {
@@ -652,9 +656,38 @@ export const runD1Query = createServerFn({ method: "POST" })
         return row;
       });
 
-      // Auto-populate TSRHELP promo for referred users if not yet redeemed
+      // Auto-populate TSRHELP promo for referred users & auto-sync expired Razorpay subscriptions
       if (table === "profiles") {
+        // If Admin is listing profiles, batch-sync any expired paid subscriptions with Razorpay first
+        if (processedResults.length > 1 && checkIsAdmin(user)) {
+          const renewedCount = await syncAllExpiredRazorpaySubscriptions(db);
+          if (renewedCount > 0) {
+            const refreshed = await db.prepare(sql).bind(...params).all();
+            processedResults.length = 0;
+            for (const r of refreshed.results || []) {
+              processedResults.push(r);
+            }
+          }
+        }
+
         for (const row of processedResults) {
+          // Auto-sync single expired paid user directly with Razorpay API
+          if (
+            processedResults.length === 1 &&
+            row.id &&
+            row.plan &&
+            row.plan !== "trial" &&
+            (!row.trial_ends_at || new Date(row.trial_ends_at).getTime() < Date.now())
+          ) {
+            const syncRes = await syncExpiredUserSubscription(db, row.id);
+            if (syncRes?.renewed) {
+              row.plan = syncRes.plan;
+              row.credits = syncRes.credits;
+              row.billing_cycle_tours_used = 0;
+              row.trial_ends_at = syncRes.trial_ends_at;
+            }
+          }
+
           // Guarantee Gajendra Singh reflects Pro with 20 credits and 1 month validity
           if (row.email && row.email.toLowerCase() === "shootin360.officials@gmail.com") {
             const targetExpiry = "2026-12-10T23:59:59.000Z";
