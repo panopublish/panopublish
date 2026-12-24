@@ -120,12 +120,15 @@ export async function syncExpiredUserSubscription(
   if (!keyId || !keySecret) return null;
 
   try {
-    const subRow: any = await db
-      .prepare(
-        "SELECT razorpay_subscription_id, plan, amount_inr, end_date FROM subscriptions WHERE user_id = ? AND razorpay_subscription_id LIKE 'sub_%' ORDER BY created_at DESC LIMIT 1",
-      )
-      .bind(userId)
-      .first();
+    const [profileRow, subRow]: any[] = await Promise.all([
+      db.prepare("SELECT plan, trial_ends_at FROM profiles WHERE id = ? LIMIT 1").bind(userId).first(),
+      db
+        .prepare(
+          "SELECT razorpay_subscription_id, plan, amount_inr, end_date FROM subscriptions WHERE user_id = ? AND razorpay_subscription_id LIKE 'sub_%' ORDER BY created_at DESC LIMIT 1",
+        )
+        .bind(userId)
+        .first(),
+    ]);
 
     if (!subRow?.razorpay_subscription_id) return null;
 
@@ -137,12 +140,18 @@ export async function syncExpiredUserSubscription(
     if (!rzpRes.ok) return null;
 
     const rzpSub: any = await rzpRes.json();
-    const rzpEndSec = Number(rzpSub?.current_end || 0);
+    const rzpEndSec = Number(rzpSub?.current_end || rzpSub?.charge_at || 0);
     const rzpEndMs = rzpEndSec * 1000;
     const existingEndMs = subRow.end_date ? new Date(subRow.end_date).getTime() : 0;
+    const profileExpired =
+      !profileRow?.trial_ends_at || new Date(profileRow.trial_ends_at).getTime() < Date.now();
 
-    // Only renew if Razorpay confirms subscription is active and current_end is in the future & newer than stored end_date
-    if (rzpSub?.status === "active" && rzpEndMs > Date.now() && rzpEndMs > existingEndMs + 60000) {
+    // Renew if Razorpay confirms subscription is active and billing end is in the future
+    if (
+      rzpSub?.status === "active" &&
+      rzpEndMs > Date.now() &&
+      (profileExpired || rzpEndMs > existingEndMs + 60000)
+    ) {
       const planLower = (
         PLAN_ID_TO_NAME[rzpSub.plan_id] ||
         subRow.plan ||
@@ -176,16 +185,18 @@ export async function syncAllExpiredRazorpaySubscriptions(db: any, force = false
   lastBatchSyncAt = Date.now();
 
   try {
+    const nowIso = new Date().toISOString();
     const expiredRows: any = await db
       .prepare(
         `SELECT DISTINCT p.id as user_id
          FROM profiles p
          INNER JOIN subscriptions s ON s.user_id = p.id
          WHERE p.plan != 'trial'
-           AND (p.trial_ends_at IS NULL OR p.trial_ends_at < datetime('now'))
+           AND (p.trial_ends_at IS NULL OR p.trial_ends_at < ?)
            AND s.razorpay_subscription_id LIKE 'sub_%'
          LIMIT 50`,
       )
+      .bind(nowIso)
       .all();
 
     const userIds: string[] = (expiredRows?.results || []).map((r: any) => r.user_id).filter(Boolean);

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { getEnv, getBinding } from "./env";
+import { syncAllExpiredRazorpaySubscriptions } from "./razorpay-sync";
 
 function decodeJWT(token: string) {
   try {
@@ -1745,6 +1746,14 @@ export const handleRazorpayServerFn = createServerFn({ method: "POST" })
             ? "Your recurring billing has been stopped in Razorpay. You retain access until the end of your billing cycle."
             : "Subscription cancelled successfully.",
         };
+      }
+
+      // ── Admin: Force Sync All Expired Subscriptions with Razorpay ───────
+      if (payload.action === "sync_all_expired") {
+        const db = getBinding("DB");
+        if (!db) throw new Error("Database binding DB is missing");
+        const renewedCount = await syncAllExpiredRazorpaySubscriptions(db, true);
+        return { success: true, renewedCount };
       }
 
       // ── Handle Webhook Events (Renewals & Cancellations) ────────────────

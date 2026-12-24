@@ -1826,6 +1826,30 @@ function AdminDashboard() {
 
                     <div className="flex flex-wrap items-center gap-2">
                       <Button
+                        onClick={async () => {
+                          const tid = toast.loading("Syncing expired subscriptions with Razorpay...");
+                          try {
+                            const { data, error } = await supabase.functions.invoke("razorpay", {
+                              body: { action: "sync_all_expired" },
+                            });
+                            if (error) throw new Error(error.message || "Sync failed");
+                            await loadData(false);
+                            toast.success(
+                              `Razorpay sync complete (${data?.renewedCount ?? 0} subscription(s) renewed).`,
+                              { id: tid },
+                            );
+                          } catch (err: any) {
+                            toast.error("Razorpay sync failed: " + err.message, { id: tid });
+                          }
+                        }}
+                        variant="outline"
+                        className="bg-white hover:bg-emerald-50 text-emerald-700 border-emerald-200 font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-xs px-3 py-1.5 h-9 cursor-pointer"
+                      >
+                        <RefreshCw className="h-3.5 w-3.5" />
+                        Sync Razorpay
+                      </Button>
+
+                      <Button
                         onClick={() => {
                           const allValid = profiles
                             .filter((p) => p.email && p.email.includes("@"))
