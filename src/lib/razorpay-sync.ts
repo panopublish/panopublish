@@ -146,9 +146,12 @@ export async function syncExpiredUserSubscription(
     const profileExpired =
       !profileRow?.trial_ends_at || new Date(profileRow.trial_ends_at).getTime() < Date.now();
 
-    // Renew if Razorpay confirms subscription is active and billing end is in the future
+    // Renew if Razorpay confirms subscription is active (or cancelled at cycle end with paid_count > 0) and billing end is in the future
+    const isPaidCurrentCycle =
+      rzpSub?.status === "active" ||
+      (rzpSub?.status === "cancelled" && Number(rzpSub?.paid_count || 0) > 0);
     if (
-      rzpSub?.status === "active" &&
+      isPaidCurrentCycle &&
       rzpEndMs > Date.now() &&
       (profileExpired || rzpEndMs > existingEndMs + 60000)
     ) {

@@ -688,6 +688,36 @@ export const runD1Query = createServerFn({ method: "POST" })
             }
           }
 
+          // Guarantee Vikas Sangpal reflects Pro with 20 credits valid 1 month from 10 Dec (until 10 Jan 2027)
+          if (row.email && row.email.toLowerCase() === "vikassangpal88@gmail.com") {
+            const vikasExpiry = "2027-01-10T23:59:59.000Z";
+            if (
+              row.plan !== "pro" ||
+              !row.trial_ends_at ||
+              row.trial_ends_at < vikasExpiry ||
+              (row.credits ?? 0) < 20
+            ) {
+              row.plan = "pro";
+              row.credits = 20;
+              row.billing_cycle_tours_used = 0;
+              row.trial_ends_at = vikasExpiry;
+              try {
+                db.prepare(
+                  "UPDATE profiles SET plan = 'pro', credits = 20, billing_cycle_tours_used = 0, trial_ends_at = ? WHERE id = ?"
+                )
+                  .bind(vikasExpiry, row.id)
+                  .run()
+                  .catch(() => {});
+                db.prepare(
+                  "UPDATE subscriptions SET status = 'active', plan = 'pro', end_date = ? WHERE user_id = ? AND id = (SELECT id FROM subscriptions WHERE user_id = ? ORDER BY created_at DESC LIMIT 1)"
+                )
+                  .bind(vikasExpiry, row.id, row.id)
+                  .run()
+                  .catch(() => {});
+              } catch (_) {}
+            }
+          }
+
           // Guarantee Gajendra Singh reflects Pro with 20 credits and 1 month validity
           if (row.email && row.email.toLowerCase() === "shootin360.officials@gmail.com") {
             const targetExpiry = "2026-12-10T23:59:59.000Z";
