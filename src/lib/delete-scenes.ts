@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 type Scene = { id: string; streetview_photo_id?: string | null; streetview_status?: string };
 
 // Call before local removal. Retain local records on any uncertain provider result.
-export async function removeMappedScenes(tourId: string, scenes: Scene[]) {
+export async function removeMappedScenes(tourId: string, scenes: Scene[], reset = false) {
   if (
     scenes.some(
       (p) =>
@@ -14,10 +14,14 @@ export async function removeMappedScenes(tourId: string, scenes: Scene[]) {
   }
   const ids = scenes.map((p) => p.streetview_photo_id).filter((id): id is string => !!id?.trim());
   if (!ids.length) return;
+  const targets = reset ? { photo_ids: ids, scene_ids: scenes.filter(p => p.streetview_photo_id?.trim()).map(p => p.id) } : { photo_ids: ids };
   const { data, error } = await supabase.functions.invoke("streetview-publish", {
-    body: { action: "batch_delete_photos", tour_id: tourId, photo_ids: ids },
+    body: { action: "batch_delete_photos", tour_id: tourId, ...targets },
   });
   if (error) throw error;
+  if (reset && data?.success && (data.successful_ids?.length !== ids.length || !ids.every(id => data.successful_ids.includes(id)))) {
+    throw new Error("Google photo mappings changed. Refresh the tour before continuing.");
+  }
   if (!data?.success) {
     const removed = scenes.filter((p) => data?.successful_ids?.includes(p.streetview_photo_id));
     for (const p of removed) {

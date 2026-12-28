@@ -914,9 +914,18 @@ export const handleStreetViewPublishServerFn = createServerFn({ method: "POST" }
       const valid = (value: unknown) =>
         typeof value === "string" && /^[A-Za-z0-9_-]+$/.test(value);
 
+      const validPhoto = (value: unknown) =>
+        typeof value === "string" && /^[A-Za-z0-9_+\/-]+={0,2}$/.test(value);
+      if (Array.isArray(ids) && new Set(ids).size !== ids.length) {
+        throw new Error("Multiple scenes share a Google photo ID. Reset stopped.");
+      }
+      if (!valid(tourId)) throw new Error("Missing tour ID. Reload the tour.");
+      if (!Array.isArray(ids) || !ids.length || !ids.every(validPhoto)) {
+        throw new Error("A scene has an invalid Google photo ID. Reload the tour.");
+      }
       if (
-        !valid(tourId) || !Array.isArray(ids) || !ids.length || !ids.every(valid) ||
-        new Set(ids).size !== ids.length || payload.place_id != null ||
+        !valid(tourId) || !Array.isArray(ids) || !ids.length || !ids.every(validPhoto) ||
+        payload.place_id != null ||
         (single ? payload.photo_ids != null : payload.streetview_photo_id != null) ||
         (payload.user_id != null && payload.user_id !== userId)
       ) {
@@ -933,7 +942,7 @@ export const handleStreetViewPublishServerFn = createServerFn({ method: "POST" }
       try {
         // Read ALL references, including other accounts, so shared IDs fail closed.
         const refs = await db.prepare(
-          `SELECT p.streetview_photo_id AS remote, p.tour_id, p.user_id, t.user_id AS owner,
+          `SELECT p.id AS scene, p.streetview_photo_id AS remote, p.tour_id, p.user_id, t.user_id AS owner,
                   t.type, t.storage_cleared
              FROM photos p LEFT JOIN tours t ON t.id = p.tour_id
             WHERE p.streetview_photo_id IN (SELECT value FROM json_each(?))`,
@@ -947,6 +956,15 @@ export const handleStreetViewPublishServerFn = createServerFn({ method: "POST" }
             !row.storage_cleared)
         ) {
           throw new Error("Cannot verify exclusive photo ownership for this tour. Nothing removed.");
+        }
+
+        if (payload.scene_ids !== undefined) {
+          const scenes = payload.scene_ids;
+          if (single || !Array.isArray(scenes) || scenes.length !== ids.length ||
+              !scenes.every(valid) || new Set(scenes).size !== scenes.length ||
+              !rows.every((row: any) => scenes[ids.indexOf(row.remote)] === row.scene)) {
+            throw new Error("Google photo mappings changed. Reload the tour.");
+          }
         }
 
         // Only use the account linked to the verified app session.

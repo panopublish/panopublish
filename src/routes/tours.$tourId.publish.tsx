@@ -2078,7 +2078,7 @@ function PublishPage() {
 
       toast.loading(`Deleting ${publishedPhotoIds.length} scene(s) from Google Maps...`, { id: tid });
       const { removeMappedScenes } = await import("@/lib/delete-scenes");
-      await removeMappedScenes(tourId, dbPhotos);
+      await removeMappedScenes(tourId, dbPhotos, true);
       const { error } = await supabase
         .from("photos")
         .update({
