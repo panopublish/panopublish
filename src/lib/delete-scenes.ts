@@ -7,12 +7,12 @@ export async function removeMappedScenes(tourId: string, scenes: Scene[]) {
   if (
     scenes.some(
       (p) =>
-        !p.streetview_photo_id && ["PROCESSING", "PUBLISHED"].includes(p.streetview_status ?? ""),
+        !p.streetview_photo_id?.trim() && ["PROCESSING", "PUBLISHED"].includes(p.streetview_status ?? ""),
     )
   ) {
     throw new Error("Some published photos have missing Google IDs. Removal stopped.");
   }
-  const ids = scenes.map((p) => p.streetview_photo_id).filter((id) => id != null);
+  const ids = scenes.map((p) => p.streetview_photo_id).filter((id): id is string => !!id?.trim());
   if (!ids.length) return;
   const { data, error } = await supabase.functions.invoke("streetview-publish", {
     body: { action: "batch_delete_photos", tour_id: tourId, photo_ids: ids },
