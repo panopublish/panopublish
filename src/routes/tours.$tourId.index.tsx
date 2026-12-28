@@ -1,3 +1,4 @@
+import { removeMappedScenes } from "@/lib/delete-scenes";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import exifr from "exifr";
 import { AppShell } from "@/components/AppShell";
@@ -475,35 +476,14 @@ function TourDetail() {
     const islandName = islandObj?.name || "this island";
     const msg =
       photosToDelete.length > 0
-        ? `Are you sure you want to delete "${islandName}" and its ${photosToDelete.length} photo${photosToDelete.length > 1 ? "s" : ""}? All associated photos and connections will be permanently deleted.`
+        ? `Are you sure you want to delete "${islandName}" and its ${photosToDelete.length} photo${photosToDelete.length > 1 ? "s" : ""}? Mapped Google photos, local records and connections will be removed. Stored files will be retained.`
         : `Are you sure you want to delete "${islandName}"?`;
     if (!confirm(msg)) return;
 
     try {
       if (photosToDelete.length > 0) {
         const photoIds = photosToDelete.map((p) => p.id);
-        const svPhotoIds = photosToDelete
-          .map((p) => p.streetview_photo_id)
-          .filter((pid): pid is string => !!pid && typeof pid === "string" && pid.trim().length > 0);
-
-        if (svPhotoIds.length > 0) {
-          try {
-            const { data: tokenData } = await supabase.functions.invoke("google-oauth", {
-              body: { action: "get_valid_token", user_id: user?.id },
-            });
-            if (tokenData?.access_token) {
-              await supabase.functions.invoke("streetview-publish", {
-                body: {
-                  action: "batch_delete_photos",
-                  access_token: tokenData.access_token,
-                  photo_ids: svPhotoIds,
-                },
-              });
-            }
-          } catch (svErr) {
-            console.warn("Could not delete scenes from Google Maps:", svErr);
-          }
-        }
+        await removeMappedScenes(tourId, photosToDelete);
 
         // 1. Delete connections associated with these photos
         for (const pId of photoIds) {
@@ -513,17 +493,7 @@ function TourDetail() {
             .or(`from_photo_id.eq.${pId},to_photo_id.eq.${pId}`);
         }
 
-        // 2. Remove files from storage
-        const filePaths = photosToDelete
-          .map((p) => p.file_path || (p as any).filename)
-          .filter(Boolean) as string[];
-        if (filePaths.length > 0) {
-          try {
-            await supabase.storage.from("tour-photos").remove(filePaths);
-          } catch (storageErr) {
-            console.warn("Storage removal warning:", storageErr);
-          }
-        }
+        // Retain all physical files. Other tours or ongoing jobs may use them.
 
         // 3. Delete photos from DB
         const { error: pErr } = await supabase.from("photos").delete().in("id", photoIds);
@@ -534,7 +504,7 @@ function TourDetail() {
       const { error } = await supabase.from("islands").delete().eq("id", id);
       if (error) throw error;
 
-      toast.success("Island and associated photos deleted");
+      toast.success("Island and photo records removed. Stored files retained.");
       if (activeIsland === id) setActiveIsland(null);
       load();
     } catch (err: any) {
@@ -547,35 +517,14 @@ function TourDetail() {
     if (unassigned.length === 0) return;
     if (
       !confirm(
-        `Are you sure you want to delete all ${unassigned.length} unassigned scene${unassigned.length > 1 ? "s" : ""}? All associated photos and connections will be permanently deleted.`
+        `Are you sure you want to delete all ${unassigned.length} unassigned scene${unassigned.length > 1 ? "s" : ""}? Mapped Google photos, local records and connections will be removed. Stored files will be retained.`
       )
     )
       return;
 
     try {
       const photoIds = unassigned.map((p) => p.id);
-      const svPhotoIds = unassigned
-        .map((p) => p.streetview_photo_id)
-        .filter((pid): pid is string => !!pid && typeof pid === "string" && pid.trim().length > 0);
-
-      if (svPhotoIds.length > 0) {
-        try {
-          const { data: tokenData } = await supabase.functions.invoke("google-oauth", {
-            body: { action: "get_valid_token", user_id: user?.id },
-          });
-          if (tokenData?.access_token) {
-            await supabase.functions.invoke("streetview-publish", {
-              body: {
-                action: "batch_delete_photos",
-                access_token: tokenData.access_token,
-                photo_ids: svPhotoIds,
-              },
-            });
-          }
-        } catch (svErr) {
-          console.warn("Could not delete scenes from Google Maps:", svErr);
-        }
-      }
+      await removeMappedScenes(tourId, unassigned);
 
       for (const pId of photoIds) {
         await supabase
@@ -584,21 +533,12 @@ function TourDetail() {
           .or(`from_photo_id.eq.${pId},to_photo_id.eq.${pId}`);
       }
 
-      const filePaths = unassigned
-        .map((p) => p.file_path || (p as any).filename)
-        .filter(Boolean) as string[];
-      if (filePaths.length > 0) {
-        try {
-          await supabase.storage.from("tour-photos").remove(filePaths);
-        } catch (storageErr) {
-          console.warn("Storage removal warning:", storageErr);
-        }
-      }
+
 
       const { error } = await supabase.from("photos").delete().in("id", photoIds);
       if (error) throw error;
 
-      toast.success("Unassigned photos deleted successfully");
+      toast.success("Unassigned photo records removed. Stored files retained.");
       setActiveIsland(null);
       load();
     } catch (err: any) {
@@ -892,35 +832,15 @@ function TourDetail() {
   };
 
   const deletePhoto = async (p: Photo) => {
-    if (!confirm("Delete this photo?")) return;
+    if (!confirm("Remove this scene and any mapped Google photo? Stored files will be retained.")) return;
     try {
-      if (p.streetview_photo_id) {
-        try {
-          const { data: tokenData } = await supabase.functions.invoke("google-oauth", {
-            body: { action: "get_valid_token", user_id: user?.id },
-          });
-          if (tokenData?.access_token) {
-            await supabase.functions.invoke("streetview-publish", {
-              body: {
-                action: "delete_photo",
-                access_token: tokenData.access_token,
-                streetview_photo_id: p.streetview_photo_id,
-              },
-            });
-          }
-        } catch (svErr) {
-          console.warn("Could not delete scene from Google Maps:", svErr);
-        }
-      }
+      await removeMappedScenes(tourId, [p]);
 
       await supabase.from("connections").delete().or(`from_photo_id.eq.${p.id},to_photo_id.eq.${p.id}`);
-      const filesToRemove = [p.file_path, p.thumbnail_path].filter(Boolean) as string[];
-      if (filesToRemove.length > 0) {
-        await supabase.storage.from("tour-photos").remove(filesToRemove);
-      }
+
       const { error } = await supabase.from("photos").delete().eq("id", p.id);
       if (error) throw error;
-      toast.success("Photo deleted");
+      toast.success("Photo record removed. Stored files retained.");
       load(false);
     } catch (err: any) {
       toast.error("Failed to delete scene: " + err.message);

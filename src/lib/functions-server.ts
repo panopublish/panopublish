@@ -35,6 +35,18 @@ async function getUserIdFromToken(token: string) {
   return claims.sub;
 }
 
+class GoogleTokenError extends Error {}
+
+// Worker requests must use their own binding. Only standalone local servers use process.env.
+function requireGoogleClientSecret(): string {
+  const worker = (globalThis as any).cloudflareEnv;
+  const value = worker == null ? getBinding("GOOGLE_CLIENT_SECRET") : worker.GOOGLE_CLIENT_SECRET;
+  if (typeof value !== "string" || !value || /\s/.test(value)) {
+    throw new GoogleTokenError("Google OAuth is not configured. Contact support.");
+  }
+  return value;
+}
+
 // 1. Google OAuth Server Function Handler
 export const handleGoogleOauthServerFn = createServerFn({ method: "POST" })
   .inputValidator((data: any) => data)
@@ -46,7 +58,6 @@ export const handleGoogleOauthServerFn = createServerFn({ method: "POST" })
     if (!db) throw new Error("Cloudflare D1 Database binding 'DB' is missing");
 
     const clientId = getEnv("VITE_GOOGLE_CLIENT_ID");
-    const clientSecret = getEnv("GOOGLE_CLIENT_SECRET") || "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";
     const redirectUri = payload.redirect_uri || `${getEnv("VITE_APP_URL") || "https://panopublish.com"}/auth/google/callback`;
 
     if (payload.action === "get_auth_url") {
@@ -61,6 +72,7 @@ export const handleGoogleOauthServerFn = createServerFn({ method: "POST" })
       const { code } = payload;
       if (!code) throw new Error("Missing auth code");
 
+      const clientSecret = requireGoogleClientSecret();
       const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -73,12 +85,12 @@ export const handleGoogleOauthServerFn = createServerFn({ method: "POST" })
         }),
       });
       const tokenData: any = await tokenRes.json();
-      if (!tokenRes.ok) throw new Error(tokenData.error_description || "Failed to exchange code");
+      if (!tokenRes.ok || !tokenData.access_token) throw new GoogleTokenError("Failed to exchange code");
 
       // Verify that the user granted the required streetviewpublish scope
       const grantedScope = tokenData.scope || "";
       if (grantedScope && !grantedScope.includes("streetviewpublish")) {
-        throw new Error(
+        throw new GoogleTokenError(
           "Permission missing: You must check the box for 'See, edit, configure, and delete your Google Street View photos' on Google's permission screen to allow PanoPublish to publish tours."
         );
       }
@@ -95,8 +107,8 @@ export const handleGoogleOauthServerFn = createServerFn({ method: "POST" })
           const userInfo: any = await userInfoRes.json();
           googleEmail = userInfo.email || null;
         }
-      } catch (uiErr) {
-        console.warn("Could not fetch userinfo from Google:", uiErr);
+      } catch {
+        console.warn("Could not fetch Google account details.");
       }
 
       // Ensure google_email column exists in D1 google_tokens
@@ -156,6 +168,7 @@ export const handleGoogleOauthServerFn = createServerFn({ method: "POST" })
       if (Date.now() > expiresAt - 5 * 60 * 1000) {
         // Refresh token
         try {
+          const clientSecret = requireGoogleClientSecret();
           const refreshRes = await fetch("https://oauth2.googleapis.com/token", {
             method: "POST",
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -167,12 +180,11 @@ export const handleGoogleOauthServerFn = createServerFn({ method: "POST" })
             }),
           });
           const refreshData: any = await refreshRes.json();
-          if (!refreshRes.ok) {
-            console.error("Failed to refresh token:", refreshData);
+          if (!refreshRes.ok || !refreshData.access_token) {
             return {
               access_token: null,
               google_email: googleEmail,
-              error: refreshData.error_description || "Failed to refresh token",
+              error: "Failed to refresh token",
             };
           }
 
@@ -183,9 +195,12 @@ export const handleGoogleOauthServerFn = createServerFn({ method: "POST" })
             .run();
 
           currentAccessToken = refreshData.access_token;
-        } catch (refreshErr: any) {
-          console.error("Error refreshing token:", refreshErr);
-          return { access_token: null, google_email: googleEmail, error: refreshErr.message };
+        } catch (err) {
+          return {
+            access_token: null,
+            google_email: googleEmail,
+            error: err instanceof GoogleTokenError ? err.message : "Failed to refresh token",
+          };
         }
       }
 
@@ -220,9 +235,11 @@ export const handleGoogleOauthServerFn = createServerFn({ method: "POST" })
     }
 
     throw new Error(`Unknown OAuth action: ${payload.action}`);
-  } catch (err: any) {
-    console.error("Google OAuth Server Function error:", err);
-    return { success: false, error: err.message };
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof GoogleTokenError ? err.message : "Google OAuth request failed.",
+    };
   }
 });
 
@@ -270,6 +287,10 @@ function extractGoogleErrorMessage(data: any): string {
   return msg;
 }
 
+// Coalesce concurrent deletion requests within this Worker. Never share provider tokens.
+const pendingGoogleDeletes = new Set<string>();
+const confirmedGoogleDeletes = new Map<string, number>();
+
 export const handleStreetViewPublishServerFn = createServerFn({ method: "POST" })
   .inputValidator((data: any) => data)
   .handler(async (ctx: any) => {
@@ -299,8 +320,7 @@ export const handleStreetViewPublishServerFn = createServerFn({ method: "POST" }
         if (Date.now() > expiresAt - 3 * 60 * 1000) {
           if (!tokenRecord.refresh_token) return tokenRecord.access_token;
           const clientId = getEnv("VITE_GOOGLE_CLIENT_ID");
-          const clientSecret =
-            getEnv("GOOGLE_CLIENT_SECRET") || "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";
+          const clientSecret = requireGoogleClientSecret();
           const refreshRes = await fetch("https://oauth2.googleapis.com/token", {
             method: "POST",
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -322,10 +342,12 @@ export const handleStreetViewPublishServerFn = createServerFn({ method: "POST" }
               .run();
             return refreshData.access_token;
           }
+          throw new GoogleTokenError("Google token refresh failed.");
         }
         return tokenRecord.access_token;
       } catch (e) {
-        console.error("Failed to auto-refresh google token:", e);
+        if (e instanceof GoogleTokenError) throw e;
+        console.error("Google token refresh failed.");
         return null;
       }
     };
@@ -881,293 +903,103 @@ export const handleStreetViewPublishServerFn = createServerFn({ method: "POST" }
       return { status, shareLink, viewCount, rejectionReason, data: rawData };
     }
 
-    if (payload.action === "batch_delete_photos") {
-      const { photo_ids } = payload;
-      if (!photo_ids || !Array.isArray(photo_ids) || photo_ids.length === 0) {
-        return { success: true, deleted_count: 0, successful_ids: [], failed_ids: [] };
+    if (payload.action === "find_and_delete_place_photos") {
+      throw new Error("Location cleanup is disabled. Only verified tour photos can be removed.");
+    }
+
+    if (payload.action === "batch_delete_photos" || payload.action === "delete_photo") {
+      const single = payload.action === "delete_photo";
+      const ids: string[] = single ? [payload.streetview_photo_id] : payload.photo_ids;
+      const tourId = payload.tour_id;
+      const valid = (value: unknown) =>
+        typeof value === "string" && /^[A-Za-z0-9_-]+$/.test(value);
+
+      if (
+        !valid(tourId) || !Array.isArray(ids) || !ids.length || !ids.every(valid) ||
+        new Set(ids).size !== ids.length || payload.place_id != null ||
+        (single ? payload.photo_ids != null : payload.streetview_photo_id != null) ||
+        (payload.user_id != null && payload.user_id !== userId)
+      ) {
+        throw new Error("Provide a tour and unique, explicit Google photo IDs.");
       }
 
-      if (!access_token) {
-        access_token = (await getFreshGoogleToken()) || access_token;
+      for (const [id, expiry] of confirmedGoogleDeletes) {
+        if (expiry <= Date.now()) confirmedGoogleDeletes.delete(id);
       }
-      if (!access_token) {
-        throw new Error("Missing Google access token. Please connect your Google account.");
+      if (ids.some((id) => pendingGoogleDeletes.has(id) || confirmedGoogleDeletes.has(id))) {
+        throw new Error("Deletion already requested. Refresh this tour before retrying.");
       }
+      ids.forEach((id) => pendingGoogleDeletes.add(id));
+      try {
+        // Read ALL references, including other accounts, so shared IDs fail closed.
+        const refs = await db.prepare(
+          `SELECT p.streetview_photo_id AS remote, p.tour_id, p.user_id, t.user_id AS owner,
+                  t.type, t.storage_cleared
+             FROM photos p LEFT JOIN tours t ON t.id = p.tour_id
+            WHERE p.streetview_photo_id IN (SELECT value FROM json_each(?))`,
+        ).bind(JSON.stringify(ids)).all();
+        const rows = refs.results;
+        if (
+          refs.success === false || !Array.isArray(rows) || rows.length !== ids.length ||
+          new Set(rows.map((row: any) => row.remote)).size !== ids.length ||
+          !rows.every((row: any) => ids.includes(row.remote) && row.tour_id === tourId &&
+            row.user_id === userId && row.owner === userId && row.type === "gmaps" &&
+            !row.storage_cleared)
+        ) {
+          throw new Error("Cannot verify exclusive photo ownership for this tour. Nothing removed.");
+        }
 
-      const cleanPhotoIds = photo_ids
-        .map((id: any) => (typeof id === "string" ? id.trim() : ""))
-        .filter((id: string) => id.length > 0);
+        // Only use the account linked to the verified app session.
+        const token = await getFreshGoogleToken();
+        if (!token) throw new Error("Reconnect Google before removing photos.");
 
-      const BATCH_SIZE = 40;
-      let totalDeleted = 0;
-      const successfulIds: string[] = [];
-      const failedIds: string[] = [];
-      const errors: string[] = [];
-
-      for (let i = 0; i < cleanPhotoIds.length; i += BATCH_SIZE) {
-        const batch = cleanPhotoIds.slice(i, i + BATCH_SIZE);
-        let batchProcessed = false;
-        let attempts = 0;
-
-        while (!batchProcessed && attempts < 3) {
-          attempts++;
+        const successful_ids: string[] = [];
+        const failed_ids: string[] = [];
+        for (let i = 0; i < ids.length; i += 40) {
+          const batch = ids.slice(i, i + 40);
           try {
-            let res = await fetch(
+            const response = await fetch(
               `https://streetviewpublish.googleapis.com/v1/photos:batchDelete?key=${apiKey}`,
               {
                 method: "POST",
                 headers: {
-                  Authorization: `Bearer ${access_token}`,
+                  Authorization: `Bearer ${token}`,
                   "Content-Type": "application/json",
                   Referer: referer,
                 },
                 body: JSON.stringify({ photoIds: batch }),
               },
             );
-
-            // If token expired, refresh and retry once
-            if (res.status === 401 && attempts === 1) {
-              const fresh = await getFreshGoogleToken();
-              if (fresh && fresh !== access_token) {
-                access_token = fresh;
-                res = await fetch(
-                  `https://streetviewpublish.googleapis.com/v1/photos:batchDelete?key=${apiKey}`,
-                  {
-                    method: "POST",
-                    headers: {
-                      Authorization: `Bearer ${access_token}`,
-                      "Content-Type": "application/json",
-                      Referer: referer,
-                    },
-                    body: JSON.stringify({ photoIds: batch }),
-                  },
-                );
-              }
+            if (!response.ok) throw new Error("Deletion not confirmed");
+            const { status } = await response.json() as any;
+            if (!Array.isArray(status) || status.length !== batch.length) {
+              throw new Error("Incomplete response");
             }
-
-            if (res.status === 429) {
-              await new Promise((r) => setTimeout(r, attempts * 1500));
-              continue;
-            }
-
-            if (!res.ok) {
-              const errBody = await res.text();
-              throw new Error(`Google batchDelete HTTP ${res.status}: ${errBody}`);
-            }
-
-            const resData: any = await res.json();
-            // Google Street View Publish API batchDelete returns { status: [Status, ...] }
-            if (Array.isArray(resData?.status)) {
-              for (let idx = 0; idx < batch.length; idx++) {
-                const pid = batch[idx];
-                const st = resData.status[idx];
-                const code = st?.code ?? 0;
-                // code 0 = OK, code 5 = NOT_FOUND (already deleted on Google)
-                if (code === 0 || code === 5) {
-                  successfulIds.push(pid);
-                  totalDeleted++;
-                } else {
-                  failedIds.push(pid);
-                  const msg = st?.message || `Google error code ${code}`;
-                  errors.push(`Photo ${pid}: ${msg}`);
-                }
-              }
-            } else {
-              // If status array is not present, all in batch succeeded
-              successfulIds.push(...batch);
-              totalDeleted += batch.length;
-            }
-
-            batchProcessed = true;
-          } catch (batchErr: any) {
-            console.error(`batchDelete attempt ${attempts} failed:`, batchErr);
-            if (attempts >= 3) {
-              // Fallback to individual deletes with throttle and explicit status checking
-              for (const pid of batch) {
-                try {
-                  let singleRes = await fetch(
-                    `https://streetviewpublish.googleapis.com/v1/photo/${encodeURIComponent(pid)}?key=${apiKey}`,
-                    {
-                      method: "DELETE",
-                      headers: { Authorization: `Bearer ${access_token}`, Referer: referer },
-                    },
-                  );
-
-                  if (singleRes.status === 401) {
-                    const fresh = await getFreshGoogleToken();
-                    if (fresh && fresh !== access_token) {
-                      access_token = fresh;
-                      singleRes = await fetch(
-                        `https://streetviewpublish.googleapis.com/v1/photo/${encodeURIComponent(pid)}?key=${apiKey}`,
-                        {
-                          method: "DELETE",
-                          headers: { Authorization: `Bearer ${access_token}`, Referer: referer },
-                        },
-                      );
-                    }
-                  }
-
-                  if (singleRes.ok || singleRes.status === 404) {
-                    successfulIds.push(pid);
-                    totalDeleted++;
-                  } else {
-                    failedIds.push(pid);
-                    const errText = await singleRes.text();
-                    let errMsg = `HTTP ${singleRes.status}`;
-                    try {
-                      const errJson = JSON.parse(errText);
-                      errMsg = errJson.error?.message || errMsg;
-                    } catch (_) {
-                      errMsg = errText.slice(0, 100) || errMsg;
-                    }
-                    errors.push(`Photo ${pid}: ${errMsg}`);
-                  }
-                  await new Promise((r) => setTimeout(r, 200));
-                } catch (singleErr: any) {
-                  failedIds.push(pid);
-                  errors.push(`Photo ${pid}: ${singleErr.message}`);
-                }
-              }
-              batchProcessed = true;
-            } else {
-              await new Promise((r) => setTimeout(r, 1000));
-            }
+            batch.forEach((id, index) => {
+              const item = status[index];
+              // A protobuf OK status can serialize as an empty object.
+              const ok = item && typeof item === "object" && !Array.isArray(item) &&
+                (item.code === 0 || Object.keys(item).length === 0);
+              if (ok) confirmedGoogleDeletes.set(id, Date.now() + 300000);
+              (ok ? successful_ids : failed_ids).push(id);
+            });
+          } catch {
+            failed_ids.push(...ids.slice(i));
+            break;
           }
         }
-      }
-
-      return {
-        success: failedIds.length === 0,
-        deleted_count: totalDeleted,
-        successful_ids: successfulIds,
-        failed_ids: failedIds,
-        errors: errors.length > 0 ? errors : undefined,
-      };
-    }
-
-    if (payload.action === "delete_photo") {
-      const { streetview_photo_id } = payload;
-      if (!streetview_photo_id) throw new Error("Missing streetview_photo_id");
-
-      if (!access_token) {
-        access_token = (await getFreshGoogleToken()) || access_token;
-      }
-      if (!access_token) throw new Error("Google access token required");
-
-      let res = await fetch(
-        `https://streetviewpublish.googleapis.com/v1/photo/${encodeURIComponent(streetview_photo_id)}?key=${apiKey}`,
-        {
-          method: "DELETE",
-          headers: { Authorization: `Bearer ${access_token}`, Referer: referer },
-        },
-      );
-
-      if (res.status === 401) {
-        const fresh = await getFreshGoogleToken();
-        if (fresh && fresh !== access_token) {
-          access_token = fresh;
-          res = await fetch(
-            `https://streetviewpublish.googleapis.com/v1/photo/${encodeURIComponent(streetview_photo_id)}?key=${apiKey}`,
-            {
-              method: "DELETE",
-              headers: { Authorization: `Bearer ${access_token}`, Referer: referer },
-            },
-          );
-        }
-      }
-
-      if (res.ok || res.status === 404) {
-        return { success: true };
-      }
-
-      const errText = await res.text();
-      let errMsg = `Failed to delete photo: status ${res.status}`;
-      try {
-        const errJson = JSON.parse(errText);
-        errMsg = errJson.error?.message || errMsg;
-      } catch (_) {}
-      throw new Error(errMsg);
-    }
-
-    if (payload.action === "find_and_delete_place_photos") {
-      const { place_id } = payload;
-      if (!place_id) throw new Error("Missing place_id");
-
-      if (!access_token) {
-        access_token = (await getFreshGoogleToken()) || access_token;
-      }
-      if (!access_token) throw new Error("Google access token required");
-
-      const allFoundPhotoIds: string[] = [];
-      let pageToken: string | undefined = undefined;
-      let pageCount = 0;
-
-      do {
-        const url = new URL("https://streetviewpublish.googleapis.com/v1/photos");
-        url.searchParams.set("key", apiKey);
-        url.searchParams.set("view", "BASIC");
-        url.searchParams.set("pageSize", "100");
-        url.searchParams.set("filter", `placeId=${place_id}`);
-        if (pageToken) url.searchParams.set("pageToken", pageToken);
-
-        const listRes = await fetch(url.toString(), {
-          headers: { Authorization: `Bearer ${access_token}`, Referer: referer },
-        });
-
-        if (!listRes.ok) {
-          const errText = await listRes.text();
-          throw new Error(`Failed to query Google Maps for place photos: ${errText}`);
-        }
-
-        const listData: any = await listRes.json();
-        const photos = listData.photos || [];
-        for (const gp of photos) {
-          if (gp.photoId?.id) {
-            allFoundPhotoIds.push(gp.photoId.id);
-          }
-        }
-        pageToken = listData.nextPageToken;
-        pageCount++;
-      } while (pageToken && pageCount < 10);
-
-      if (allFoundPhotoIds.length === 0) {
         return {
-          success: true,
-          count: 0,
-          message: "No scenes found on Google Maps for this place under your account.",
+          success: failed_ids.length === 0,
+          deleted_count: successful_ids.length,
+          successful_ids,
+          failed_ids,
+          error: failed_ids.length
+            ? `Google confirmed ${successful_ids.length} of ${ids.length} removals. Review unresolved photos before retrying.`
+            : undefined,
         };
+      } finally {
+        ids.forEach((id) => pendingGoogleDeletes.delete(id));
       }
-
-      // Delete the found photo IDs
-      let deleted = 0;
-      const deleteErrors: string[] = [];
-      for (const pid of allFoundPhotoIds) {
-        try {
-          const delRes = await fetch(
-            `https://streetviewpublish.googleapis.com/v1/photo/${encodeURIComponent(pid)}?key=${apiKey}`,
-            {
-              method: "DELETE",
-              headers: { Authorization: `Bearer ${access_token}`, Referer: referer },
-            },
-          );
-          if (delRes.ok || delRes.status === 404) {
-            deleted++;
-          } else {
-            deleteErrors.push(`Failed to delete ${pid}: status ${delRes.status}`);
-          }
-          await new Promise((r) => setTimeout(r, 200));
-        } catch (e: any) {
-          deleteErrors.push(`Failed to delete ${pid}: ${e.message}`);
-        }
-      }
-
-      return {
-        success: deleteErrors.length === 0 || deleted > 0,
-        count: deleted,
-        found_count: allFoundPhotoIds.length,
-        errors: deleteErrors.length > 0 ? deleteErrors : undefined,
-        message: `Deleted ${deleted} of ${allFoundPhotoIds.length} scene(s) from Google Maps.`,
-      };
     }
 
     if (payload.action === "list_place_photos") {

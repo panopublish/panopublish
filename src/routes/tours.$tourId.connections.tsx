@@ -2180,23 +2180,18 @@ function ConnectionsPage() {
     )
       return;
     try {
-      const p = photos.find((x) => x.id === photoId);
+      // Retain storage objects for shared tours and in-flight jobs.
       // Delete referencing connections first
       await supabase
         .from("connections")
         .delete()
         .or(`from_photo_id.eq.${photoId},to_photo_id.eq.${photoId}`);
 
-      const filePath = (p as any)?.file_path || p?.filename;
-      if (filePath) {
-        try {
-          await supabase.storage.from("tour-photos").remove([filePath]);
-        } catch {}
-      }
+
       const { error } = await supabase.from("photos").delete().eq("id", photoId);
       if (error) throw error;
 
-      toast.success("Scene deleted!");
+      toast.success("Scene removed. Stored files retained.");
       setPhotos((prev) => prev.filter((x) => x.id !== photoId));
       setConns((prev) =>
         prev.filter((c) => c.from_photo_id !== photoId && c.to_photo_id !== photoId),
@@ -2655,13 +2650,7 @@ function ConnectionsPage() {
             .from("connections")
             .delete()
             .or(`from_photo_id.eq.${pId},to_photo_id.eq.${pId}`);
-          const p = islandPhotos.find((x) => x.id === pId);
-          const filePath = (p as any)?.file_path || p?.filename;
-          if (filePath) {
-            try {
-              await supabase.storage.from("tour-photos").remove([filePath]);
-            } catch {}
-          }
+
         }
         const { error: pErr } = await supabase.from("photos").delete().in("id", photoIds);
         if (pErr) throw pErr;
@@ -2670,7 +2659,7 @@ function ConnectionsPage() {
       const { error } = await supabase.from("islands").delete().eq("id", islandId);
       if (error) throw error;
 
-      toast.success("Floor and associated scenes deleted!");
+      toast.success("Floor and scene records removed. Stored files retained.");
       if (activeIslandId === islandId) {
         setActiveIslandId(null);
       }
@@ -2698,18 +2687,12 @@ function ConnectionsPage() {
           .from("connections")
           .delete()
           .or(`from_photo_id.eq.${id},to_photo_id.eq.${id}`);
-        const p = unassigned.find((x) => x.id === id);
-        const filePath = (p as any)?.file_path || p?.filename;
-        if (filePath) {
-          try {
-            await supabase.storage.from("tour-photos").remove([filePath]);
-          } catch {}
-        }
+
       }
       const { error } = await supabase.from("photos").delete().in("id", ids);
       if (error) throw error;
 
-      toast.success("Unassigned scenes deleted!");
+      toast.success("Unassigned scene records removed. Stored files retained.");
       setPhotos((prev) => prev.filter((p) => !!p.island_id));
       setConns((prev) =>
         prev.filter((c) => !ids.includes(c.from_photo_id) && !ids.includes(c.to_photo_id))
