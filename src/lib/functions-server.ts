@@ -914,17 +914,18 @@ export const handleStreetViewPublishServerFn = createServerFn({ method: "POST" }
       const valid = (value: unknown) =>
         typeof value === "string" && /^[A-Za-z0-9_-]+$/.test(value);
 
+      // Google photo IDs are opaque. Pass the exact stored string in JSON.
+      // The ownership query below must match every ID before contacting Google.
       const validPhoto = (value: unknown) =>
-        typeof value === "string" && /^[A-Za-z0-9_+\/-]+={0,2}$/.test(value);
+        typeof value === "string" && value.trim().length > 0 && !/[\x00-\x1f\x7f]/.test(value);
       if (Array.isArray(ids) && new Set(ids).size !== ids.length) {
         throw new Error("Multiple scenes share a Google photo ID. Reset stopped.");
       }
       if (!valid(tourId)) throw new Error("Missing tour ID. Reload the tour.");
       if (!Array.isArray(ids) || !ids.length || !ids.every(validPhoto)) {
-        throw new Error("A scene has an invalid Google photo ID. Reload the tour.");
+        throw new Error("A scene has a blank or unreadable Google photo ID. Reset stopped.");
       }
       if (
-        !valid(tourId) || !Array.isArray(ids) || !ids.length || !ids.every(validPhoto) ||
         payload.place_id != null ||
         (single ? payload.photo_ids != null : payload.streetview_photo_id != null) ||
         (payload.user_id != null && payload.user_id !== userId)
