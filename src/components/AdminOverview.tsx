@@ -1,3 +1,4 @@
+import { overviewSchema } from "@/lib/admin-overview-schema";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { adminOverview } from "@/lib/d1-server";
@@ -18,7 +19,7 @@ export function AdminOverview({
   const [live, setLive] = useState(true);
   const { data, isFetching, isError, refetch } = useQuery({
     queryKey: ["admin-overview", id],
-    queryFn: () => adminOverview({ data: { token } }),
+    queryFn: async () => overviewSchema.parse(await adminOverview({ data: { token } })),
     refetchInterval: live ? 60000 : false,
     staleTime: 30000,
     gcTime: 0,

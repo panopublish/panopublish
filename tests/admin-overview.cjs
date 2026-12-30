@@ -47,3 +47,48 @@ test("overview counts current terms, activity, publication and partial sizes", a
   );
   assert.equal(recent.length, 2);
 });
+
+test("overview renders valid results and keeps management available on bad responses", async () => {
+  const React = require("react");
+  const { renderToStaticMarkup } = require("react-dom/server");
+  const load = (file, mocks = {}) => {
+    const exports = {};
+    const code = ts.transpile(read(file), {
+      target: ts.ScriptTarget.ES2022,
+      module: ts.ModuleKind.CommonJS,
+      jsx: ts.JsxEmit.ReactJSX,
+    });
+    require("node:vm").runInNewContext(code, {
+      exports,
+      require: (key) => mocks[key] ?? require(key),
+    });
+    return exports;
+  };
+  const schema = load("src/lib/admin-overview-schema.ts");
+  let response = await fixture().run("admin");
+  let query,
+    result = {};
+  const { AdminOverview } = load("src/components/AdminOverview.tsx", {
+    "@/lib/admin-overview-schema": schema,
+    "@/lib/d1-server": { adminOverview: async () => response },
+    "@/components/ui/button": { Button: "button" },
+    "@tanstack/react-query": {
+      useQuery: (options) => {
+        query = options.queryFn;
+        return result;
+      },
+    },
+  });
+  const render = () =>
+    renderToStaticMarkup(React.createElement(AdminOverview, { id: "admin", token: "admin" }));
+  assert.match(render(), /Loading overview/);
+  result = { data: await query() };
+  assert.match(render(), /Total users/);
+  response.stats.stamp = "invalid";
+  await assert.rejects(query);
+  response = {};
+  await assert.rejects(query);
+  result = { isError: true };
+  assert.match(render(), /Refresh failed/);
+  assert.match(render(), /Manage accounts &amp; tools/);
+});

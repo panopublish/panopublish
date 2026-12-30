@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/lib/auth";
 import { useEffect, useState, useMemo } from "react";
-import { AdminOverview } from "@/components/AdminOverview";
+import { Component, lazy, Suspense, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -228,6 +228,29 @@ type ReferralPayout = {
   notes: string | null;
   paid_at: string;
 };
+
+const AdminOverview = lazy(async () => ({
+  default: (await import("@/components/AdminOverview")).AdminOverview,
+}));
+
+class OverviewBoundary extends Component<{ children: ReactNode; manage: () => void }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <section className="space-y-4 p-6">
+        <p role="alert">Analytics could not load. Account management is still available.</p>
+        <Button onClick={this.props.manage}>Manage accounts &amp; tools</Button>
+        <Button variant="outline" onClick={() => window.location.reload()}>Reload overview</Button>
+      </section>
+    );
+  }
+}
 
 function AdminDashboard() {
   const { session, user, loading: authLoading, startImpersonation, impersonatorSession } = useAuth();
@@ -1611,7 +1634,11 @@ function AdminDashboard() {
   if (!manage) return (
     <AppShell title="Admin Dashboard" breadcrumbs={[{ label: "Dashboard", to: "/dashboard/" }, { label: "Admin" }]}>
       <SEO title="Admin Console" description="Administrative console for PanoPublish." noIndex={true} />
-      <AdminOverview token={session.access_token} id={user.id} manage={() => setManage(true)} />
+      <OverviewBoundary key={user.id} manage={() => setManage(true)}>
+        <Suspense fallback={<p role="status" className="p-6">Loading overview…</p>}>
+          <AdminOverview token={session.access_token} id={user.id} manage={() => setManage(true)} />
+        </Suspense>
+      </OverviewBoundary>
     </AppShell>
   );
   return (
