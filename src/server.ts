@@ -1,4 +1,5 @@
 import "./lib/error-capture";
+import { editorPanoramaResponse } from "./lib/editor-panorama-server";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
@@ -164,6 +165,10 @@ export default {
           return new Response("Cloudflare R2 Bucket binding 'BUCKET' is missing", { status: 500 });
         }
         const filePath = decodeURIComponent(url.pathname.substring("/api/files/".length));
+        const editor = url.searchParams.get("editor");
+        if (request.method === "GET" && (editor === "4096-v1" || editor === "360-v1")) {
+          return editorPanoramaResponse(url, filePath, env as any, ctx as any);
+        }
         const object = await bucket.get(filePath);
         if (!object) {
           return new Response("File not found", { status: 404 });

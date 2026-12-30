@@ -1,3 +1,5 @@
+import { EditorPanoramaLoad, useEditorPanorama } from "@/components/EditorPanoramaLoad";
+import { editorImageUrl, editorThumbnail } from "@/lib/editor-panorama";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { TourStepsNav } from "@/components/TourStepsNav";
@@ -517,7 +519,6 @@ function ConnectionsPage() {
     }
   }, [activeConnObj]);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [isPanoLoading, setIsPanoLoading] = useState(false);
   const [currentHeading, setCurrentHeading] = useState(0);
   const [currentPov, setCurrentPov] = useState<{ heading: number; pitch: number; zoom: number }>({
     heading: 0,
@@ -607,22 +608,14 @@ function ConnectionsPage() {
   const activeRef = useRef(active);
   activeRef.current = active;
 
-  // High-priority preload active 360 panorama image to prevent black screen delay
-  useEffect(() => {
-    if (active?.file_url) {
-      setIsPanoLoading(true);
-      const img = new Image();
-      // @ts-ignore
-      img.fetchPriority = "high";
-      img.onload = () => {
-        setIsPanoLoading(false);
-      };
-      img.onerror = () => {
-        setIsPanoLoading(false);
-      };
-      img.src = active.file_url;
-    }
-  }, [active?.id, active?.file_url]);
+  const custom = tour?.type === "custom";
+  const mainLoad = useEditorPanorama(active, viewerRef, true, "high", custom, previewMode);
+  const secondaryEnabled = !previewMode && !custom && (mainLoad.phase === "ready" || mainLoad.phase === "error");
+  const rightPhoto = photos.find(p => p.id === rightPendingTo) || active;
+  const rightLoad = useEditorPanorama(rightPhoto, rightViewerRef, secondaryEnabled, "low");
+  const alignmentLoad = useEditorPanorama(
+    photos.find(p => p.id === pendingTo), overlayViewerRef, secondaryEnabled, "high",
+  );
 
   const connsRef = useRef(conns);
   connsRef.current = conns;
@@ -1036,15 +1029,15 @@ function ConnectionsPage() {
           tileSize: new window.google.maps.Size(4096, 2048),
           worldSize: new window.google.maps.Size(4096, 2048),
           centerHeading: 0,
-          getTileUrl: () => p.file_url,
+          getTileUrl: () => previewMode ? p.file_url : editorImageUrl(p.file_url),
         },
       };
     };
-  }, []);
+  }, [previewMode]);
 
   // Progressive Image Preloader: Prioritize active scene so Google Street View loads without bandwidth competition
   useEffect(() => {
-    if (!previewMode || photos.length === 0 || !active) return;
+    if (!previewMode || mainLoad.phase !== "ready" || photos.length === 0 || !active) return;
     const timer = setTimeout(() => {
       const activeConns = conns.filter((c) => c.from_photo_id === active.id);
       activeConns.slice(0, 2).forEach((c) => {
@@ -1057,11 +1050,11 @@ function ConnectionsPage() {
     }, 1500);
 
     return () => clearTimeout(timer);
-  }, [previewMode, active?.id, photos, conns]);
+  }, [previewMode, active?.id, photos, conns, mainLoad.phase]);
 
   // 360 Panorama Main Viewer (Custom Tour Engine & Google StreetView)
   useEffect(() => {
-    if (!active || !panoRef.current) return;
+    if (!active || !panoRef.current || !mainLoad.decoded) return;
 
     if (tour?.type === "custom") {
       let cancelled = false;
@@ -1084,7 +1077,8 @@ function ConnectionsPage() {
             customScenesCacheRef.current = {};
           }
 
-          let cached = customScenesCacheRef.current[active.id];
+          const cacheKey = JSON.stringify([active.id, mainLoad.url]);
+          let cached = customScenesCacheRef.current[cacheKey];
           if (!cached) {
             // Limit scene cache to prevent GPU memory exhaustion on large tours
             const cacheKeys = Object.keys(customScenesCacheRef.current);
@@ -1110,7 +1104,7 @@ function ConnectionsPage() {
             } catch {}
             const targetGeomWidth = Math.min(4000, maxTexSize);
 
-            const source = PanoEngine.ImageUrlSource.fromString(active.file_url, {
+            const source = PanoEngine.ImageUrlSource.fromString(mainLoad.url, {
               crossOrigin: "anonymous",
             });
             const geometry = new PanoEngine.EquirectGeometry([{ width: targetGeomWidth }]);
@@ -1132,11 +1126,11 @@ function ConnectionsPage() {
             });
 
             cached = { scene, view };
-            customScenesCacheRef.current[active.id] = cached;
+            customScenesCacheRef.current[cacheKey] = cached;
 
             let povDebounceTimer: any = null;
             const syncPov = () => {
-              if (view && !cancelled) {
+              if (view && marzViewRef.current === view) {
                 try {
                   const yRad = view.yaw() || 0;
                   const pRad = view.pitch() || 0;
@@ -1158,7 +1152,7 @@ function ConnectionsPage() {
                   // Debounce React state updates to avoid re-rendering entire component tree on drag
                   clearTimeout(povDebounceTimer);
                   povDebounceTimer = setTimeout(() => {
-                    if (!cancelled) {
+                    if (marzViewRef.current === view) {
                       setCurrentHeading(yDeg);
                       setCurrentPov({
                         heading: yDeg,
@@ -1180,9 +1174,10 @@ function ConnectionsPage() {
           cached.view.setYaw(((active.heading || 0) * Math.PI) / 180);
           cached.view.setPitch(0);
           cached.scene.switchTo({ transitionDuration: 300 }, (err: any) => {
-            // Ignore cancelled transition errors during fast scene clicks
+            if (!cancelled) mainLoad.complete(!err);
           });
         } catch (err) {
+          mainLoad.complete(false);
           console.error("360 viewer init error", err);
         }
       };
@@ -1195,8 +1190,9 @@ function ConnectionsPage() {
           const s = document.createElement("script");
           s.src = "https://cdn.jsdelivr.net/npm/marzipano@0.10.2/dist/marzipano.js";
           s.async = true;
-          s.onload = () => {
-            if (window.PanoViewer || window.Marzipano) initCustomViewer();
+          s.onerror = () => {
+            s.parentNode?.removeChild(s);
+            if (!cancelled) mainLoad.complete(false);
           };
           document.head.appendChild(s);
         }
@@ -1206,7 +1202,7 @@ function ConnectionsPage() {
             initCustomViewer();
           }
         }, 60);
-        return () => clearInterval(interval);
+        return () => { cancelled = true; clearInterval(interval); };
       }
 
       return () => {
@@ -1342,7 +1338,7 @@ function ConnectionsPage() {
         const currentId = active.id;
         const viewerPano = viewerRef.current.getPano();
 
-        if (viewerPano !== currentId) {
+        if (viewerPano !== currentId || viewerRef.current.getStatus?.() !== "OK") {
           viewerRef.current.setPano(active.id);
         }
 
@@ -1356,11 +1352,11 @@ function ConnectionsPage() {
         prevActiveIdRef.current = active.id;
       }
     }
-  }, [active?.id, active?.file_url, mapsReady, tour?.type, previewMode]);
+  }, [active?.id, mainLoad.url, mainLoad.decoded, mainLoad.complete, mapsReady, tour?.type, previewMode, loading]);
 
   // Native Marzipano 3D Hotspots Sync (Zero lag, Zero 3D drift during 360 image rotation)
   useEffect(() => {
-    if ((tour?.type !== "custom" && !previewMode) || !active || !marzSceneRef.current) {
+    if (!mainLoad.decoded || (tour?.type !== "custom" && !previewMode) || !active || !marzSceneRef.current) {
       setPortalContainers([]);
       return;
     }
@@ -1423,7 +1419,7 @@ function ConnectionsPage() {
     });
 
     setPortalContainers(newPortals);
-  }, [active?.id, active?.heading, conns, photos, tour?.type, previewMode]);
+  }, [active?.id, active?.heading, conns, photos, tour?.type, previewMode, mainLoad.phase]);
 
   const handleStartMarzipanoDrag = (
     e: React.PointerEvent | React.MouseEvent,
@@ -1573,7 +1569,7 @@ function ConnectionsPage() {
 
   // Synchronize 3D chevron links dynamically when coordinates or headings update (e.g. during dragging)
   useEffect(() => {
-    if (!viewerRef.current || !active || tour?.type === "custom" || typeof viewerRef.current.setLinks !== "function") return;
+    if (!mainLoad.decoded || !viewerRef.current || !active || tour?.type === "custom" || typeof viewerRef.current.setLinks !== "function") return;
     const p = photos.find((x) => x.id === active.id);
     if (!p) return;
 
@@ -1615,7 +1611,7 @@ function ConnectionsPage() {
       clearTimeout(t2);
       clearTimeout(t3);
     };
-  }, [photos, conns, active?.id]);
+  }, [photos, conns, active?.id, mainLoad.decoded]);
 
   // Overlay Street View viewer (instantiated only when pending alignment is active)
   useEffect(() => {
@@ -1631,6 +1627,7 @@ function ConnectionsPage() {
       return;
     }
 
+    if (!alignmentLoad.decoded) return;
     const containerChanged = overlayPanoContainerRef.current !== overlayPanoRef.current;
     overlayPanoContainerRef.current = overlayPanoRef.current;
 
@@ -1659,7 +1656,7 @@ function ConnectionsPage() {
               tileSize: new window.google.maps.Size(4096, 2048),
               worldSize: new window.google.maps.Size(4096, 2048),
               centerHeading: 0,
-              getTileUrl: () => p.file_url,
+              getTileUrl: () => editorImageUrl(p.file_url),
             },
           };
         },
@@ -1686,7 +1683,7 @@ function ConnectionsPage() {
         } catch {}
       }
     };
-  }, [pendingTo, autoAlign, mapsReady, active]);
+  }, [pendingTo, autoAlign, mapsReady, active, alignmentLoad.decoded]);
 
   // Top-Right 360 viewer (instantiated only for non-custom tours when right preview is active)
   useEffect(() => {
@@ -1713,6 +1710,7 @@ function ConnectionsPage() {
       return;
     }
 
+    if (!rightLoad.decoded) return;
     const containerChanged = rightPanoContainerRef.current !== rightPanoRef.current;
     rightPanoContainerRef.current = rightPanoRef.current;
 
@@ -1741,7 +1739,7 @@ function ConnectionsPage() {
               tileSize: new window.google.maps.Size(4096, 2048),
               worldSize: new window.google.maps.Size(4096, 2048),
               centerHeading: 0,
-              getTileUrl: () => p.file_url,
+              getTileUrl: () => editorImageUrl(p.file_url),
             },
           };
         },
@@ -1758,7 +1756,7 @@ function ConnectionsPage() {
         } catch {}
       }
     };
-  }, [rightPendingTo, active?.id, mapsReady, tour?.type]);
+  }, [rightPendingTo, active?.id, mapsReady, tour?.type, rightLoad.decoded]);
 
   const handleOpenAddCustomHotspot = async () => {
     if (!active) {
@@ -2890,6 +2888,7 @@ function ConnectionsPage() {
         {/* 360 Panorama Viewer Container */}
         <div className="flex-1 relative w-full h-full bg-black">
           <div ref={panoRef} className="absolute inset-0 w-full h-full" />
+          <EditorPanoramaLoad load={mainLoad} />
           {!active && (
             <div className="absolute inset-0 flex items-center justify-center text-white/70 text-sm">
               Select a scene to preview
@@ -3025,7 +3024,7 @@ function ConnectionsPage() {
                     title={`Go to scene: ${p.filename || `Scene ${idx + 1}`}`}
                   >
                     <img
-                      src={p.thumbnail_url || p.file_url}
+                      src={editorThumbnail(p)}
                       alt={p.filename || `Scene ${idx + 1}`}
                       className="w-full h-full object-cover"
                       loading="lazy"
@@ -3131,7 +3130,7 @@ function ConnectionsPage() {
                   >
                     <div className="w-16 h-12 rounded-lg bg-slate-200 overflow-hidden relative shrink-0 border border-slate-200">
                       <LazyThumbnail
-                        src={p.thumbnail_url || p.file_url}
+                        src={editorThumbnail(p)}
                         alt=""
                         aspectRatio="aspect-auto"
                         className="group-hover:scale-105 transition-transform relative z-10"
@@ -3202,7 +3201,7 @@ function ConnectionsPage() {
               <div className="flex items-center gap-2">
                 <Button
                   onClick={handleOpenAddCustomHotspot}
-                  disabled={!active || photos.length < 2}
+                  disabled={!active || photos.length < 2 || mainLoad.phase !== "ready"}
                   className="bg-[#0277bd] hover:bg-[#0266a1] text-white font-bold text-xs h-9 px-4 rounded-xl shadow-md border-0 flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="h-4 w-4" /> Add Hotspot
@@ -3210,7 +3209,7 @@ function ConnectionsPage() {
 
                 <Button
                   onClick={handleSaveInitialView}
-                  disabled={!active}
+                  disabled={!active || mainLoad.phase !== "ready"}
                   variant="outline"
                   className="bg-slate-800 hover:bg-slate-700 border-slate-700 text-white font-bold text-xs h-9 px-4 rounded-xl shadow-md flex items-center gap-1.5 cursor-pointer"
                 >
@@ -3226,6 +3225,7 @@ function ConnectionsPage() {
                 className="absolute inset-0 select-none cursor-grab active:cursor-grabbing"
               />
 
+              <EditorPanoramaLoad load={mainLoad} />
               {!active && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-white/70 text-sm z-20 bg-slate-950 gap-2.5 p-4 text-center select-none">
                   <MousePointer2 className="h-8 w-8 text-sky-400 animate-bounce" />
@@ -3965,7 +3965,7 @@ function ConnectionsPage() {
                             >
                               <div className="aspect-[4/3] relative bg-slate-200 w-full overflow-hidden">
                                 <LazyThumbnail
-                                  src={p.thumbnail_url || p.file_url}
+                                  src={editorThumbnail(p)}
                                   alt=""
                                   aspectRatio="aspect-auto"
                                   className="group-hover:scale-105 transition-transform relative z-10"
@@ -4051,6 +4051,7 @@ function ConnectionsPage() {
             <span ref={headingBadgeRef} className="font-mono font-medium">H: {displayHeading}</span>
             <button
               onClick={setNorth}
+              disabled={mainLoad.phase !== "ready"}
               className="flex items-center gap-1 hover:bg-white/10 px-2 py-0.5 rounded font-bold tracking-wide"
             >
               <Navigation className="h-3 w-3 fill-white" /> SET NORTH
@@ -4059,12 +4060,7 @@ function ConnectionsPage() {
 
           <div className="relative flex-1 bg-black">
             <div ref={panoRef} className="absolute inset-0" />
-            {active && isPanoLoading && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-white bg-slate-950/80 z-20 gap-3 backdrop-blur-xs transition-opacity duration-300">
-                <div className="w-9 h-9 rounded-full border-3 border-emerald-400 border-t-transparent animate-spin" />
-                <div className="text-xs font-bold tracking-wider text-slate-200">Loading 360 Panorama...</div>
-              </div>
-            )}
+            <EditorPanoramaLoad load={mainLoad} />
             {active && (
               <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-green-500 shadow-[0_0_8px_#22c55e] z-10 pointer-events-none" />
             )}
@@ -4119,6 +4115,7 @@ function ConnectionsPage() {
                         <X className="h-3 w-3" /> Cancel
                       </button>
                       <button
+                        disabled={alignmentLoad.phase !== "ready"}
                         onClick={() => {
                           const p = photos.find((x) => x.id === pendingTo);
                           if (p) addConnection(p);
@@ -4136,6 +4133,7 @@ function ConnectionsPage() {
                     >
                       <div ref={overlayPanoRef} className="w-full h-full" />
                     </div>
+                    <EditorPanoramaLoad load={alignmentLoad} />
                     <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-green-500 z-10 pointer-events-none shadow-[0_0_4px_#22c55e]" />
                   </div>
                 </div>
@@ -4216,6 +4214,7 @@ function ConnectionsPage() {
             {rightPendingTo || active ? (
               <>
                 <div ref={rightPanoRef} className="w-full h-full" />
+                <EditorPanoramaLoad load={rightLoad} />
                 <div className="absolute top-2 left-2 rounded-lg bg-slate-900/90 text-white font-extrabold px-2 py-0.5 text-xs shadow-md border border-slate-700/50 z-10">
                   {rightPendingTo
                     ? photos.findIndex((p) => p.id === rightPendingTo)
@@ -4393,7 +4392,7 @@ function ConnectionsPage() {
                                     }}
                                   >
                                     <LazyThumbnail
-                                      src={p.thumbnail_url || p.file_url}
+                                      src={editorThumbnail(p)}
                                       alt=""
                                       aspectRatio="aspect-auto"
                                       className="group-hover:scale-105 transition-transform relative z-10"

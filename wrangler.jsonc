@@ -26,6 +26,7 @@
       "database_id": "c968c26b-c9c1-4fb7-96c3-b88afd31406c"
     }
   ],
+  "images": { "binding": "IMAGES" },
   "r2_buckets": [
     {
       "binding": "BUCKET",
