@@ -5,6 +5,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "main": "src/server.ts",
   "vars": {
+    "GA4_PROPERTY_ID": "546475896",
     "VITE_SUPABASE_URL": "https://rhpyhlrwwzmagohmbitk.supabase.co",
     "VITE_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_VWJt5AbN92-EHHyczJF8Fg_DMOR5Py9",
     "SUPABASE_URL": "https://rhpyhlrwwzmagohmbitk.supabase.co",

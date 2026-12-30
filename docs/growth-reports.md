@@ -8,9 +8,9 @@ This report reads the existing D1 database. It requires no Google credentials or
 
 ## Traffic and sources
 
-1. Find the numeric property ID for the GA4 property receiving the existing G-LQ2MM2T7DK web stream. The measurement ID cannot substitute for the property ID.
-2. In a dedicated Google Cloud project, enable Google Analytics Data API and create a dedicated service account. Grant its email **Viewer** for that Analytics property only. No project-wide administrative role is needed.
-3. In the target Worker settings, set GA4_PROPERTY_ID to the numeric ID. Add the entire service account JSON as the encrypted Worker secret GA4_SERVICE_ACCOUNT_JSON. Keep it out of source control, chat, logs and browser configuration. If service account keys are disallowed, leave Google reporting off pending a keyless integration.
+1. The Worker configuration uses GA4 property 546475896. Confirm that the existing G-LQ2MM2T7DK web stream belongs to this property before comparing results.
+2. Enable the Google Analytics Data API in the service account's Google Cloud project. In GA4, select property 546475896 and open **Admin → Property access management → + → Add users**. Grant **Viewer** to `panopublish-analytics@project-41ccd76e-250c-417a-b72.iam.gserviceaccount.com` for this property only. No project-wide administrative role is needed.
+3. GA4_PROPERTY_ID is set in wrangler.jsonc. Add the entire service account JSON as the encrypted Worker secret GA4_SERVICE_ACCOUNT_JSON. Keep it out of source control, chat, logs and browser configuration. If service account keys are disallowed, leave Google reporting off pending a keyless integration.
 4. Verify the Google tag fires once per intended navigation, including client-side transitions. In a test property check view_pricing on pricing visibility, signup_click on same-origin signup links, and sign_up only after successful email signup. Check the existing site consent settings and property filters before release. No email, name or account ID is included in the new event parameters.
 5. Test a campaign link such as /?utm_source=newsletter&utm_medium=email&utm_campaign=launch. Avoid personal information in tags. Compare the same dates and property time zone in GA4. Verify the homepage path is /.
 
