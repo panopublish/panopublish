@@ -3,10 +3,12 @@ const assert = require("node:assert/strict");
 const { DatabaseSync } = require("node:sqlite");
 const ts = require("typescript");
 const read = (path) => require("node:fs").readFileSync(path, "utf8");
-function fixture() {
+function fixture(name = "adminOverview") {
   const db = new DatabaseSync(":memory:");
   db.exec(read("d1-schema.sql").replace(/INSERT OR IGNORE INTO authors[\s\S]*?;/i, ""));
-  const source = read("src/lib/d1-server.ts").split("export const adminOverview = ")[1];
+  const source = read("src/lib/d1-server.ts")
+    .split("export const " + name + " = ")[1]
+    .split("export const ")[0];
   const handler = require("node:vm").runInNewContext(
     ts.transpile("const overview=" + source + "\noverview", { target: ts.ScriptTarget.ES2022 }),
     {
@@ -14,12 +16,12 @@ function fixture() {
       getUserFromToken: async (token) => ({ token }),
       checkIsAdmin: (user) => user.token === "admin",
       getBinding: () => ({
-        prepare: (sql) => db.prepare(sql),
-        batch: (queries) => queries.map((q) => ({ results: q.all() })),
+        prepare: (sql) => ({ all: () => ({ results: db.prepare(sql).all() }) }),
+        batch: (queries) => queries.map((q) => q.all()),
       }),
     },
   );
-  return { db, run: (token) => handler({ data: { token } }) };
+  return { db, run: (token, counts = false) => handler({ data: { token, counts } }) };
 }
 test("overview rejects non-admin sessions and handles empty data", async () => {
   const { run } = fixture();
@@ -91,4 +93,27 @@ test("overview renders valid results and keeps management available on bad respo
   result = { isError: true };
   assert.match(render(), /Refresh failed/);
   assert.match(render(), /Manage accounts &amp; tools/);
+});
+
+test("console reads accounts without reconciliation or media rows, then aggregates tours", async () => {
+  const { db, run } = fixture("adminConsoleData");
+  await assert.rejects(run("user"), /Access denied/);
+  await assert.rejects(run("user", true), /Access denied/);
+  db.exec(`
+    INSERT INTO profiles(id,credits) VALUES ('a',42);
+    INSERT INTO tours(id,user_id,name,status) VALUES ('t','a','T','draft'),('u','a','U','published'),('v','a','V','draft');
+    WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<10000)
+    INSERT INTO photos(id,user_id,tour_id,file_url,file_path,streetview_status)
+    SELECT i,'a','t','x','x','PUBLISHED' FROM n;
+    INSERT INTO google_tokens(id,user_id,access_token,google_email) VALUES ('g','a','fixture','admin@example.org');
+    PRAGMA query_only=ON;
+  `);
+  const data = await run("admin");
+  assert.equal(data.profiles[0].credits, 42);
+  assert.deepEqual(Object.keys(data.accounts[0]), ["user_id", "google_email"]);
+  assert.ok(JSON.stringify(data).length < 2000);
+  const { rows } = await run("admin", true);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].total, 3);
+  assert.equal(rows[0].published, 2);
 });

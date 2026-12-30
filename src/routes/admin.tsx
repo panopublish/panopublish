@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/lib/auth";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { Component, lazy, Suspense, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
+  adminConsoleData,
   adminAddUser,
   adminDeleteUser,
   adminImpersonateUser,
@@ -259,8 +260,11 @@ function AdminDashboard() {
   // Data State
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
-  const [tours, setTours] = useState<any[]>([]);
-  const [photos, setPhotos] = useState<any[]>([]);
+  const [tourStats, setTourStats] = useState<Map<string, { total: number; published: number }> | null>(null);
+  const [countsFailed, setCountsFailed] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const requestId = useRef(0);
+  const [visibleUsers, setVisibleUsers] = useState(40);
   const [manage, setManage] = useState(false);
   const authorized = !authLoading && !!session?.access_token && (user?.email === "vista360gtp@gmail.com" || user?.email === "er.prashantyadav37@gmail.com");
   const [coupons, setCoupons] = useState<Coupon[]>([]);
@@ -461,26 +465,15 @@ function AdminDashboard() {
   }, [user, authLoading, navigate, impersonatorSession]);
 
   const loadData = async (showSpinner = true) => {
+    const token = session?.access_token;
+    if (!authorized || !token) return;
+    const current = ++requestId.current;
     if (showSpinner) setLoading(true);
     try {
-      const token = session?.access_token || "";
-      if (token) {
-        await adminEnsureReferralTables({ data: { token } }).catch(() => {});
-      }
-      const [profRes, subRes, tourRes, photoRes, couponRes, refCodeRes, refAttrRes, refCommRes, refPayRes, googleTokensRes] = await Promise.all([
-        supabase.from("profiles").select("*").order("created_at", { ascending: false }),
-        supabase.from("subscriptions").select("*").order("created_at", { ascending: false }),
-        supabase.from("tours").select("id,user_id,status"),
-        supabase.from("photos").select("tour_id,streetview_status"),
-        supabase.from("coupons").select("*").order("created_at", { ascending: false }),
-        supabase.from("referral_codes").select("*").order("created_at", { ascending: false }),
-        supabase.from("referral_attributions").select("*").order("created_at", { ascending: false }),
-        supabase.from("referral_commissions").select("*").order("created_at", { ascending: false }),
-        supabase.from("referral_payouts").select("*").order("paid_at", { ascending: false }),
-        supabase.from("google_tokens").select("user_id, google_email"),
-      ]);
-
-      const profs = (profRes.data as Profile[]) ?? [];
+      const result = await adminConsoleData({ data: { token } });
+      if (current !== requestId.current || result.kind !== "console") return;
+      setLoadFailed(false);
+      const profs = result.profiles as Profile[];
       setProfiles(profs);
       // Auto-select all users with valid email for broadcast
       setSelectedUserIds((prev) => {
@@ -489,20 +482,26 @@ function AdminDashboard() {
         }
         return prev;
       });
-      setSubscriptions((subRes.data as Subscription[]) ?? []);
-      setTours(tourRes.data ?? []);
-      setPhotos(photoRes.data ?? []);
-      setCoupons((couponRes.data as Coupon[]) ?? []);
-      setReferralCodes((refCodeRes.data as ReferralCode[]) ?? []);
-      setReferralAttributions((refAttrRes.data as ReferralAttribution[]) ?? []);
-      setReferralCommissions((refCommRes.data as ReferralCommission[]) ?? []);
-      setReferralPayouts((refPayRes.data as ReferralPayout[]) ?? []);
-      setGoogleTokens((googleTokensRes?.data as any) ?? []);
-    } catch (e: any) {
-      console.error("Failed to load admin dashboard data:", e);
-      if (showSpinner) toast.error("Error loading dashboard data: " + e.message);
+      setSubscriptions(result.subscriptions as Subscription[]);
+      setCoupons(result.coupons as Coupon[]);
+      setReferralCodes(result.codes as ReferralCode[]);
+      setReferralAttributions(result.links as ReferralAttribution[]);
+      setReferralCommissions(result.commissions as ReferralCommission[]);
+      setReferralPayouts(result.payouts as ReferralPayout[]);
+      setGoogleTokens(result.accounts as { user_id: string; google_email?: string }[]);
+
+      // Paint accounts before waiting for the photo index.
+      setCountsFailed(false);
+      void adminConsoleData({ data: { token, counts: true } }).then((counts) => {
+        if (current !== requestId.current || counts.kind !== "counts") return;
+        setTourStats(new globalThis.Map(counts.rows.map(row => [row.user_id, row])));
+      }).catch(() => {
+        if (current === requestId.current) setCountsFailed(true);
+      });
+    } catch {
+      if (current === requestId.current) setLoadFailed(true);
     } finally {
-      if (showSpinner) setLoading(false);
+      if (current === requestId.current) setLoading(false);
     }
   };
 
@@ -516,8 +515,12 @@ function AdminDashboard() {
 
   useEffect(() => {
     if (manage && authorized) loadData();
+    return () => { requestId.current++; };
   }, [manage, authorized, user?.id, session?.access_token]);
 
+  useEffect(() => {
+    setVisibleUsers(40);
+  }, [searchTerm, activityFilter, planFilter, sortBy]);
   // Save cold recipients to localStorage
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -1557,21 +1560,6 @@ function AdminDashboard() {
   };
 
   // Calculations
-  const tourStats = useMemo(() => {
-    const published = new globalThis.Map<string, boolean>();
-    for (const photo of photos) {
-      published.set(photo.tour_id, published.get(photo.tour_id) !== false && photo.streetview_status === "PUBLISHED");
-    }
-    const counts = new globalThis.Map<string, { total: number; published: number }>();
-    for (const tour of tours) {
-      const row = counts.get(tour.user_id) ?? { total: 0, published: 0 };
-      row.total++;
-      if (tour.status === "published" || published.get(tour.id)) row.published++;
-      counts.set(tour.user_id, row);
-    }
-    return counts;
-  }, [photos, tours]);
-
   const onlineUsers = profiles.filter(
     (p) => parseLastSeen(p.last_seen_at).status === "online"
   );
@@ -1582,7 +1570,7 @@ function AdminDashboard() {
   const idleUsersCount = idleUsers.length;
 
   // Filtered Users List
-  const filteredProfiles = profiles
+  const filteredProfiles = useMemo(() => profiles
     .filter((p) => {
       const matchesSearch =
         (p.email || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -1617,7 +1605,7 @@ function AdminDashboard() {
         if (timeA !== timeB) return timeB - timeA;
       }
       return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
-    });
+    }), [profiles, searchTerm, activityFilter, planFilter, sortBy]);
 
   const filteredBroadcastProfiles = profiles.filter((p) => {
     if (!p.email) return false;
@@ -1653,6 +1641,7 @@ function AdminDashboard() {
       />
       <div className="bg-[#f8fafc] min-h-[calc(100vh-64px)] pb-12">
         <div className="max-w-6xl mx-auto px-4 pt-6 space-y-8">
+          {loadFailed && <p role="alert">Could not refresh console data. Use Refresh Data to retry.</p>}
           {/* Header section */}
           <Button variant="outline" onClick={() => setManage(false)}>← Overview</Button>
           <div className="flex flex-wrap gap-3 items-center justify-between">
@@ -1899,9 +1888,10 @@ function AdminDashboard() {
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 font-medium">
-                          {filteredProfiles.map((p) => {
-                            const counts = tourStats.get(p.id);
-                            const userPublishedCount = counts?.published ?? 0;
+                          {filteredProfiles.slice(0, visibleUsers).map((p) => {
+                            const counts = tourStats?.get(p.id);
+                            const missing = countsFailed ? "Unavailable" : tourStats ? 0 : "…";
+                            const userPublishedCount = countsFailed ? missing : counts?.published ?? missing;
                             const isTrial = p.plan === "trial";
                             const planLabelClass =
                               p.plan === "agency"
@@ -2116,7 +2106,7 @@ function AdminDashboard() {
                                     </span>
                                   </div>
                                   <div className="text-[10px] text-slate-400 mt-1 font-semibold">
-                                    Total created: {counts?.total ?? 0} | Cycle limit used: {p.billing_cycle_tours_used}
+                                    Total created: {countsFailed ? missing : counts?.total ?? missing} | Cycle limit used: {p.billing_cycle_tours_used}
                                   </div>
                                 </td>
 
@@ -2199,6 +2189,11 @@ function AdminDashboard() {
                         </tbody>
                       </table>
                     </div>
+                  )}
+                  {!loading && visibleUsers < filteredProfiles.length && (
+                    <Button variant="outline" className="m-4" onClick={() => setVisibleUsers(n => n + 40)}>
+                      Show more users ({visibleUsers} of {filteredProfiles.length})
+                    </Button>
                   )}
                 </div>
               )}

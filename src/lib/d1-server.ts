@@ -1803,6 +1803,51 @@ export const adminRemoveUserReferrer = createServerFn({ method: "POST" })
 
 
 
+// Keep console reads independent of the generic profile loader's reconciliation work.
+export const adminConsoleData = createServerFn({ method: "POST" })
+  .inputValidator((data: { token: string; counts?: boolean }) => data)
+  .handler(async ({ data }) => {
+    if (!data.token || !checkIsAdmin(await getUserFromToken(data.token))) {
+      throw new Error("Access denied");
+    }
+    const db = getBinding("DB");
+    if (!db) throw new Error("Database binding missing");
+    if (data.counts) {
+      const rows = await db.prepare(`
+        SELECT user_id, count(*) AS total,
+          count(*) FILTER (WHERE status='published' OR
+            (EXISTS (SELECT 1 FROM photos WHERE tour_id=t.id)
+            AND NOT EXISTS (SELECT 1 FROM photos WHERE tour_id=t.id AND streetview_status IS NOT 'PUBLISHED'))) AS published
+        FROM tours t GROUP BY user_id`).all();
+      return { kind: "counts" as const, rows: rows.results as { user_id: string; total: number; published: number }[] };
+    }
+    const [profiles, subscriptions, coupons, codes, links, commissions, payouts, accounts] =
+      await db.batch([
+        db.prepare(`SELECT id, email, name, username, company_name, plan, credits, trial_ends_at,
+          billing_cycle_tours_used, last_seen_at, last_active_path, last_active_device,
+          referral_code, payout_upi_id, payout_account_name, payout_bank_account, payout_ifsc,
+          created_at FROM profiles ORDER BY created_at DESC`),
+        db.prepare("SELECT * FROM subscriptions ORDER BY created_at DESC"),
+        db.prepare("SELECT * FROM coupons ORDER BY created_at DESC"),
+        db.prepare("SELECT * FROM referral_codes ORDER BY created_at DESC"),
+        db.prepare("SELECT * FROM referral_attributions ORDER BY created_at DESC"),
+        db.prepare("SELECT * FROM referral_commissions ORDER BY created_at DESC"),
+        db.prepare("SELECT * FROM referral_payouts ORDER BY paid_at DESC"),
+        db.prepare("SELECT user_id, google_email FROM google_tokens"),
+      ]);
+    return {
+      kind: "console" as const,
+      profiles: profiles.results,
+      subscriptions: subscriptions.results,
+      coupons: coupons.results,
+      codes: codes.results,
+      links: links.results,
+      commissions: commissions.results,
+      payouts: payouts.results,
+      accounts: accounts.results,
+    };
+  });
+
 export const adminOverview = createServerFn({ method: "POST" })
   .inputValidator((data: { token: string }) => data)
   .handler(async ({ data }) => {
