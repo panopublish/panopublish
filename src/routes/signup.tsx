@@ -249,6 +249,7 @@ function Signup() {
   return (
     <div className="min-h-screen bg-[#f2f4f8] flex items-center justify-center p-6 bg-gradient-to-br from-[#0277bd]/5 to-[#8bc34a]/5">
       <SEO
+        canonical="https://panopublish.com/signup/"
         title="Start Free 7-Day Trial"
         description="Create your PanoPublish account today. Publish 360° virtual tours to Google Maps, generate tax invoices, and get WhatsApp support in India."
         breadcrumbs={[

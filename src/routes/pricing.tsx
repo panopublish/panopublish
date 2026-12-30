@@ -14,7 +14,7 @@ export const Route = createFileRoute("/pricing")({
       {
         name: "description",
         content:
-          "Explore PanoPublish pricing plans starting at ₹499/mo. 7-day free trial, unlimited Google Maps publishing, custom nadir branding, and UPI payments.",
+          "Compare PanoPublish plans from ₹499/month for Google Street View. Check active tour, photo and team limits before starting a 7-day free trial.",
       },
     ],
   }),
@@ -68,21 +68,6 @@ const pricingPlans = [
   },
 ];
 
-const faqs = [
-  {
-    question: "How does the 7-day free trial work for free virtual tour software evaluation?",
-    answer: "You get full access to PanoPublish for 7 days without entering credit card or payment details. Test photo uploads, EXIF GPS parsing, nadir tripod blurring, and visual path connection tools before deciding on a subscription.",
-  },
-  {
-    question: "Does PanoPublish charge per-tour publishing fees to Google Maps?",
-    answer: "No. Unlike legacy platforms or Matterport which charge $14.99 add-on fees per export [VERIFY], direct Google Street View publishing is 100% included in all PanoPublish plans with zero extra charges.",
-  },
-  {
-    question: "What payment methods are accepted for PanoPublish subscriptions?",
-    answer: "We support instant UPI transfers (GPay, PhonePe, Paytm), NetBanking across all major Indian banks, local credit/debit cards via Razorpay, and official GST tax invoices for business input tax credit.",
-  },
-];
-
 function PricingPage() {
   const schema = {
     "@context": "https://schema.org",
@@ -99,7 +84,6 @@ function PricingPage() {
       name: plan.name,
       price: plan.price.replace(",", ""),
       priceCurrency: "INR",
-      priceValidUntil: "2026-12-31",
       description: plan.description,
       url: "https://panopublish.com/pricing/",
     })),
@@ -109,7 +93,7 @@ function PricingPage() {
     <div className="min-h-screen bg-background flex flex-col font-sans antialiased text-foreground">
       <SEO
         title="PanoPublish Pricing — 360° Virtual Tour & Street View Plans"
-        description="Explore PanoPublish pricing plans starting at ₹499/mo. 7-day free trial, unlimited Google Maps publishing, custom nadir branding, and UPI payments."
+        description="Compare PanoPublish plans from ₹499/month for Google Street View. Check active tour, photo and team limits before starting a 7-day free trial."
         canonical="https://panopublish.com/pricing/"
         schema={schema}
         breadcrumbs={[
@@ -181,7 +165,7 @@ function PricingPage() {
                 Evaluating Free Virtual Tour Software vs PanoPublish Plans
               </h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                If you are looking for free virtual tour software to test 360° photo publishing, free tools often come with severe restrictions—such as low-resolution exports, heavy third-party watermarks, or hidden fees ($14.99 per publish) when exporting to Google Maps [VERIFY]. PanoPublish provides a full-featured 7-day free trial that allows photographers and agencies to evaluate professional Google Street View publishing without upfront credit card requirements.
+                Start with the number of tours you need to keep active. Basic supports up to 5 active tours with 30 photos each. For a 45-photo hotel walkthrough, choose Pro or Agency. Use the 7-day free trial to test your workflow before subscribing.
               </p>
             </div>
 

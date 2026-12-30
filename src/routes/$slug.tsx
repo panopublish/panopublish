@@ -256,9 +256,9 @@ function SeoPage() {
         {/* Dynamic sections */}
         <section className="py-16 md:py-24">
           <div className="container mx-auto px-4 max-w-5xl">
-            <div className="grid gap-16">
+            <div className="grid grid-cols-1 gap-16">
               {page.sections.map((section, idx) => (
-                <div key={idx} className="grid md:grid-cols-[1fr_1.5fr] gap-8 items-start border-b pb-12 last:border-0 last:pb-0">
+                <div key={idx} className="grid grid-cols-1 [overflow-wrap:anywhere] md:grid-cols-[1fr_1.5fr] gap-8 items-start border-b pb-12 last:border-0 last:pb-0">
                   <div className="space-y-3">
                     <h2 className="text-xl md:text-2xl font-bold font-serif text-foreground">
                       {section.title}

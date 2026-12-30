@@ -17,11 +17,16 @@ export const Route = createFileRoute("/blog/")({
     const cities = Object.values(seoPages)
       .filter((p) => p.type === "city")
       .map((c) => ({ slug: c.slug, cityName: (c as any).cityName || c.title }));
-    return Object.assign(posts, { cities });
+    return {
+      cities,
+      // Serialize only the fields used by the cards and filters.
+      posts: posts.map(({ slug, heading, introText, category, image, date, readTime, author }) =>
+        ({ slug, heading, introText, category, image, date, readTime, author })),
+    };
   },
   head: () => ({
     meta: [
-      { title: "360° Virtual Tour & Google Street View Blog India — PanoPublish" },
+      { title: "360° Photography & Street View Tutorials | PanoPublish" },
       {
         name: "description",
         content:
@@ -69,7 +74,7 @@ function matchesCategory(blogCategory: string | undefined, blogTitle: string, se
 }
 
 function BlogIndex() {
-  const allBlogsSorted = Route.useLoaderData();
+  const { posts: allBlogsSorted, cities } = Route.useLoaderData();
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -101,8 +106,8 @@ function BlogIndex() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <SEO
-        title="360 Virtual Tour & Google Street View Blog India 2026 — PanoPublish"
-        description="Expert guides, camera reviews, and publishing tutorials for 360 virtual tours and Google Street View in India. Learn pricing, EXIF setup, and local SEO."
+        title="360° Photography & Street View Tutorials | PanoPublish"
+        description="Learn how to shoot, edit, brand, and publish 360-degree panoramas to Google Maps. Tutorials, guides, camera reviews, and agency pricing for Indian photographers."
         canonical="https://panopublish.com/blog/"
         breadcrumbs={breadcrumbs}
       />
@@ -134,6 +139,7 @@ function BlogIndex() {
                 {featuredBlog.image ? (
                   <img
                     src={featuredBlog.image}
+                    fetchPriority="high"
                     alt={featuredBlog.heading}
                     className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
@@ -251,6 +257,8 @@ function BlogIndex() {
                         {blog.image ? (
                           <img
                             src={blog.image}
+                            loading="lazy"
+                            decoding="async"
                             alt={blog.heading}
                             className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           />
@@ -312,8 +320,7 @@ function BlogIndex() {
               </div>
 
               <div className="flex flex-wrap gap-2.5 justify-center max-w-4xl mx-auto pt-4">
-                {(((allBlogsSorted as any).cities as { slug: string; cityName: string }[]) || [])
-                  .map((city) => (
+                {cities.map((city) => (
                     <Link
                       key={city.slug}
                       to="/$slug/"
