@@ -74,35 +74,12 @@ function ToursPage() {
       const publishedCount = tList.filter((t) => t.status === "published").length;
 
       if (profRes.data) {
-        const isPaid = profRes.data.plan && profRes.data.plan !== "trial";
-        const cycleStartMs = isPaid
-          ? profRes.data.trial_ends_at
-            ? new Date(profRes.data.trial_ends_at).getTime() - 30 * 86400000
-            : Date.now() - 30 * 86400000
-          : 0;
-
-        // Count only tours that were published during this active billing cycle
-        const currentCyclePublished = isPaid
-          ? tList.filter(
-              (t) =>
-                t.status === "published" &&
-                new Date(t.updated_at || t.created_at).getTime() >= cycleStartMs,
-            ).length
-          : publishedCount;
-
         if (profRes.data.plan === "trial" && (profRes.data.billing_cycle_tours_used ?? 0) < publishedCount) {
           supabase
             .from("profiles")
             .update({ billing_cycle_tours_used: publishedCount })
             .eq("id", user.id);
           profRes.data.billing_cycle_tours_used = publishedCount;
-        } else if (isPaid && (profRes.data.billing_cycle_tours_used ?? 0) > currentCyclePublished) {
-          // Self-heal: ensure tours published during trial or past cycles do not falsely consume current paid plan credits
-          supabase
-            .from("profiles")
-            .update({ billing_cycle_tours_used: currentCyclePublished })
-            .eq("id", user.id);
-          profRes.data.billing_cycle_tours_used = currentCyclePublished;
         }
         setProfile(profRes.data);
       }

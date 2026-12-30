@@ -4156,9 +4156,11 @@ function AdminDashboard() {
 
               {/* Live allowance pill */}
               <div className="p-3 rounded-xl bg-blue-50/50 border border-blue-100 text-xs flex items-center justify-between">
-                <span className="text-slate-600 font-medium">Total Publishing Allowance:</span>
+                <span className="text-slate-600 font-medium">Allowance and remaining credits</span>
                 <span className="font-extrabold text-[#0277bd]">
                   {(planLimits[profileForm.plan] ?? 1)} base + {Number(profileForm.extraCredits) || 0} extra = {(planLimits[profileForm.plan] ?? 1) + (Number(profileForm.extraCredits) || 0)} tours
+                  <br />
+                  {Math.max(0, (planLimits[profileForm.plan] ?? 1) + profileForm.extraCredits - profileForm.billingCycleToursUsed)} remaining
                 </span>
               </div>
             </div>

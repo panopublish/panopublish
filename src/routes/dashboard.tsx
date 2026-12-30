@@ -105,7 +105,7 @@ function Dashboard() {
     if (!user) return;
     (async () => {
       setLoadingData(true);
-      const [p, c, t, token, photosCountRes, subsRes] = await Promise.all([
+      const [p, c, t, token, photosCountRes] = await Promise.all([
         supabase
           .from("profiles")
           .select("plan,onboarding_dismissed,billing_cycle_tours_used,credits,trial_ends_at,created_at")
@@ -122,7 +122,6 @@ function Dashboard() {
           .order("created_at", { ascending: false }),
         supabase.from("google_tokens").select("id").eq("user_id", user.id).maybeSingle(),
         supabase.from("photos").select("id", { count: "exact", head: true }).eq("user_id", user.id),
-        supabase.from("subscriptions").select("plan,amount_inr,status").eq("user_id", user.id),
       ]);
       if (p.error) {
         console.error("Dashboard profile error:", p.error);
@@ -229,51 +228,11 @@ function Dashboard() {
         userProfile.onboarding_dismissed = true;
       }
 
-      // Self-heal: Sync for trial users, or reset for paid users if old trial tours falsely inflated billing_cycle_tours_used
-      const isPaid = userProfile && userProfile.plan && userProfile.plan !== "trial";
-      const cycleStartMs = isPaid
-        ? userProfile.trial_ends_at
-          ? new Date(userProfile.trial_ends_at).getTime() - 30 * 86400000
-          : Date.now() - 30 * 86400000
-        : 0;
-      const currentCyclePublished = isPaid
-        ? tours.filter(
-            (x: any) =>
-              x.status === "published" &&
-              new Date(x.updated_at || x.created_at).getTime() >= cycleStartMs,
-          ).length
-        : publishedCount;
-
-      if (userProfile) {
-        const planBaseLimits: Record<string, number> = { trial: 1, basic: 5, pro: 20, agency: 50 };
-        const userBaseLimit = planBaseLimits[userProfile.plan ?? "trial"] ?? 1;
-        const paygCredits = (subsRes?.data || [])
-          .filter((s: any) => s.plan === "pay_as_you_go" && s.status === "active")
-          .reduce((sum: number, s: any) => sum + Math.round((s.amount_inr || 0) / 100), 0);
-        const expectedCredits = userBaseLimit + paygCredits;
-
-        const updates: any = {};
-        if (userProfile.plan === "trial" && (userProfile.billing_cycle_tours_used ?? 0) < publishedCount) {
-          updates.billing_cycle_tours_used = publishedCount;
-          userProfile.billing_cycle_tours_used = publishedCount;
-        } else if (isPaid && (userProfile.billing_cycle_tours_used ?? 0) > currentCyclePublished) {
-          updates.billing_cycle_tours_used = currentCyclePublished;
-          userProfile.billing_cycle_tours_used = currentCyclePublished;
-        }
-
-        // Self-heal: Ensure user credits match their plan allowance + extra payg credits (fixes legacy hardcoded 9 credits)
-        if (isPaid && userProfile.credits !== expectedCredits) {
-          updates.credits = expectedCredits;
-          userProfile.credits = expectedCredits;
-        }
-
-        if (Object.keys(updates).length > 0) {
-          await supabase
-            .from("profiles")
-            .update(updates)
-            .eq("id", user.id);
-          setProfile({ ...userProfile });
-        }
+      // Only reconcile trial usage. Paid allowances and usage come from the profile.
+      if (userProfile?.plan === "trial" && (userProfile.billing_cycle_tours_used ?? 0) < publishedCount) {
+        const { error } = await supabase.from("profiles")
+          .update({ billing_cycle_tours_used: publishedCount }).eq("id", user.id);
+        if (!error) setProfile({ ...userProfile, billing_cycle_tours_used: publishedCount });
       }
 
       // Build quick thumbnail map for recent tours
