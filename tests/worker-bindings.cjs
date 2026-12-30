@@ -17,3 +17,16 @@ for (const file of ["wrangler.jsonc", "dist/server/wrangler.json"]) {
     }
   });
 }
+
+test("production binding check rejects plaintext, missing and inconsistent metadata", () => {
+  const { assess } = require("../scripts/check-worker-bindings.cjs");
+  const names = ["JWT_SECRET", "RAZORPAY_KEY_SECRET"];
+  const bindings = names.map(name => ({ name, type: "secret_text" }));
+  const listed = new Set(names);
+  const blocked = (items, secrets = listed) => assess(items, secrets).some(row => row.blocked);
+  assert.equal(blocked(bindings), false);
+  assert.equal(blocked(bindings.slice(1)), true);
+  assert.equal(blocked(bindings, new Set()), true);
+  assert.equal(blocked(bindings.map(b => ({ ...b, type: "plain_text" }))), true);
+  assert.equal(blocked([...bindings, { name: "RAZORPAY_WEBHOOK_SECRET", type: "plain_text" }]), true);
+});

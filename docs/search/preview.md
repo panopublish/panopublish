@@ -44,3 +44,24 @@ Before any production release:
 2. Check the binding names and types without exporting values. A required name does not prove an encrypted binding exists. Do not release with missing, plaintext or unconfirmed bindings.
 3. Obtain separate owner approval for migration and rotation. Coordinate signing-key changes with session continuity or planned sign-in, and payment key changes with the matching public key and webhook verification. Test with independent staging credentials and fixtures first. Confirm login, existing sessions, checkout, webhook retries, credits and publishing safeguards. Preserve a tested rollback version compatible with the new bindings. Do not restore exposed credentials.
 4. Require separate approval for push and deployment. Recheck served versions and traffic after any approved change.
+
+## Authenticated production verification · 30 December 2026
+
+**HOLD.** This supersedes the earlier failed login and unverified binding status. Wrangler read-only access succeeded. The active deployment remained stable across two history reads surrounding the version and secret metadata checks.
+
+| Evidence | Result |
+|---|---|
+| Worker | panopublish |
+| Active version | 39b4f260-7d02-44d2-9729-10178f3e8666 |
+| Traffic | 100% |
+| Version created | 2026-12-30 06:14:47.970 UTC via Wrangler |
+| JWT_SECRET | plain_text, absent from secret list |
+| RAZORPAY_KEY_SECRET | plain_text, absent from secret list |
+| RAZORPAY_WEBHOOK_SECRET | No separate binding found |
+| Git baseline | Refetched origin/main at 3ab4209d1855a476c50a37f54eca540d9313ded4, includes f505489 by ancestry |
+
+The version and deployment annotations had no commit identifier. No matching local build record established the exact source commit. Time proximity cannot prove production hotfix inclusion. Obtain the release operator's build record tying the version to a commit or a verified artifact. The missing dedicated webhook binding is a coordination item. Confirm the configured provider signing arrangement before changing any payment key. No live webhook requests were made.
+
+Run node scripts/check-worker-bindings.cjs from this worktree with authenticated Wrangler. This standalone read-only check prints only version metadata and allowlisted binding statuses. Exit 1 means binding hold, 2 means unverifiable, 0 verifies binding types only. It does not run automatically during deployment. Live result was 1 as expected. All 11 local tests passed, including simulated missing, mismatched and plaintext bindings. No production values were written to the report or test fixtures.
+
+Do not release the candidate on the assumption that required names convert existing variables into secrets. Owner approval for coordinated migration and rotation is still needed. Keep the earlier staging and rollback requirements. No production configuration, traffic, secrets or application code changed in this review.
