@@ -38,6 +38,17 @@ test("public SSR metadata, structured data and link targets", () => {
       assert.ok(require("node:fs").existsSync("dist/client" + src.pathname), path + " " + src.pathname);
     }
     const schemas = $("script[type='application/ld+json']").toArray().map(el => JSON.parse($(el).html()));
+    for (const entity of schemas) {
+      assert.ok(!entity.aggregateRating, path + " requires evidence for review markup");
+      if (entity["@type"] === "BlogPosting") {
+        assert.equal(entity.mainEntityOfPage["@id"], origin + path);
+        for (const date of [entity.datePublished, entity.dateModified].filter(Boolean)) {
+          assert.match(date, /^\d{4}-\d{2}-\d{2}$/);
+          assert.ok($('time[datetime="' + date + '"]').length, path);
+        }
+        if (entity.author.name === "PanoPublish Team") assert.equal(entity.author["@type"], "Organization");
+      }
+    }
     const faq = schemas.filter(s => s["@type"] === "FAQPage");
     assert.ok(faq.length <= 1, path);
     if (path === "/" || path === "/faq/") {

@@ -506,7 +506,7 @@ function Landing() {
               testimonials={getFeaturedTestimonials()}
               heading="What Our Clients Say"
               subheading="Real results from businesses across Gujarat who published 360° virtual tours with PanoPublish."
-              showSchema={true}
+              showSchema={false}
               cols={3}
             />
           </div>

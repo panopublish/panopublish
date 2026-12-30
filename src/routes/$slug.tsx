@@ -89,20 +89,13 @@ function SeoPage() {
         "url": "https://panopublish.com/",
         "description": "PanoPublish is a professional 360° virtual tour and Google Street View publishing platform for photographers, agencies, and Google 360 tour businesses.",
         "inLanguage": "en-IN",
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": "4.9",
-          "reviewCount": "128",
-          "bestRating": "5",
-          "worstRating": "1"
-        },
         "offers": [
           {
             "@type": "Offer",
             "name": "Basic Plan",
             "price": "499.00",
             "priceCurrency": "INR",
-            "billingIncrement": "P1M",
+            "priceSpecification": { "@type": "UnitPriceSpecification", "billingDuration": "P1M" },
             "url": "https://panopublish.com/pricing/"
           },
           {
@@ -110,7 +103,7 @@ function SeoPage() {
             "name": "Pro Plan",
             "price": "1499.00",
             "priceCurrency": "INR",
-            "billingIncrement": "P1M",
+            "priceSpecification": { "@type": "UnitPriceSpecification", "billingDuration": "P1M" },
             "url": "https://panopublish.com/pricing/"
           }
         ],
@@ -118,8 +111,7 @@ function SeoPage() {
           "Direct Google Street View API Publishing",
           "Automated EXIF GPS & Compass Yaw Ingestion",
           "Browser Nadir Tripod Blur & Custom PNG Logo Disk",
-          "Multi-floor Level & Island Virtual Walkthroughs",
-          "Unlimited Google Maps Uploads with Zero Per-Tour Export Fees"
+          "Multi-floor Level & Island Virtual Walkthroughs"
         ]
       };
     }
