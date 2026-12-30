@@ -1803,3 +1803,40 @@ export const adminRemoveUserReferrer = createServerFn({ method: "POST" })
 
 
 
+export const adminOverview = createServerFn({ method: "POST" })
+  .inputValidator((data: { token: string }) => data)
+  .handler(async ({ data }) => {
+    if (!data.token || !checkIsAdmin(await getUserFromToken(data.token))) {
+      throw new Error("Access denied");
+    }
+    const db = getBinding("DB");
+    if (!db) throw new Error("Database binding missing");
+    const [summary, trend, recent, tourCounts, media] = await db.batch([
+      db.prepare(`SELECT count(*) users,
+        count(*) FILTER (WHERE datetime(last_seen_at) BETWEEN datetime('now','-24 hours') AND datetime('now')) active,
+        count(*) FILTER (WHERE datetime(last_seen_at) > datetime('now','-3 minutes') AND datetime(last_seen_at)<=datetime('now')) online,
+        (SELECT count(*) FROM subscriptions WHERE status='active'
+          AND (start_date IS NULL OR datetime(start_date)<=datetime('now'))
+          AND (end_date IS NULL OR datetime(end_date)>datetime('now'))) subscriptions,
+        datetime('now') stamp FROM profiles`),
+      db.prepare(`SELECT date(created_at) day, count(*) n FROM profiles
+        WHERE created_at >= date('now','-29 days') AND datetime(created_at)<=datetime('now')
+        GROUP BY date(created_at)`),
+      db.prepare(`SELECT coalesce(nullif(name,''),username,email,'Unnamed account') label,
+        datetime(last_seen_at) seen FROM profiles WHERE datetime(last_seen_at)<=datetime('now')
+        ORDER BY seen DESC LIMIT 5`),
+      db.prepare(`SELECT count(*) tours, count(*) FILTER (WHERE status='published' OR
+        (EXISTS (SELECT 1 FROM photos WHERE tour_id=tours.id)
+        AND NOT EXISTS (SELECT 1 FROM photos WHERE tour_id=tours.id AND streetview_status IS NOT 'PUBLISHED'))) published FROM tours`),
+      db.prepare(`SELECT count(*) photos, total(view_count) views,
+        total(size_bytes) FILTER (WHERE size_bytes>0) bytes,
+        count(*) FILTER (WHERE size_bytes>0) measured FROM photos`),
+    ]);
+    return {
+      stats: summary.results[0] as {users:number;active:number;online:number;subscriptions:number;stamp:string},
+      trend: trend.results as {day:string;n:number}[],
+      recent: recent.results as {label:string;seen:string}[],
+      tours: tourCounts.results[0] as {tours:number;published:number},
+      media: media.results[0] as {photos:number;views:number;bytes:number;measured:number},
+    };
+  });

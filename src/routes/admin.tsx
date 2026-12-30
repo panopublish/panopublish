@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/lib/auth";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
+import { AdminOverview } from "@/components/AdminOverview";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -237,7 +238,8 @@ function AdminDashboard() {
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [tours, setTours] = useState<any[]>([]);
   const [photos, setPhotos] = useState<any[]>([]);
-  const [clients, setClients] = useState<any[]>([]);
+  const [manage, setManage] = useState(false);
+  const authorized = !authLoading && !!session?.access_token && (user?.email === "vista360gtp@gmail.com" || user?.email === "er.prashantyadav37@gmail.com");
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [referralCodes, setReferralCodes] = useState<ReferralCode[]>([]);
   const [referralAttributions, setReferralAttributions] = useState<ReferralAttribution[]>([]);
@@ -442,12 +444,11 @@ function AdminDashboard() {
       if (token) {
         await adminEnsureReferralTables({ data: { token } }).catch(() => {});
       }
-      const [profRes, subRes, tourRes, photoRes, clientRes, couponRes, refCodeRes, refAttrRes, refCommRes, refPayRes, googleTokensRes] = await Promise.all([
+      const [profRes, subRes, tourRes, photoRes, couponRes, refCodeRes, refAttrRes, refCommRes, refPayRes, googleTokensRes] = await Promise.all([
         supabase.from("profiles").select("*").order("created_at", { ascending: false }),
         supabase.from("subscriptions").select("*").order("created_at", { ascending: false }),
-        supabase.from("tours").select("*").order("created_at", { ascending: false }),
-        supabase.from("photos").select("id,tour_id,view_count,streetview_status"),
-        supabase.from("clients").select("id"),
+        supabase.from("tours").select("id,user_id,status"),
+        supabase.from("photos").select("tour_id,streetview_status"),
         supabase.from("coupons").select("*").order("created_at", { ascending: false }),
         supabase.from("referral_codes").select("*").order("created_at", { ascending: false }),
         supabase.from("referral_attributions").select("*").order("created_at", { ascending: false }),
@@ -468,7 +469,6 @@ function AdminDashboard() {
       setSubscriptions((subRes.data as Subscription[]) ?? []);
       setTours(tourRes.data ?? []);
       setPhotos(photoRes.data ?? []);
-      setClients(clientRes.data ?? []);
       setCoupons((couponRes.data as Coupon[]) ?? []);
       setReferralCodes((refCodeRes.data as ReferralCode[]) ?? []);
       setReferralAttributions((refAttrRes.data as ReferralAttribution[]) ?? []);
@@ -484,21 +484,16 @@ function AdminDashboard() {
   };
 
   useEffect(() => {
-    if (!autoRefresh) return;
+    if (!manage || !authorized || !autoRefresh) return;
     const interval = setInterval(() => {
-      loadData(false);
+      if (!document.hidden) loadData(false);
     }, 25000);
     return () => clearInterval(interval);
-  }, [autoRefresh]);
+  }, [autoRefresh, manage, authorized, session?.access_token]);
 
   useEffect(() => {
-    if (
-      user &&
-      (user.email === "vista360gtp@gmail.com" || user.email === "er.prashantyadav37@gmail.com")
-    ) {
-      loadData();
-    }
-  }, [user]);
+    if (manage && authorized) loadData();
+  }, [manage, authorized, user?.id, session?.access_token]);
 
   // Save cold recipients to localStorage
   useEffect(() => {
@@ -1539,17 +1534,20 @@ function AdminDashboard() {
   };
 
   // Calculations
-  const totalViews = photos.reduce((sum, p) => sum + (p.view_count || 0), 0);
-  const activeSubs = profiles.filter((p) => p.plan !== "trial").length;
-
-  // Helper to check if a tour is published
-  const isTourPublished = (t: any) => {
-    if (t.status === "published") return true;
-    const tPhotos = photos.filter((p) => p.tour_id === t.id);
-    return tPhotos.length > 0 && tPhotos.every((p) => p.streetview_status === "PUBLISHED");
-  };
-
-  const totalPublishedTours = tours.filter(isTourPublished).length;
+  const tourStats = useMemo(() => {
+    const published = new globalThis.Map<string, boolean>();
+    for (const photo of photos) {
+      published.set(photo.tour_id, published.get(photo.tour_id) !== false && photo.streetview_status === "PUBLISHED");
+    }
+    const counts = new globalThis.Map<string, { total: number; published: number }>();
+    for (const tour of tours) {
+      const row = counts.get(tour.user_id) ?? { total: 0, published: 0 };
+      row.total++;
+      if (tour.status === "published" || published.get(tour.id)) row.published++;
+      counts.set(tour.user_id, row);
+    }
+    return counts;
+  }, [photos, tours]);
 
   const onlineUsers = profiles.filter(
     (p) => parseLastSeen(p.last_seen_at).status === "online"
@@ -1609,6 +1607,13 @@ function AdminDashboard() {
     return matchesSearch && matchesPlan;
   });
 
+  if (!authorized || !user || !session) return null;
+  if (!manage) return (
+    <AppShell title="Admin Dashboard" breadcrumbs={[{ label: "Dashboard", to: "/dashboard/" }, { label: "Admin" }]}>
+      <SEO title="Admin Console" description="Administrative console for PanoPublish." noIndex={true} />
+      <AdminOverview token={session.access_token} id={user.id} manage={() => setManage(true)} />
+    </AppShell>
+  );
   return (
     <AppShell
       title="Admin Dashboard"
@@ -1622,7 +1627,8 @@ function AdminDashboard() {
       <div className="bg-[#f8fafc] min-h-[calc(100vh-64px)] pb-12">
         <div className="max-w-6xl mx-auto px-4 pt-6 space-y-8">
           {/* Header section */}
-          <div className="flex items-center justify-between">
+          <Button variant="outline" onClick={() => setManage(false)}>← Overview</Button>
+          <div className="flex flex-wrap gap-3 items-center justify-between">
             <div>
               <div className="flex items-center gap-2">
                 <ShieldCheck className="h-6 w-6 text-[#0277bd]" />
@@ -1634,7 +1640,7 @@ function AdminDashboard() {
                 Company Console
               </h1>
             </div>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               <Button
                 onClick={() => setAddUserOpen(true)}
                 className="bg-[#0277bd] hover:bg-[#01579b] text-white font-bold rounded-xl shadow-sm flex items-center gap-2 cursor-pointer transition-all"
@@ -1670,69 +1676,6 @@ function AdminDashboard() {
             </div>
           </div>
 
-          {/* Premium Dashboard Metrics Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-4">
-            <StatCard
-              icon={Radio}
-              label="Online Right Now"
-              value={
-                loading ? undefined : (
-                  <span className="flex items-center gap-2">
-                    <span className="relative flex h-3 w-3">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
-                    </span>
-                    {onlineUsersCount}
-                  </span>
-                )
-              }
-              subtext={
-                idleUsersCount > 0
-                  ? `${idleUsersCount} idle (15m)`
-                  : "Live active accounts"
-              }
-              accent="success"
-            />
-            <StatCard
-              icon={Users}
-              label="Total Users"
-              value={loading ? undefined : profiles.length}
-              subtext="Registered accounts"
-            />
-            <StatCard
-              icon={CreditCard}
-              label="Active Subscriptions"
-              value={loading ? undefined : activeSubs}
-              subtext="Paid plans active"
-              accent="success"
-            />
-            <StatCard
-              icon={Map}
-              label="Published Tours"
-              value={loading ? undefined : `${totalPublishedTours} / ${tours.length}`}
-              subtext="Published / Total Tours"
-              accent="success"
-            />
-            <StatCard
-              icon={Image}
-              label="Photos Uploaded"
-              value={loading ? undefined : photos.length}
-              subtext="Panorama images"
-            />
-            <StatCard
-              icon={TrendingUp}
-              label="Total View Count"
-              value={loading ? undefined : totalViews.toLocaleString("en-US")}
-              subtext="Maps Impressions"
-              accent="warning"
-            />
-            <StatCard
-              icon={Ticket}
-              label="Offers/Coupons"
-              value={loading ? undefined : coupons.length}
-              subtext="Discount codes"
-            />
-          </div>
 
           <div
             className={`grid ${
@@ -1771,7 +1714,7 @@ function AdminDashboard() {
                       : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
                   }`}
                 >
-                  Active Subs ({loading ? "..." : subscriptions.length})
+                  Subscriptions ({loading ? "..." : subscriptions.length})
                 </button>
                 <button
                   onClick={() => setActiveTab("coupons")}
@@ -1930,8 +1873,8 @@ function AdminDashboard() {
                         </thead>
                         <tbody className="divide-y divide-slate-100 font-medium">
                           {filteredProfiles.map((p) => {
-                            const userTours = tours.filter((t) => t.user_id === p.id);
-                            const userPublishedCount = userTours.filter(isTourPublished).length;
+                            const counts = tourStats.get(p.id);
+                            const userPublishedCount = counts?.published ?? 0;
                             const isTrial = p.plan === "trial";
                             const planLabelClass =
                               p.plan === "agency"
@@ -2146,7 +2089,7 @@ function AdminDashboard() {
                                     </span>
                                   </div>
                                   <div className="text-[10px] text-slate-400 mt-1 font-semibold">
-                                    Total created: {userTours.length} | Cycle limit used: {p.billing_cycle_tours_used}
+                                    Total created: {counts?.total ?? 0} | Cycle limit used: {p.billing_cycle_tours_used}
                                   </div>
                                 </td>
 
@@ -4986,48 +4929,5 @@ function AdminDashboard() {
         </DialogContent>
       </Dialog>
     </AppShell>
-  );
-}
-
-// Stats Card helper component
-function StatCard({
-  icon: Icon,
-  label,
-  value,
-  subtext,
-  accent,
-}: {
-  icon: React.ElementType;
-  label: string;
-  value?: React.ReactNode;
-  subtext: string;
-  accent?: "success" | "warning";
-}) {
-  const accentCls =
-    accent === "success"
-      ? "bg-green-50 text-green-600"
-      : accent === "warning"
-        ? "bg-amber-50 text-amber-600"
-        : "bg-blue-50 text-[#0277bd]";
-
-  return (
-    <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between group">
-      <div>
-        <div
-          className={`mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${accentCls}`}
-        >
-          <Icon className="h-5 w-5" />
-        </div>
-        <div className="text-[11px] font-black text-slate-400 uppercase tracking-wider block mb-1">
-          {label}
-        </div>
-        {value === undefined ? (
-          <Skeleton className="h-8 w-16 mt-1 rounded-lg" />
-        ) : (
-          <div className="text-2xl font-black text-slate-800 tracking-tight">{value}</div>
-        )}
-      </div>
-      <div className="text-[10px] text-slate-400 font-semibold mt-3">{subtext}</div>
-    </div>
   );
 }
