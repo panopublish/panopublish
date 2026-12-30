@@ -29,3 +29,18 @@ Parsed 993 JSON-LD scripts and compared property and type names against the [Sch
 2. Existing tracked Worker settings contain sensitive values. Exclude these from the preview and do not deploy the checked-in settings as-is. Coordinate a separate credential migration and rotation with the owner and verify existing workflows before cutover.
 3. Live HTTP root and /pricing/?source=preview both returned 200. An approved edge redirect should cover public HTTP navigation on the canonical host, preserve path and query, and avoid affecting app, API, webhook and callback traffic. Check for loops and verify the first hop. A Worker-only change would miss asset-first responses. No production settings changed.
 4. Google PageSpeed API returned 429. Resume with authorized field data when available. External URL tests cannot fetch a loopback preview. Run Google's Rich Results Test and Schema.org Validator on approved preview content. Recheck Cloudflare's merged crawler policy and actual cache responses. Do not publish a preview or send private artifacts to obtain scores.
+
+## P0 follow-up · local configuration only
+
+**Release remains on hold.** The repeat read-only Wrangler deployments list request failed during OAuth refresh with HTTP 400. The live version, traffic split and binding types remain unverified. The latest fetched main is 3ab4209. This is not evidence of the serving version.
+
+On seo/public-search, wrangler.jsonc now declares JWT_SECRET and RAZORPAY_KEY_SECRET by name under secrets.required. Both were removed from vars. All other configuration values and application handlers were left intact. Environment-specific .dev.vars files are ignored. The new tests/worker-bindings.cjs checks both source and generated configuration without printing values. Build and TypeScript passed, 203/203 pages rendered, 10/10 tests passed. No production data or credentials were used in the preview. Local authenticated development requires separate nonproduction bindings. Never rely on application defaults.
+
+This supersedes the earlier plaintext finding only for the current branch tip. Prior revisions, other checkouts and any prior artifacts must still be treated as containing sensitive material. Avoid sharing raw diffs of the removal. No history rewrite or rotation was performed. See [Cloudflare secret configuration](https://developers.cloudflare.com/workers/configuration/secrets/).
+
+Before any production release:
+
+1. Reauthenticate Wrangler locally. Read the current deployment and each active version, traffic share and build metadata. Match deployment evidence to the source commit, including the Street View hotfix. If metadata lacks a commit, use the associated build record. Stop if the mapping is ambiguous.
+2. Check the binding names and types without exporting values. A required name does not prove an encrypted binding exists. Do not release with missing, plaintext or unconfirmed bindings.
+3. Obtain separate owner approval for migration and rotation. Coordinate signing-key changes with session continuity or planned sign-in, and payment key changes with the matching public key and webhook verification. Test with independent staging credentials and fixtures first. Confirm login, existing sessions, checkout, webhook retries, credits and publishing safeguards. Preserve a tested rollback version compatible with the new bindings. Do not restore exposed credentials.
+4. Require separate approval for push and deployment. Recheck served versions and traffic after any approved change.

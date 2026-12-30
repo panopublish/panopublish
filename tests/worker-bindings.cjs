@@ -1,0 +1,19 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+
+for (const file of ["wrangler.jsonc", "dist/server/wrangler.json"]) {
+  test(file + " declares sensitive Worker bindings without plaintext values", () => {
+    const config = JSON.parse(fs.readFileSync(file, "utf8"));
+    for (const name of ["JWT_SECRET", "RAZORPAY_KEY_SECRET"]) {
+      assert.ok(config.secrets?.required?.includes(name), file + " must require " + name);
+    }
+    for (const scope of [config, ...Object.values(config.env ?? {})]) {
+      for (const name of ["JWT_SECRET", "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET"]) {
+        for (const prefix of ["", "VITE_"]) {
+          assert.ok(!Object.hasOwn(scope.vars ?? {}, prefix + name), file + " must omit " + prefix + name);
+        }
+      }
+    }
+  });
+}
