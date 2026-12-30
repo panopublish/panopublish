@@ -1,3 +1,6 @@
+import { recordSignupSource } from "@/lib/d1-server";
+import { signupSource } from "@/lib/signup-source";
+import { trackRegistration } from "@/components/GrowthEvents";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useRef } from "react";
 import { customSignUp, customVerifyEmail, customResendVerification } from "@/lib/auth-server";
@@ -65,6 +68,17 @@ function Signup() {
   );
 
   // Email verification state
+  const [shareSource,setShareSource]=useState(false);
+  function registrationComplete(token:string){
+    trackRegistration();
+    if(!shareSource || import.meta.env.VITE_SIGNUP_ATTRIBUTION!=="true") return;
+    try {
+      const entry=performance.getEntriesByType("navigation")[0];
+      if(!entry || new URL(entry.name).origin!==location.origin) return;
+      const source=signupSource(entry.name,document.referrer,performance.now()/1000);
+      void recordSignupSource({data:{token,consent:true,...source}}).catch(()=>{});
+    } catch { /* Optional reporting never blocks signup. */ }
+  }
   const [verifyState, setVerifyState] = useState<{ required: boolean; userId: string; email: string } | null>(null);
   const [otp, setOtp] = useState(["\u0000", "\u0000", "\u0000", "\u0000", "\u0000", "\u0000"].map(() => ""));
   const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
@@ -200,6 +214,7 @@ function Signup() {
     // Legacy: direct session (should not happen now, but keep as fallback)
     const signupData = res?.data as any;
     if (signupData?.session) {
+      registrationComplete(signupData.session.access_token);
       setSession(signupData.session);
       toast.success("Account created successfully! Welcome.");
       navigate({ to: "/dashboard/" });
@@ -229,6 +244,7 @@ function Signup() {
     setVerifyingOtp(false);
     if (res?.error) { toast.error(res.error.message); return; }
     if (res?.data?.session) {
+      registrationComplete(res.data.session.access_token);
       setSession(res.data.session);
       toast.success("Email verified! Welcome to PanoPublish 🎉");
       navigate({ to: "/dashboard/" });
@@ -565,6 +581,12 @@ function Signup() {
             )}
           </div>
 
+          {import.meta.env.VITE_SIGNUP_ATTRIBUTION==="true" && (
+            <label className="flex items-start gap-2 text-xs text-gray-600">
+              <input type="checkbox" checked={shareSource} onChange={e=>setShareSource(e.target.checked)} />
+              Optional: link my landing page, referring site, campaign and time to sign up to my account to help PanoPublish measure marketing.
+            </label>
+          )}
           <Button
             type="submit"
             className="w-full h-11 bg-[#0277bd] hover:bg-[#0266a1] text-white rounded-xl font-bold transition-all shadow-md mt-2 flex items-center justify-center gap-2"

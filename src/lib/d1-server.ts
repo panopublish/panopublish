@@ -1803,7 +1803,44 @@ export const adminRemoveUserReferrer = createServerFn({ method: "POST" })
 
 
 
-// Keep console reads independent of the generic profile loader's reconciliation work.
+export const recordSignupSource = createServerFn({ method: "POST" })
+  .inputValidator((data: ReturnType<typeof import("./signup-source").signupSource> & {token:string; consent:boolean}) => data)
+  .handler(async ({data}) => {
+    if(data.consent!==true || getBinding("SIGNUP_ATTRIBUTION")!=="true") return;
+    const user=await getUserFromToken(data.token);
+    const clean=(v:unknown,pattern:RegExp)=>typeof v==="string" && pattern.test(v)?v:null;
+    const tag=/^[a-zA-Z0-9._ -]{1,128}$/;
+    await getBinding("DB").prepare(`INSERT OR IGNORE INTO growth_signup_sources
+      (profile_id,source,medium,campaign,landing,referrer,elapsed_seconds)
+      SELECT id,?,?,?,?,?,? FROM profiles WHERE id=? AND datetime(created_at) BETWEEN datetime('now','-10 minutes') AND datetime('now')`)
+      .bind(clean(data.source,tag),clean(data.medium,tag),clean(data.campaign,tag),
+        clean(data.landing,/^\/[a-z0-9-]{0,119}\/?$/i),clean(data.referrer,/^[a-z0-9.-]{1,253}$/i),
+        Number.isInteger(data.seconds)&&data.seconds>=0&&data.seconds<=86400?data.seconds:null,user.id).run();
+  });
+
+export const adminGrowth = createServerFn({method:"POST"})
+  .inputValidator((data:{token:string;days:number;report:"traffic"|"activation"|"sources"})=>data)
+  .handler(async ({data})=>{
+    if (!data.token || !checkIsAdmin(await getUserFromToken(data.token))) throw new Error("Access denied");
+    if (![1,7,14,30,90].includes(data.days)) throw new Error("Invalid range");
+    if (data.report==="sources") {
+      const enabled=getBinding("SIGNUP_ATTRIBUTION")==="true";
+      const rows=enabled?(await getBinding("DB").prepare(`
+        SELECT p.email,p.created_at,g.source,g.medium,g.campaign,g.landing,g.referrer,g.elapsed_seconds
+        FROM growth_signup_sources g JOIN profiles p ON p.id=g.profile_id
+        WHERE g.consent_at>=date('now',?) ORDER BY g.consent_at DESC LIMIT 100
+      `).bind("-"+(data.days-1)+" days").all()).results:[];
+      return {kind:"sources" as const,enabled,rows:rows as {email:string|null;created_at:string;source:string|null;medium:string|null;campaign:string|null;landing:string|null;referrer:string|null;elapsed_seconds:number|null}[]};
+    }
+    if (data.report==="traffic") {
+      const {traffic}=await import("./growth-ga.server");
+      return {kind:"traffic" as const,...await traffic(data.days)};
+    }
+    if (data.report!=="activation") throw new Error("Invalid report");
+    const {activation}=await import("./growth-activation.server");
+    return {kind:"activation" as const,...await activation(getBinding("DB"),data.days)};
+  });
+
 export const adminConsoleData = createServerFn({ method: "POST" })
   .inputValidator((data: { token: string; counts?: boolean }) => data)
   .handler(async ({ data }) => {

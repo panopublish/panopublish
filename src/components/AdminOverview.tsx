@@ -1,10 +1,11 @@
 import { overviewSchema } from "@/lib/admin-overview-schema";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { adminOverview } from "@/lib/d1-server";
 import { Button } from "@/components/ui/button";
 import { RefreshCw, ArrowRight } from "lucide-react";
 
+const GrowthReports = lazy(() => import("./GrowthReports"));
 const fmt = (n: number) => n.toLocaleString("en-US");
 export function AdminOverview({
   token,
@@ -15,6 +16,7 @@ export function AdminOverview({
   id: string;
   manage: () => void;
 }) {
+  const [growth, setGrowth] = useState(false);
   const [days, setDays] = useState(14);
   const [live, setLive] = useState(true);
   const { data, isFetching, isError, refetch } = useQuery({
@@ -24,8 +26,14 @@ export function AdminOverview({
     staleTime: 30000,
     gcTime: 0,
     retry: false,
-    enabled: !!token,
+    enabled: !!token && !growth,
   });
+  if (growth)
+    return (
+      <Suspense fallback={<p role="status">Loading growth reports…</p>}>
+        <GrowthReports id={id} token={token} manage={manage} back={() => setGrowth(false)} />
+      </Suspense>
+    );
   return (
     <main className="mx-auto max-w-6xl space-y-6 p-4 sm:p-8 text-slate-900 bg-slate-50">
       <header className="flex flex-wrap items-center justify-between gap-4">
@@ -47,6 +55,9 @@ export function AdminOverview({
           <Button variant="outline" disabled={isFetching} onClick={() => refetch()}>
             <RefreshCw className={isFetching ? "animate-spin" : ""} />
             Refresh
+          </Button>
+          <Button variant="outline" onClick={() => setGrowth(true)}>
+            Growth &amp; traffic
           </Button>
           <Button onClick={manage}>
             Manage accounts & tools <ArrowRight />

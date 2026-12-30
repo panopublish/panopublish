@@ -1,3 +1,4 @@
+import { GrowthEvents } from "@/components/GrowthEvents";
 import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -181,6 +182,7 @@ function RootContent() {
   return (
     <>
       <Outlet />
+      <GrowthEvents />
       <Toaster richColors position="top-right" />
     </>
   );
