@@ -1,7 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { getEnv, getBinding } from "./env";
-import { syncAllExpiredRazorpaySubscriptions } from "./razorpay-sync";
+import {
+  applyRazorpayRenewalToD1,
+  renewalEndIso,
+  syncAllExpiredRazorpaySubscriptions,
+} from "./razorpay-sync";
 
 function decodeJWT(token: string) {
   try {
@@ -1618,30 +1622,20 @@ export const handleRazorpayServerFn = createServerFn({ method: "POST" })
           if (event === "subscription.charged") {
             const subRow: any = await db
               .prepare(
-                "SELECT user_id, plan, amount_inr FROM subscriptions WHERE razorpay_subscription_id = ? LIMIT 1"
+                "SELECT user_id, plan, amount_inr FROM subscriptions WHERE razorpay_subscription_id = ? ORDER BY julianday(created_at) DESC, rowid DESC LIMIT 1"
               )
               .bind(subscriptionId)
               .first();
 
             if (subRow?.user_id) {
-              const planLower = (subRow.plan || "pro").toLowerCase();
-              const basePlanLimits: Record<string, number> = { basic: 5, pro: 20, agency: 50 };
-              const baseCredits = basePlanLimits[planLower] ?? 20;
-              const periodEndIso = new Date(Date.now() + 30 * 86400000).toISOString();
-
-              await db
-                .prepare(
-                  "UPDATE profiles SET plan = ?, credits = ?, billing_cycle_tours_used = 0, trial_ends_at = ? WHERE id = ?"
-                )
-                .bind(planLower, baseCredits, periodEndIso, subRow.user_id)
-                .run();
-
-              await db
-                .prepare(
-                  "UPDATE subscriptions SET status = 'active', end_date = ? WHERE razorpay_subscription_id = ?"
-                )
-                .bind(periodEndIso, subscriptionId)
-                .run();
+              const periodEndIso = renewalEndIso(subEntity.current_end);
+              if (!periodEndIso) throw new Error("Missing subscription term");
+              await applyRazorpayRenewalToD1(db, {
+                userId: subRow.user_id,
+                subscriptionId,
+                planLower: (subRow.plan || "pro").toLowerCase(),
+                periodEndIso,
+              });
             }
           } else if (event === "subscription.cancelled") {
             await db

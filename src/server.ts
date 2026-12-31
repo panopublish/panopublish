@@ -3,7 +3,7 @@ import "./lib/error-capture";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { submitToIndexNow } from "./lib/indexnow";
-import { applyRazorpayRenewalToD1 } from "./lib/razorpay-sync";
+import { applyRazorpayRenewalToD1, renewalEndIso } from "./lib/razorpay-sync";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -308,7 +308,7 @@ export default {
         if (db && subscriptionId) {
           const subRow: any = await db
             .prepare(
-              "SELECT user_id, plan, amount_inr FROM subscriptions WHERE razorpay_subscription_id = ? ORDER BY created_at DESC LIMIT 1",
+              "SELECT user_id, plan, amount_inr FROM subscriptions WHERE razorpay_subscription_id = ? ORDER BY julianday(created_at) DESC, rowid DESC LIMIT 1",
             )
             .bind(subscriptionId)
             .first();
@@ -316,11 +316,10 @@ export default {
           if (subRow?.user_id) {
             if (event === "subscription.charged" || event === "subscription.activated") {
               const planLower = (subRow.plan || "pro").toLowerCase();
-              const periodEndIso = subEntity?.current_end
-                ? new Date(Number(subEntity.current_end) * 1000).toISOString()
-                : new Date(Date.now() + 30 * 86400000).toISOString();
+              const periodEndIso = renewalEndIso(subEntity.current_end);
+              if (!periodEndIso) return new Response("Missing subscription term", { status: 422 });
               const paymentEntity = webhookPayload.payload?.payment?.entity;
-              const paymentId = paymentEntity?.id || `${subscriptionId}_${subEntity?.paid_count || Date.now()}`;
+              const paymentId = paymentEntity?.id || `${subscriptionId}_cycle_${subEntity.paid_count || subEntity.current_end}`;
               const amountInr = paymentEntity?.amount
                 ? Math.round(Number(paymentEntity.amount) / 100)
                 : subRow.amount_inr || 499;
