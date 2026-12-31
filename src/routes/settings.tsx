@@ -583,7 +583,8 @@ function SettingsPage() {
                 body: {
                   action: "verify_subscription",
                   razorpay_payment_id: response.razorpay_payment_id,
-                  razorpay_subscription_id: response.razorpay_subscription_id,
+                  razorpay_subscription_id: response.razorpay_subscription_id || data.subscription_id,
+                  razorpay_order_id: response.razorpay_order_id,
                   razorpay_signature: response.razorpay_signature,
                   plan_name: planNameLower,
                   user_id: user?.id,

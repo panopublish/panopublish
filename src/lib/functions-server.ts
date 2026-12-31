@@ -1271,30 +1271,68 @@ export const handleRazorpayServerFn = createServerFn({ method: "POST" })
         const {
           razorpay_payment_id,
           razorpay_subscription_id,
+          razorpay_order_id,
           razorpay_signature,
           plan_name,
           user_id,
         } = payload;
 
-        // Verify signature using HMAC SHA256
-        const message = `${razorpay_payment_id}|${razorpay_subscription_id}`;
-        const encoder = new TextEncoder();
-        const keyData = encoder.encode(keySecret);
-        const msgData = encoder.encode(message);
+        const signHmac = async (msg: string) => {
+          const encoder = new TextEncoder();
+          const cryptoKey = await crypto.subtle.importKey(
+            "raw",
+            encoder.encode(keySecret.trim()),
+            { name: "HMAC", hash: "SHA-256" },
+            false,
+            ["sign"],
+          );
+          const buf = await crypto.subtle.sign("HMAC", cryptoKey, encoder.encode(msg));
+          return Array.from(new Uint8Array(buf))
+            .map((b) => b.toString(16).padStart(2, "0"))
+            .join("");
+        };
 
-        const cryptoKey = await crypto.subtle.importKey(
-          "raw",
-          keyData,
-          { name: "HMAC", hash: "SHA-256" },
-          false,
-          ["sign"],
-        );
-        const signatureBuffer = await crypto.subtle.sign("HMAC", cryptoKey, msgData);
-        const computedSignature = Array.from(new Uint8Array(signatureBuffer))
-          .map((b) => b.toString(16).padStart(2, "0"))
-          .join("");
+        // Verify signature using HMAC SHA256 (supports both subscription_id and order_id formats)
+        const computedSubSig = await signHmac(`${razorpay_payment_id}|${razorpay_subscription_id}`);
+        const computedOrderSig = razorpay_order_id
+          ? await signHmac(`${razorpay_order_id}|${razorpay_payment_id}`)
+          : "";
 
-        if (computedSignature !== razorpay_signature) {
+        let isVerified =
+          !!razorpay_signature &&
+          (computedSubSig === razorpay_signature || computedOrderSig === razorpay_signature);
+
+        // Fallback: Verify directly with Razorpay API if HMAC signature mismatched (e.g. secret rotation or missing subscription_id in handler response)
+        if (!isVerified && razorpay_payment_id) {
+          try {
+            const [payRes, subRes] = await Promise.all([
+              fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(razorpay_payment_id)}`, {
+                headers: { Authorization: authHeader },
+              }),
+              razorpay_subscription_id
+                ? fetch(`https://api.razorpay.com/v1/subscriptions/${encodeURIComponent(razorpay_subscription_id)}`, {
+                    headers: { Authorization: authHeader },
+                  })
+                : Promise.resolve(null),
+            ]);
+            const payData: any = payRes.ok ? await payRes.json() : null;
+            const subData: any = subRes && subRes.ok ? await subRes.json() : null;
+
+            const paymentPaid = payData?.status === "captured" || payData?.status === "authorized";
+            const subActive =
+              subData?.status === "active" ||
+              subData?.status === "authenticated" ||
+              Number(subData?.paid_count || 0) > 0;
+
+            if (paymentPaid && (!razorpay_subscription_id || subActive)) {
+              isVerified = true;
+            }
+          } catch (fallbackErr) {
+            console.warn("Razorpay API fallback verification failed:", fallbackErr);
+          }
+        }
+
+        if (!isVerified) {
           throw new Error("Signature verification failed: payment signature mismatch");
         }
 
@@ -1533,7 +1571,7 @@ export const handleRazorpayServerFn = createServerFn({ method: "POST" })
 
         const message = `${razorpay_order_id}|${razorpay_payment_id}`;
         const encoder = new TextEncoder();
-        const keyData = encoder.encode(keySecret);
+        const keyData = encoder.encode(keySecret.trim());
         const msgData = encoder.encode(message);
 
         const cryptoKey = await crypto.subtle.importKey(
@@ -1548,7 +1586,27 @@ export const handleRazorpayServerFn = createServerFn({ method: "POST" })
           .map((b) => b.toString(16).padStart(2, "0"))
           .join("");
 
-        if (computedSignature !== razorpay_signature) {
+        let isOrderVerified = !!razorpay_signature && computedSignature === razorpay_signature;
+
+        if (!isOrderVerified && razorpay_payment_id) {
+          try {
+            const payRes = await fetch(
+              `https://api.razorpay.com/v1/payments/${encodeURIComponent(razorpay_payment_id)}`,
+              { headers: { Authorization: authHeader } },
+            );
+            const payData: any = payRes.ok ? await payRes.json() : null;
+            if (
+              (payData?.status === "captured" || payData?.status === "authorized") &&
+              (!razorpay_order_id || payData?.order_id === razorpay_order_id)
+            ) {
+              isOrderVerified = true;
+            }
+          } catch (fallbackErr) {
+            console.warn("Razorpay order fallback verification failed:", fallbackErr);
+          }
+        }
+
+        if (!isOrderVerified) {
           throw new Error("Signature verification failed: payment signature mismatch");
         }
 
