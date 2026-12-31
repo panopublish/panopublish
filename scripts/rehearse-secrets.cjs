@@ -101,6 +101,21 @@ function loadService(file, keys, db, fetch) {
 }
 
 async function rehearse() {
+  let cycles;
+  if (process.argv.includes("--razorpay-test")) {
+    const { readCycles, credentialFile } = require("./razorpay-test-invoices.cjs");
+    try {
+      cycles = await readCycles(credentialFile());
+    } catch (error) {
+      const allowed =
+        /^(Dedicated Razorpay Test file unavailable|Dedicated Test credentials required|Synthetic Test subscription ID required|Two distinct paid INR test cycles required|Test invoice lookup failed \(HTTP \d{3}\))$/;
+      console.error(
+        allowed.test(error.message) ? error.message : "Razorpay Test lookup unavailable",
+      );
+      process.exitCode = 2;
+      return;
+    }
+  }
   const original = keySet();
   const signed = { ...original, JWT_SECRET: random() };
   const separated = { ...signed, RAZORPAY_WEBHOOK_SECRET: random() };
@@ -152,12 +167,12 @@ async function rehearse() {
     one(`SELECT p.credits, p.billing_cycle_tours_used AS used, p.plan, p.trial_ends_at AS validity,
     s.end_date AS term, s.status, (SELECT count(*) FROM referral_commissions) AS commissions
     FROM profiles p JOIN subscriptions s ON s.user_id=p.id WHERE p.id='buyer' AND s.id='s'`);
-  async function deliver(key, event, period, payment) {
+  async function deliver(key, event, period, payment, amount = 149900) {
     const body = JSON.stringify({
       event,
       payload: {
         subscription: { entity: { id: "sub_fixture", current_end: period } },
-        payment: { entity: { id: payment, amount: 149900 } },
+        payment: { entity: { id: payment, amount } },
       },
     });
     const signature = createHmac("sha256", key).update(body).digest("hex");
@@ -218,19 +233,35 @@ async function rehearse() {
     await run(
       "INSERT INTO referral_attributions(id,referred_user_id,referrer_user_id,attributed_code) VALUES ('a','buyer','ref','fixture')",
     );
+    // Replace only the first two renewal fixtures with actual paid Test invoice
+    // terms and amounts. The subscription alias and webhook signature stay local.
+    const earlier = cycles?.[0] ?? { end, payment: "pay_1", amount: 149900 };
+    const later = cycles?.[1] ?? { end: end + 86400, payment: "pay_pause", amount: 149900 };
     await start(separated);
     const initial = await state();
     assert.equal(
-      await deliver(original.RAZORPAY_WEBHOOK_SECRET, "subscription.charged", end, "pay_1"),
+      await deliver(
+        original.RAZORPAY_WEBHOOK_SECRET,
+        "subscription.charged",
+        earlier.end,
+        earlier.payment,
+        earlier.amount,
+      ),
       400,
     );
     assert.deepEqual(await state(), initial);
     assert.equal(
-      await deliver(separated.RAZORPAY_WEBHOOK_SECRET, "subscription.charged", end, "pay_1"),
+      await deliver(
+        separated.RAZORPAY_WEBHOOK_SECRET,
+        "subscription.charged",
+        earlier.end,
+        earlier.payment,
+        earlier.amount,
+      ),
       200,
     );
     assert.equal((await state()).commissions, 1);
-    assert.equal((await state()).term, new Date(end * 1000).toISOString());
+    assert.equal((await state()).term, new Date(earlier.end * 1000).toISOString());
     console.log(
       "PASS independent webhook key, retired signature rejected, current renewal recorded",
     );
@@ -246,7 +277,7 @@ async function rehearse() {
       const expected =
         "Basic " + btoa(current.VITE_RAZORPAY_KEY_ID + ":" + current.RAZORPAY_KEY_SECRET);
       if (request.headers.Authorization !== expected) return new Response(null, { status: 401 });
-      return Response.json({ status: "active", current_end: end, paid_count: 1 });
+      return Response.json({ status: "active", current_end: earlier.end, paid_count: 1 });
     };
     const sync = (keys) =>
       loadService("razorpay-sync", keys, db, provider).syncExpiredUserSubscription(
@@ -268,8 +299,9 @@ async function rehearse() {
       await deliver(
         current.RAZORPAY_WEBHOOK_SECRET,
         "subscription.charged",
-        end + 86400,
-        "pay_pause",
+        later.end,
+        later.payment,
+        later.amount,
       ),
       503,
     );
@@ -288,9 +320,15 @@ async function rehearse() {
     await login(replacement);
     assert.ok((await sync(current)).renewed === false);
     console.log("PASS configuration recovery, fresh credentials retained, synthetic D1 preserved");
-    const next = end + 86400;
+    const next = later.end;
     assert.equal(
-      await deliver(current.RAZORPAY_WEBHOOK_SECRET, "subscription.charged", next, "pay_pause"),
+      await deliver(
+        current.RAZORPAY_WEBHOOK_SECRET,
+        "subscription.charged",
+        next,
+        later.payment,
+        later.amount,
+      ),
       200,
     );
     assert.equal((await state()).term, new Date(next * 1000).toISOString());
@@ -340,7 +378,13 @@ async function rehearse() {
     const used = await state();
     assert.equal(used.credits, 24);
     assert.equal(
-      await deliver(current.RAZORPAY_WEBHOOK_SECRET, "subscription.charged", next, "pay_pause"),
+      await deliver(
+        current.RAZORPAY_WEBHOOK_SECRET,
+        "subscription.charged",
+        next,
+        later.payment,
+        later.amount,
+      ),
       200,
     );
     const duplicate = await state();
@@ -350,9 +394,15 @@ async function rehearse() {
       console.log(
         "PASS duplicate charge preserved 24 credits, 3 tours used, validity and commissions",
       );
-    const lateEnd = end;
+    const lateEnd = earlier.end;
     assert.equal(
-      await deliver(current.RAZORPAY_WEBHOOK_SECRET, "subscription.charged", lateEnd, "pay_1"),
+      await deliver(
+        current.RAZORPAY_WEBHOOK_SECRET,
+        "subscription.charged",
+        lateEnd,
+        earlier.payment,
+        earlier.amount,
+      ),
       200,
     );
     const delayed = await state();
@@ -375,13 +425,15 @@ async function rehearse() {
     const legacy = await checkout({
       action: "webhook",
       event: "subscription.charged",
-      payload: { subscription: { entity: { id: "sub_fixture", current_end: end } } },
+      payload: { subscription: { entity: { id: "sub_fixture", current_end: earlier.end } } },
     });
     assert.ok(legacy.success);
     assert.deepEqual(await state(), used);
     console.log("PASS same-term activation, missing term and legacy webhook guards");
 
-    const future = next + 30 * 86400;
+    if (cycles)
+      console.log("PASS two paid Razorpay Test invoice periods replayed with local signatures");
+    const future = Math.max(end, next) + 30 * 86400;
     const race = await Promise.all(
       ["pay_new", "pay_new", "pay_alias"].map((payment) =>
         deliver(current.RAZORPAY_WEBHOOK_SECRET, "subscription.charged", future, payment),
