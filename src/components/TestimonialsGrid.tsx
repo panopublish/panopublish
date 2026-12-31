@@ -116,7 +116,7 @@ export function TestimonialsGrid({
                 {aggregateRating.ratingValue}
               </span>
               <span className="text-xs text-muted-foreground">
-                ({aggregateRating.reviewCount} verified reviews)
+                ({aggregateRating.reviewCount} reviews)
               </span>
             </div>
           )}

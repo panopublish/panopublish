@@ -54,7 +54,7 @@ export function SEO({
           "@type": "ListItem",
           position: i + 1,
           name: b.name,
-          item: b.url,
+          item: formatCanonicalUrl(b.url),
         })),
       }
     : null;
@@ -78,15 +78,6 @@ export function SEO({
       {/* Primary */}
       <link rel="canonical" href={canonicalUrl} />
       {noIndex && <meta name="robots" content="noindex, nofollow" />}
-      {!noIndex && <meta name="robots" content="index, follow" />}
-
-      {/* Geo targeting — India */}
-      <meta name="geo.region" content="IN-GJ" />
-      <meta name="geo.placename" content="Ahmedabad" />
-      <meta name="geo.position" content="23.0225;72.5714" />
-      <meta name="ICBM" content="23.0225, 72.5714" />
-      <link rel="alternate" hrefLang="en-in" href={canonicalUrl} />
-      <link rel="alternate" hrefLang="x-default" href={canonicalUrl} />
 
       {/* Open Graph */}
       <meta property="og:title" content={fullTitle} />

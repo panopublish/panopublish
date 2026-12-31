@@ -678,7 +678,7 @@ export const runD1Query = createServerFn({ method: "POST" })
             if (syncRes?.renewed) {
               row.plan = syncRes.plan;
               row.credits = syncRes.credits;
-              row.billing_cycle_tours_used = 0;
+              row.billing_cycle_tours_used = syncRes.billing_cycle_tours_used ?? 0;
               row.trial_ends_at = syncRes.trial_ends_at;
             }
           }

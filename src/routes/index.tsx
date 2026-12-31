@@ -24,6 +24,33 @@ import { PublicFooter } from "@/components/PublicFooter";
 import { TestimonialsGrid } from "@/components/TestimonialsGrid";
 import { getFeaturedTestimonials } from "@/lib/testimonials-data";
 
+const faqs = [
+  [
+    "How do I publish a connected 360° tour to Google Maps?",
+    "Upload your stitched panoramas, place each scene at its capture point and link neighboring scenes. For example, connect the entrance to reception, then reception to the lobby. Preview the route before submitting it to Street View with your Google account.",
+  ],
+  [
+    "What is PanoPublish and who is it for?",
+    "PanoPublish is a cloud-based SaaS platform designed for digital marketing agencies, commercial photographers, and business owners. It allows you to organize 360-degree panorama photo spheres into islands/levels, establish floor plans, connect virtual scenes, and publish them directly to Google Street View and Google Maps via the Google API.",
+  ],
+  [
+    "Do I need a professional 360° camera to use your platform?",
+    "You can use a 360° camera such as an Insta360 or a DSLR with stitching software. Export a stitched, equirectangular JPEG with a 2:1 aspect ratio before uploading.",
+  ],
+  [
+    "How long does it take for virtual tours to appear on Google Street View?",
+    "Google processes the connections after submission. Allow up to four days for links between Photo Spheres to appear. A visible photo does not mean its navigation links are ready.",
+  ],
+  [
+    "Can I hide or blur my camera tripod (nadir) or add my brand logo?",
+    "Yes, absolutely. The Pro and Agency plans include server-side Nadir processing tools. You can apply a standard bottom blur, stretch-blur, or overlay your client's custom circular logo directly at the bottom pole of the 360° scene, hiding the tripod seamlessly.",
+  ],
+  [
+    "How are subscription payments handled?",
+    "Payments are processed securely via Razorpay, supporting UPI, credit cards, debit cards, net banking, and EMI.",
+  ],
+];
+
 const landingSchemas = [
   {
     "@context": "https://schema.org",
@@ -59,67 +86,38 @@ const landingSchemas = [
         name: "Basic Plan",
         price: "499",
         priceCurrency: "INR",
-        billingIncrement: "P1M",
+        priceSpecification: { "@type": "UnitPriceSpecification", billingDuration: "P1M" },
         description: "1 user, 5 tours, 30 photos per tour, email support",
-        url: "https://panopublish.com/signup",
+        url: "https://panopublish.com/signup/",
       },
       {
         "@type": "Offer",
         name: "Pro Plan",
         price: "1499",
         priceCurrency: "INR",
-        billingIncrement: "P1M",
+        priceSpecification: { "@type": "UnitPriceSpecification", billingDuration: "P1M" },
         description: "3 users, 20 tours, 200 photos per tour, WhatsApp support",
-        url: "https://panopublish.com/signup",
+        url: "https://panopublish.com/signup/",
       },
       {
         "@type": "Offer",
         name: "Agency Plan",
         price: "2999",
         priceCurrency: "INR",
-        billingIncrement: "P1M",
+        priceSpecification: { "@type": "UnitPriceSpecification", billingDuration: "P1M" },
         description: "10 users, 50 tours, unlimited photos, dedicated manager",
-        url: "https://panopublish.com/signup",
+        url: "https://panopublish.com/signup/",
       },
     ],
   },
   {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: [
-      {
-        "@type": "Question",
-        name: "What is PanoPublish and who is it for?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "PanoPublish is a 360° virtual tour and Google Street View publishing platform for photographers, agencies, and businesses. It manages the entire workflow from photo upload to publishing.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: "Do I need a professional 360° camera to use PanoPublish?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "You need a 360° camera that produces equirectangular JPEG images (like Insta360, Ricoh Theta, or similar). Consumer-grade cameras like the Insta360 ONE X2 work perfectly. We accept files up to 50MB per photo.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: "How long does it take for virtual tours to appear on Google Street View?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "After you click Publish in PanoPublish, Google typically processes and displays your 360° photos on Google Street View and Google Maps within 24 to 48 hours. Processing time depends on Google's review queue.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: "Can I hide or blur my camera tripod or add my brand logo?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "Yes. PanoPublish's Custom Nadir feature lets you apply a stretch blur to hide your tripod at the bottom of the panorama, or upload your company logo to brand every scene before publishing to Google Street View.",
-        },
-      },
-    ],
+    mainEntity: faqs.map(([name, text]) => ({
+      "@type": "Question",
+      name,
+      acceptedAnswer: { "@type": "Answer", text },
+    })),
   },
 ];
 
@@ -132,37 +130,9 @@ export const Route = createFileRoute("/")({
         content:
           "PanoPublish is a 360° virtual tour and Google Street View publishing platform for photographers, agencies, and businesses. Publish 360° tours to Google Maps with simple INR pricing.",
       },
-      {
-        property: "og:title",
-        content: "PanoPublish — 360° Virtual Tours & Google Street View Publishing",
-      },
-      {
-        property: "og:description",
-        content:
-          "PanoPublish is a 360° virtual tour and Google Street View publishing platform for photographers, agencies, and businesses. Publish 360° tours to Google Maps with simple INR pricing.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://panopublish.com/" },
-      { property: "og:image", content: "https://panopublish.com/og-image.png" },
-      { property: "og:image:secure_url", content: "https://panopublish.com/og-image.png" },
-      { property: "og:image:type", content: "image/png" },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "PanoPublish — 360° Virtual Tours & Google Street View Publishing" },
-      { property: "og:site_name", content: "PanoPublish" },
-      { property: "og:locale", content: "en_IN" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "PanoPublish — 360° Virtual Tours & Google Street View Publishing" },
-      {
-        name: "twitter:description",
-        content:
-          "PanoPublish is a 360° virtual tour and Google Street View publishing platform for photographers, agencies, and businesses. Publish 360° tours to Google Maps with simple INR pricing.",
-      },
-      { name: "twitter:image", content: "https://panopublish.com/og-image.png" },
     ],
     links: [
       { rel: "preconnect", href: "https://www.youtube-nocookie.com" },
-      { rel: "preconnect", href: "https://www.google.com" },
     ],
   }),
   component: Landing,
@@ -211,29 +181,6 @@ const plans = [
       "Dedicated relationship manager",
     ],
   },
-];
-
-const faqs = [
-  [
-    "What is PanoPublish and who is it for?",
-    "PanoPublish is a cloud-based SaaS platform designed for digital marketing agencies, commercial photographers, and business owners. It allows you to organize 360-degree panorama photo spheres into islands/levels, establish floor plans, connect virtual scenes, and publish them directly to Google Street View and Google Maps via the Google API.",
-  ],
-  [
-    "Do I need a professional 360° camera to use your platform?",
-    "No. Any camera capable of capturing equirectangular 360-degree JPEG panorama files is supported (such as Ricoh Theta, Insta360, GoPro Max, or a standard DSLR with a panoramic head). We process the metadata and prepare your images automatically for Google Maps compatibility.",
-  ],
-  [
-    "How long does it take for virtual tours to appear on Google Street View?",
-    "Once you connect your Google Account and submit a tour through PanoPublish, the scenes are uploaded directly. Google's internal review and indexing queues typically take between 24 to 48 hours to process and render the tour live on Google Maps and search results.",
-  ],
-  [
-    "Can I hide or blur my camera tripod (nadir) or add my brand logo?",
-    "Yes, absolutely. The Pro and Agency plans include server-side Nadir processing tools. You can apply a standard bottom blur, stretch-blur, or overlay your client's custom circular logo directly at the bottom pole of the 360° scene, hiding the tripod seamlessly.",
-  ],
-  [
-    "How are subscription payments handled?",
-    "Payments are processed securely via Razorpay, supporting UPI, credit cards, debit cards, net banking, and EMI.",
-  ],
 ];
 
 function Landing() {
@@ -304,6 +251,9 @@ function Landing() {
 
         {/* Demo / Video Tutorial Section */}
         <section id="demo" className="container mx-auto px-4 py-16 max-w-5xl scroll-mt-20">
+          <p className="mb-5 text-center">
+            <a className="underline" href="/blog/how-to-publish-360-photos-to-google-street-view/">Follow the step-by-step publishing guide</a> or <Link className="underline" to="/pricing/">compare plan limits and INR pricing</Link>.
+          </p>
           <div className="relative rounded-2xl border bg-card/60 backdrop-blur-sm p-2 md:p-3 shadow-2xl overflow-hidden">
             <div className="aspect-video w-full rounded-xl bg-slate-950 overflow-hidden relative shadow-inner">
               <iframe
@@ -556,7 +506,7 @@ function Landing() {
               testimonials={getFeaturedTestimonials()}
               heading="What Our Clients Say"
               subheading="Real results from businesses across Gujarat who published 360° virtual tours with PanoPublish."
-              showSchema={true}
+              showSchema={false}
               cols={3}
             />
           </div>

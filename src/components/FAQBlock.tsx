@@ -10,7 +10,7 @@ import type { FAQItem } from "@/lib/faq-data";
 interface FAQBlockProps {
   faqs: FAQItem[];
   heading?: string;
-  schemaId?: string; // unique ID suffix to avoid duplicate schema ids on same page
+  schemaId?: string; // omit when parent supplies the page schema
   className?: string;
 }
 
@@ -33,15 +33,16 @@ export function FAQBlock({ faqs, heading, schemaId, className }: FAQBlockProps) 
   return (
     <div className={className}>
       {/* Scoped FAQPage JSON-LD */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaObj) }}
-      />
+      {schemaId && (
+        <script
+          id={`faq-${schemaId}`}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaObj) }}
+        />
+      )}
 
       {heading && (
-        <h2 className="text-xl md:text-2xl font-bold font-serif text-foreground mb-6">
-          {heading}
-        </h2>
+        <h2 className="text-xl md:text-2xl font-bold font-serif text-foreground mb-6">{heading}</h2>
       )}
 
       {/*

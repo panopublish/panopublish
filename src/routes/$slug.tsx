@@ -59,6 +59,7 @@ export const Route = createFileRoute("/$slug")({
 
 function SeoPage() {
   const page = Route.useLoaderData();
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   if (page.slug === "google-maps-360-tour-hyderabad") {
     return <HyderabadTourLanding page={page} />;
@@ -67,8 +68,6 @@ function SeoPage() {
   if (page.type === "city") {
     return <CityTourLanding page={page as any} />;
   }
-
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   // Generate breadcrumbs for SEO
   const breadcrumbs = [
@@ -89,20 +88,13 @@ function SeoPage() {
         "url": "https://panopublish.com/",
         "description": "PanoPublish is a professional 360° virtual tour and Google Street View publishing platform for photographers, agencies, and Google 360 tour businesses.",
         "inLanguage": "en-IN",
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": "4.9",
-          "reviewCount": "128",
-          "bestRating": "5",
-          "worstRating": "1"
-        },
         "offers": [
           {
             "@type": "Offer",
             "name": "Basic Plan",
             "price": "499.00",
             "priceCurrency": "INR",
-            "billingIncrement": "P1M",
+            "priceSpecification": { "@type": "UnitPriceSpecification", "billingDuration": "P1M" },
             "url": "https://panopublish.com/pricing/"
           },
           {
@@ -110,7 +102,7 @@ function SeoPage() {
             "name": "Pro Plan",
             "price": "1499.00",
             "priceCurrency": "INR",
-            "billingIncrement": "P1M",
+            "priceSpecification": { "@type": "UnitPriceSpecification", "billingDuration": "P1M" },
             "url": "https://panopublish.com/pricing/"
           }
         ],
@@ -118,8 +110,7 @@ function SeoPage() {
           "Direct Google Street View API Publishing",
           "Automated EXIF GPS & Compass Yaw Ingestion",
           "Browser Nadir Tripod Blur & Custom PNG Logo Disk",
-          "Multi-floor Level & Island Virtual Walkthroughs",
-          "Unlimited Google Maps Uploads with Zero Per-Tour Export Fees"
+          "Multi-floor Level & Island Virtual Walkthroughs"
         ]
       };
     }
@@ -256,9 +247,9 @@ function SeoPage() {
         {/* Dynamic sections */}
         <section className="py-16 md:py-24">
           <div className="container mx-auto px-4 max-w-5xl">
-            <div className="grid gap-16">
+            <div className="grid grid-cols-1 gap-16">
               {page.sections.map((section, idx) => (
-                <div key={idx} className="grid md:grid-cols-[1fr_1.5fr] gap-8 items-start border-b pb-12 last:border-0 last:pb-0">
+                <div key={idx} className="grid grid-cols-1 [overflow-wrap:anywhere] md:grid-cols-[1fr_1.5fr] gap-8 items-start border-b pb-12 last:border-0 last:pb-0">
                   <div className="space-y-3">
                     <h2 className="text-xl md:text-2xl font-bold font-serif text-foreground">
                       {section.title}

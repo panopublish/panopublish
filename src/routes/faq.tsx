@@ -119,13 +119,7 @@ function FAQPage() {
                 </h2>
               </div>
 
-              {/*
-                FAQBlock renders all answers in DOM via forceMount.
-                Each category gets its own scoped FAQPage JSON-LD via FAQBlock internally.
-                The hub-level FAQPage schema above covers all questions for crawlers.
-                We suppress the block-level schema here (schemaId is omitted) to avoid
-                duplicate FAQPage markup — the hub schema already covers everything.
-              */}
+              {/* The hub schema covers every category. */}
               <FAQBlock
                 faqs={cat.faqs}
                 className="space-y-3"

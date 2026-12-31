@@ -39,14 +39,26 @@ export const Route = createFileRoute("/blog/$slug")({
         ]
       : [],
     links: loaderData?.page?.image
-      ? [{ rel: "preload" as const, as: "image", href: `https://panopublish.com${loaderData.page.image}` }]
+      ? [{ rel: "preload" as const, as: "image", href: loaderData.page.image }]
       : [],
   }),
   component: BlogPost,
 });
 
+function articleDate(value?: string) {
+  if (!value) return undefined;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const timestamp = Date.parse(value + " UTC");
+  return Number.isFinite(timestamp) ? new Date(timestamp).toISOString().slice(0, 10) : undefined;
+}
+
 function BlogPost() {
   const { page, related } = Route.useLoaderData();
+
+  const published = articleDate(page.datePublished ?? page.date);
+  const modified = articleDate(page.dateModified);
+  const authorName = page.author || "PanoPublish Team";
+  const founder = authorName === "Prashant Kumar";
 
   const breadcrumbs = [
     { name: "Home", url: "https://panopublish.com/" },
@@ -76,12 +88,12 @@ function BlogPost() {
       "@type": "BlogPosting",
       "headline": page.heading,
       "description": page.description,
-      "datePublished": page.datePublished ?? page.date ?? "2026-01-01",
-      "dateModified": page.dateModified ?? page.datePublished ?? page.date ?? "2026-01-01",
+      "datePublished": published,
+      "dateModified": modified,
       "author": {
-        "@type": "Person",
-        "name": page.author ?? "Prashant Kumar",
-        "url": "https://panopublish.com/authors/prashant-kumar/",
+        "@type": founder ? "Person" : "Organization",
+        "name": authorName,
+        "url": founder ? "https://panopublish.com/authors/prashant-kumar/" : "https://panopublish.com/",
       },
       "publisher": {
         "@type": "Organization",
@@ -103,33 +115,6 @@ function BlogPost() {
       },
       "inLanguage": "en-IN",
       "keywords": page.primaryKeyword,
-    });
-
-    // SoftwareApplication schema linking PanoPublish
-    schemas.push({
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": "PanoPublish",
-      "operatingSystem": "Web Browser",
-      "applicationCategory": "BusinessApplication",
-      "applicationSubCategory": "Google Street View & 360 Virtual Tour Software",
-      "url": "https://panopublish.com/",
-      "description": "PanoPublish is a 360° virtual tour and Google Street View publishing platform for photographers, agencies, and businesses.",
-      "inLanguage": "en-IN",
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": "4.9",
-        "reviewCount": "128",
-        "bestRating": "5",
-        "worstRating": "1"
-      },
-      "offers": {
-        "@type": "Offer",
-        "price": "499.00",
-        "priceCurrency": "INR",
-        "billingIncrement": "P1M",
-        "url": "https://panopublish.com/pricing/"
-      }
     });
 
     // FAQPage schema — only when FAQs exist
@@ -189,10 +174,11 @@ function BlogPost() {
             {/* Author byline with dates */}
             <div className="pt-1">
               <AuthorByline
-                authorSlug="prashant-kumar"
-                authorName={page.author ?? "Prashant Kumar"}
-                authorTitle="360° Virtual Tour Specialist & Founder, PanoPublish"
-                datePublished={page.date}
+                authorSlug={founder ? "prashant-kumar" : ""}
+                authorName={authorName}
+                authorTitle={founder ? "360° Virtual Tour Specialist & Founder, PanoPublish" : undefined}
+                datePublished={published}
+                dateModified={modified}
               />
             </div>
 

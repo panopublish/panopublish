@@ -18,6 +18,7 @@ import { Eye, EyeOff, Mail, Lock, User, KeyRound, Check } from "lucide-react";
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
+      { name: "robots", content: "noindex, nofollow" },
       { title: "Sign In — PanoPublish" },
       { name: "description", content: "Sign in to your PanoPublish dashboard." },
     ],
@@ -168,6 +169,7 @@ function Login() {
   return (
     <div className="min-h-screen grid md:grid-cols-2">
       <SEO
+        canonical="https://panopublish.com/login/"
         title={step === "login" ? "Sign In" : "Reset Password"}
         description="Sign in to your PanoPublish dashboard."
         breadcrumbs={[

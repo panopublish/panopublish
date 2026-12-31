@@ -3,15 +3,13 @@ import type { SeoPageData } from "./seo-pages-data";
 export const cloudpanoAlternativeData: SeoPageData = {
   slug: "cloudpano-alternative",
   type: "comparison",
-  title: "CloudPano Alternative for Google Street View & 360 Tour Business (2026)",
-  description: "Tired of expensive CloudPano per-tour fees? Discover the best alternative for Google Street View publishing, growing a 360 tour business, and unlimited Maps uploads.",
+  title: "CloudPano vs PanoPublish for Google Street View Tours",
+  description: "Compare CloudPano and PanoPublish for 360° tours. Review Google Maps publishing, branding, tour limits and monthly INR pricing before you choose.",
   primaryKeyword: "cloudpano alternative",
   category: "Alternatives",
-  heading: "Best CloudPano Alternative for Google Street View & 360 Virtual Tour Businesses",
-  subheading: "A workflow-first comparison between CloudPano and PanoPublish for Google Street View publishing, camera workflows, nadir logo branding, and local agency pricing.",
-  introText: "Looking for a CloudPano alternative for Google Street View publishing and building a profitable 360 virtual tour business? Compare CloudPano and PanoPublish for direct Google Maps publishing, camera workflows, nadir logo branding, and predictable agency pricing.",
-  image: "/blog_cloudpano_alternative.webp",
-  imageMobile: "/blog_cloudpano_alternative.webp",
+  heading: "CloudPano vs PanoPublish for Google Street View tours",
+  subheading: "Compare the steps from stitched panoramas to a connected tour on Google Maps.",
+  introText: "If you need a CloudPano alternative for Street View, PanoPublish lets you place panoramas on a map, link adjacent scenes and publish from your Google account. Before choosing a plan, count your tours, photos per tour and team members. Check whether you also need a separately branded tour for a client website.",
   comparisonTable: null,
   sections: [
     {
@@ -753,14 +751,14 @@ Both platforms are leaders in their respective operational spaces. By aligning y
 ---
 
 ### Explore Related Virtual Tour Software Guides and Alternatives
-- [Virtual Tour Software for Photographers](/virtual-tour-software-for-photographers/) — Essential workflow and equipment guide.
-- [Google Street View Publishing Software](/google-street-view-publishing-software/) — How to publish high-resolution virtual tours to Google Maps.
+- [Virtual Tour Software for Photographers](/360-virtual-tour-publishing-platform/) — Essential workflow and equipment guide.
+- [Google Street View Publishing Software](/google-street-view-publishing/) — How to publish high-resolution virtual tours to Google Maps.
 - [PanoPublish Transparent Pricing](/pricing/) — Compare Basic, Pro, and Agency tiers in Indian Rupees (INR).
 - [Panoee Alternative in 2026](/panoee-alternative/) — Detailed comparison of Panoee vs PanoPublish for 360° creators.
 - [TourBuilder Alternative for Indian Photographers](/tourbuilder-alternative-india/) — Workflow and payment comparison for Google Street View publishers.
-- [Custom Nadir Branding Guide](/custom-nadir-branding/) — How to add custom circular logo disks and blur tripods without Photoshop.
-- [Multi-Client Agency Workspace](/multi-client-workspace/) — Organizing client projects, staging reviews, and team permissions.
-- [360 Photo Connection Builder](/360-photo-connection-builder/) — Best practices for blue-line node spacing and heading alignment.`,
+- [Custom Nadir Branding Guide](/nadir-branding-street-view/) — How to add custom circular logo disks and blur tripods without Photoshop.
+- [Multi-Client Agency Workspace](/virtual-tour-client-management-software/) — Organizing client projects, staging reviews, and team permissions.
+- [360 Photo Connection Builder](/360-photo-connection-builder-online/) — Best practices for blue-line node spacing and heading alignment.`,
       listItems: [
         "CloudPano is the recommended platform for interactive multimedia web tours, live video showings, 3D dollhouses, and automotive spins.",
         "PanoPublish is the recommended platform for Google Street View publishing, nadir branding, agency client management, and domestic INR billing in India.",
