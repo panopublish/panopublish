@@ -95,8 +95,8 @@ function CaseStudiesIndex() {
             Virtual Tour Case Studies
           </h1>
           <p className="text-slate-400 text-sm md:text-base max-w-xl mx-auto font-light leading-relaxed">
-            Real results from businesses across Gujarat who used PanoPublish to
-            publish 360° Google Street View tours — and the difference it made.
+            Real results from businesses across Gujarat who used PanoPublish to publish 360° Google
+            Street View tours — and the difference it made.
           </p>
         </div>
       </section>
@@ -200,8 +200,8 @@ function CaseStudiesIndex() {
               Ready to be our next success story?
             </h2>
             <p className="text-muted-foreground text-sm max-w-md mx-auto">
-              Join businesses across Gujarat using PanoPublish to publish 360°
-              virtual tours to Google Maps.
+              Join businesses across Gujarat using PanoPublish to publish 360° virtual tours to
+              Google Maps.
             </p>
             <div className="flex flex-wrap gap-3 justify-center pt-2">
               <Link to="/signup/">

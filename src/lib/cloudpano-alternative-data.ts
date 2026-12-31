@@ -4,12 +4,14 @@ export const cloudpanoAlternativeData: SeoPageData = {
   slug: "cloudpano-alternative",
   type: "comparison",
   title: "CloudPano vs PanoPublish for Google Street View Tours",
-  description: "Compare CloudPano and PanoPublish for 360° tours. Review Google Maps publishing, branding, tour limits and monthly INR pricing before you choose.",
+  description:
+    "Compare CloudPano and PanoPublish for 360° tours. Review Google Maps publishing, branding, tour limits and monthly INR pricing before you choose.",
   primaryKeyword: "cloudpano alternative",
   category: "Alternatives",
   heading: "CloudPano vs PanoPublish for Google Street View tours",
   subheading: "Compare the steps from stitched panoramas to a connected tour on Google Maps.",
-  introText: "If you need a CloudPano alternative for Street View, PanoPublish lets you place panoramas on a map, link adjacent scenes and publish from your Google account. Before choosing a plan, count your tours, photos per tour and team members. Check whether you also need a separately branded tour for a client website.",
+  introText:
+    "If you need a CloudPano alternative for Street View, PanoPublish lets you place panoramas on a map, link adjacent scenes and publish from your Google account. Before choosing a plan, count your tours, photos per tour and team members. Check whether you also need a separately branded tour for a client website.",
   comparisonTable: null,
   sections: [
     {
@@ -33,8 +35,8 @@ Instead of building complex interactive web widgets, PanoPublish focuses on:
         "CloudPano specializes in hosted interactive web tours, multimedia hotspots, live video chat, and automotive spin integrations.",
         "PanoPublish specializes in direct Google Street View publishing, EXIF GPS processing, nadir logo branding, and client project organization.",
         "CloudPano bills in US Dollars (USD) and charges an add-on fee ($9.99 per publish documented in its Help Center) for Google Street View exports.",
-        "PanoPublish bills in Indian Rupees (INR) with inclusive Google virtual tour allowances across Basic (5 tours), Pro (20 tours), and Agency (50 tours) tiers."
-      ]
+        "PanoPublish bills in Indian Rupees (INR) with inclusive Google virtual tour allowances across Basic (5 tours), Pro (20 tours), and Agency (50 tours) tiers.",
+      ],
     },
     {
       title: "CloudPano vs PanoPublish at a Glance",
@@ -70,13 +72,13 @@ Instead of building complex interactive web widgets, PanoPublish focuses on:
 | **Custom Standalone Tours** | Native core feature | Available on Pro (20 tours) and Agency (50 tours) |
 | **Tour Hosting** | Hosted on CloudPano cloud infrastructure | Google Maps hosting (free forever) + PanoPublish custom hosting |
 
-*\*Note on CloudPano Pricing: CloudPano's official properties present differing prices between its marketing site, checkout funnels, and Help Center documentation. Pricing cited reflects verified Help Center records. Always verify current checkout pricing before subscribing.*`,
+**Note on CloudPano Pricing: CloudPano's official properties present differing prices between its marketing site, checkout funnels, and Help Center documentation. Pricing cited reflects verified Help Center records. Always verify current checkout pricing before subscribing.*`,
       listItems: [
         "CloudPano provides a broader suite for interactive website tours, multimedia hotspots, live video conferencing, and automotive spin reels.",
         "PanoPublish provides a faster, more economical engine for Google Street View publishing, nadir branding, and local agency billing in India.",
         "CloudPano charges in USD with potential add-on fees for Street View exports ($9.99 per publish in Help Center docs).",
-        "PanoPublish includes monthly Google Street View publish allowances in flat INR subscriptions without per-export surcharges."
-      ]
+        "PanoPublish includes monthly Google Street View publish allowances in flat INR subscriptions without per-export surcharges.",
+      ],
     },
     {
       title: "What Is CloudPano?",
@@ -97,8 +99,8 @@ It is critical to note that not all CloudPano features are available on every pl
         "Engineered for rich interactive website tours, real estate walkthroughs, and automotive showcase spins.",
         "Features multimedia infospots, audio voiceovers, live video chat (CloudPano Live), and custom floor plan overlays.",
         "Supports custom domain white-labeling on higher-tier plans like Pro Plus.",
-        "Provides Google Street View publishing, typically as an add-on ($9.99 per publish in Help Center records) or plan-dependent feature."
-      ]
+        "Provides Google Street View publishing, typically as an add-on ($9.99 per publish in Help Center records) or plan-dependent feature.",
+      ],
     },
     {
       title: "What Is PanoPublish?",
@@ -126,8 +128,8 @@ PanoPublish operates on transparent, predictable monthly tiers with no surprise 
         "Specialized platform for Google Street View publishing, spatial node mapping, and client project management.",
         "Automated EXIF GPS and compass yaw processing with visual map alignment.",
         "Integrated browser-based nadir blur and custom circular PNG logo disk placement.",
-        "Transparent Indian Rupee pricing starting at ₹499/month with UPI AutoPay and GST invoices."
-      ]
+        "Transparent Indian Rupee pricing starting at ₹499/month with UPI AutoPay and GST invoices.",
+      ],
     },
     {
       title: "Where CloudPano Is Stronger",
@@ -158,8 +160,8 @@ CloudPano provides dedicated capture software for automotive dealerships. Photog
         "CloudPano Live synchronized video calling inside the virtual tour for remote real estate walkthroughs.",
         "2D floor plan radar orientation cones and 3D dollhouse rendering capabilities.",
         "Bring-your-own-domain (CNAME) white-label hosting on Pro Plus plans.",
-        "Dedicated spin capture and inventory workflows for automotive car dealerships."
-      ]
+        "Dedicated spin capture and inventory workflows for automotive car dealerships.",
+      ],
     },
     {
       title: "Where PanoPublish Is Stronger",
@@ -199,8 +201,8 @@ Agencies managing multiple local business accounts require structured project hy
         "In-browser nadir tripod patching with custom PNG circular logo disks and automated blur.",
         "Predictable domestic INR billing (₹499 to ₹2,999/mo) via Razorpay with UPI AutoPay and RuPay.",
         "Automated 18% GST tax invoices with Input Tax Credit (ITC) eligibility for Indian businesses.",
-        "Multi-client agency organization with unbranded staging previews for client approval."
-      ]
+        "Multi-client agency organization with unbranded staging previews for client approval.",
+      ],
     },
     {
       title: "CloudPano Pricing vs PanoPublish Pricing",
@@ -235,8 +237,8 @@ If your agency's primary revenue stream is local SEO and Google Maps publishing,
         "CloudPano bills in USD: Pro is documented at $27/mo, Pro Plus at $33/mo (billed annually), with GSV exports at $9.99 per publish in Help Center records.",
         "CloudPano promotional pricing varies across landing pages; always verify their live checkout screen.",
         "PanoPublish bills in INR: Basic (₹499/mo for 5 tours), Pro (₹1,499/mo for 20 tours), and Agency (₹2,999/mo for 50 tours).",
-        "PanoPublish includes Google Street View publishing within monthly tier allowances without per-tour export fees."
-      ]
+        "PanoPublish includes Google Street View publishing within monthly tier allowances without per-tour export fees.",
+      ],
     },
     {
       title: "CloudPano vs PanoPublish for Google Street View",
@@ -266,8 +268,8 @@ PanoPublish is built from the ground up as a native Google Street View publishin
         "CloudPano treats Google Street View as an export feature, with official Help Center documentation citing a $9.99 per-publish fee.",
         "PanoPublish treats Google Street View as its native core workflow, with automated EXIF GPS parsing and interactive blue-line mapping.",
         "PanoPublish includes full Google publishing within monthly subscriptions without per-export surcharges.",
-        "Both platforms utilize official Google Street View Publish API protocols for secure, compliant map publishing."
-      ]
+        "Both platforms utilize official Google Street View Publish API protocols for secure, compliant map publishing.",
+      ],
     },
     {
       title: "CloudPano Hosted Tours vs Google Street View Publishing",
@@ -295,8 +297,8 @@ Professional agencies often sell both deliverables:
         "Hosted tours (CloudPano's strength) live on private URLs with rich interactive hotspots, lead forms, and custom branding.",
         "Google Street View (PanoPublish's focus) lives on Google Maps, driving public discovery for local business listings.",
         "Google Maps does not permit external promotional pop-ups, custom JavaScript, or background audio inside Street View.",
-        "Understanding this distinction helps photographers quote the correct deliverable and software tool for client projects."
-      ]
+        "Understanding this distinction helps photographers quote the correct deliverable and software tool for client projects.",
+      ],
     },
     {
       title: "CloudPano vs PanoPublish for 360° Photographers",
@@ -323,8 +325,8 @@ Professional agencies often sell both deliverables:
         "Photographers focusing on Google Business Profiles benefit from PanoPublish's automated EXIF parsing and zero export surcharges.",
         "Photographers creating rich interactive property websites benefit from CloudPano's multimedia hotspots and floor plans.",
         "PanoPublish eliminates external Photoshop tripod patching with built-in nadir blur and logo disk tools.",
-        "Both platforms accept standard 2:1 equirectangular JPEGs from all commercial 360° cameras."
-      ]
+        "Both platforms accept standard 2:1 equirectangular JPEGs from all commercial 360° cameras.",
+      ],
     },
     {
       title: "CloudPano vs PanoPublish for Real Estate",
@@ -349,8 +351,8 @@ For commercial office parks, retail shopping centers, industrial warehouses, and
         "CloudPano excels in residential real estate with CloudPano Live video showings, 3D dollhouse models, and MLS-compliant unbranded links.",
         "PanoPublish excels in commercial real estate and business parks requiring prominent Google Maps presence and multi-story floor hierarchy.",
         "CloudPano offers built-in lead capture forms for real estate lead generation.",
-        "PanoPublish offers cost-effective publishing for agencies managing commercial property portfolios."
-      ]
+        "PanoPublish offers cost-effective publishing for agencies managing commercial property portfolios.",
+      ],
     },
     {
       title: "CloudPano vs PanoPublish for Agencies",
@@ -378,8 +380,8 @@ When an agency packages Google Business Profile optimization for local clients (
         "PanoPublish Agency tier includes 10 team seats, 50 monthly tours, and a dedicated relationship manager for ₹2,999/mo.",
         "CloudPano provides white-label custom domain mapping on Pro Plus plans ($33/mo billed annually).",
         "High-volume local SEO agencies save substantial costs by avoiding per-tour Street View export surcharges.",
-        "Indian agencies gain full domestic tax compliance with automated GST invoices via Razorpay."
-      ]
+        "Indian agencies gain full domestic tax compliance with automated GST invoices via Razorpay.",
+      ],
     },
     {
       title: "CloudPano Alternative for Photographers in India",
@@ -416,8 +418,8 @@ PanoPublish’s operational support operates on Indian Standard Time (IST). Pro 
         "PanoPublish eliminates foreign currency exchange markups and bank forex fees with flat INR pricing.",
         "Native Razorpay integration supports UPI AutoPay, PhonePe, Google Pay, and RuPay, avoiding RBI e-mandate card declines.",
         "Automated 18% GST tax invoices allow Indian businesses and agencies to claim full Input Tax Credit (ITC).",
-        "Direct Indian Standard Time (IST) support via WhatsApp and domestic communication channels."
-      ]
+        "Direct Indian Standard Time (IST) support via WhatsApp and domestic communication channels.",
+      ],
     },
     {
       title: "CloudPano vs PanoPublish: Full Feature Comparison",
@@ -487,8 +489,8 @@ PanoPublish’s operational support operates on Indian Standard Time (IST). Pro 
         "CloudPano leads in multimedia hotspots, live video chat, automotive tools, and 3D dollhouses.",
         "PanoPublish leads in Google Street View publishing efficiency, automated GPS parsing, and domestic INR payment flexibility.",
         "PanoPublish eliminates export fees for Google Maps, while CloudPano charges an add-on fee ($9.99/publish documented in Help Center).",
-        "Both platforms maintain robust cloud infrastructure for spherical panorama delivery."
-      ]
+        "Both platforms maintain robust cloud infrastructure for spherical panorama delivery.",
+      ],
     },
     {
       title: "What You May Give Up by Switching From CloudPano to PanoPublish",
@@ -515,8 +517,8 @@ CloudPano provides custom subdomain mapping on its Pro Plus tier ($33/mo billed 
         "You give up CloudPano Live synchronized video calling inside virtual tours.",
         "You give up complex multimedia hotspots, video pop-ups, and audio voiceover overlays.",
         "You give up 2D floor plan radar cones and automated 3D dollhouse cutaway rendering.",
-        "You give up specialized automotive vehicle spin capture workflows."
-      ]
+        "You give up specialized automotive vehicle spin capture workflows.",
+      ],
     },
     {
       title: "What You May Gain by Switching to PanoPublish",
@@ -555,8 +557,8 @@ When a client demands a virtual tour go live before their grand opening tomorrow
         "Built-in browser nadir tripod patching with custom PNG circular logo disks and blur tools.",
         "Native INR billing via Razorpay with UPI AutoPay, RuPay, and automated 18% GST tax invoices.",
         "Structured multi-client workspaces with unbranded client staging preview links.",
-        "Responsive customer support operating on Indian Standard Time (IST) via WhatsApp."
-      ]
+        "Responsive customer support operating on Indian Standard Time (IST) via WhatsApp.",
+      ],
     },
     {
       title: "Who Should Choose CloudPano?",
@@ -573,8 +575,8 @@ When a client demands a virtual tour go live before their grand opening tomorrow
         "Residential real estate photographers offering live video walkthroughs (CloudPano Live).",
         "Photographers offering 2D floor plans with radar cones and 3D dollhouse rendering.",
         "Automotive media agencies shooting vehicle inventory spin reels.",
-        "International creators billing in USD and operating in North American/European timezones."
-      ]
+        "International creators billing in USD and operating in North American/European timezones.",
+      ],
     },
     {
       title: "Who Should Choose PanoPublish?",
@@ -592,8 +594,8 @@ When a client demands a virtual tour go live before their grand opening tomorrow
         "Agencies wanting predictable flat-rate monthly plans with zero per-publish export surcharges.",
         "Creators who want fast in-browser nadir logo disk branding and tripod blurring.",
         "Indian photographers and agencies requiring domestic INR billing, UPI AutoPay, and GST tax invoices.",
-        "Commercial creators seeking responsive support during Indian business hours."
-      ]
+        "Commercial creators seeking responsive support during Indian business hours.",
+      ],
     },
     {
       title: "How to Move From CloudPano to PanoPublish",
@@ -646,8 +648,8 @@ If your client had a CloudPano iframe embedded on their website, you can replace
         "Organize assets into dedicated PanoPublish Client Workspaces.",
         "Apply in-browser nadir logo disks or blurs to eliminate tripods across all scenes.",
         "Connect scenes on the visual satellite map adhering to 3–5 meter spacing recommendations.",
-        "Authorize Google OAuth and publish directly to Google Street View with live status tracking."
-      ]
+        "Authorize Google OAuth and publish directly to Google Street View with live status tracking.",
+      ],
     },
     {
       title: "CloudPano vs PanoPublish: Decision Matrix",
@@ -669,8 +671,8 @@ If your client had a CloudPano iframe embedded on their website, you can replace
       listItems: [
         "Select CloudPano for rich multimedia website tours, live video showings, 3D dollhouses, and automotive spins.",
         "Select PanoPublish for Google Street View publishing, nadir branding, flat INR billing, and local agency workflows.",
-        "Consider your primary commercial deliverable before subscribing to ensure alignment with client expectations."
-      ]
+        "Consider your primary commercial deliverable before subscribing to ensure alignment with client expectations.",
+      ],
     },
     {
       title: "Frequently Asked Questions About CloudPano vs PanoPublish",
@@ -724,8 +726,8 @@ For Indian photographers whose primary business is creating virtual tours for lo
         "PanoPublish offers flat INR pricing starting at ₹499/mo with zero per-export Street View fees.",
         "CloudPano offers Pro at $27/mo and Pro Plus at $33/mo (billed annually) with a $9.99 GSV publish fee documented in Help Center records.",
         "CloudPano excels in hosted multimedia tours, live video calling, and 3D dollhouses.",
-        "PanoPublish excels in native Google Maps publishing, browser nadir branding, and UPI domestic payments in India."
-      ]
+        "PanoPublish excels in native Google Maps publishing, browser nadir branding, and UPI domestic payments in India.",
+      ],
     },
     {
       title: "Final Verdict: Choosing Between CloudPano and PanoPublish",
@@ -762,66 +764,80 @@ Both platforms are leaders in their respective operational spaces. By aligning y
       listItems: [
         "CloudPano is the recommended platform for interactive multimedia web tours, live video showings, 3D dollhouses, and automotive spins.",
         "PanoPublish is the recommended platform for Google Street View publishing, nadir branding, agency client management, and domestic INR billing in India.",
-        "Start a free 7-day trial of PanoPublish to test Google Maps publishing and nadir tools with no credit card required."
-      ]
-    }
+        "Start a free 7-day trial of PanoPublish to test Google Maps publishing and nadir tools with no credit card required.",
+      ],
+    },
   ],
   faqs: [
     {
       question: "What is the best CloudPano alternative in 2026?",
-      answer: "The best CloudPano alternative depends on your primary workflow. For Google Street View publishing, nadir tripod branding, and predictable Indian Rupee (INR) billing via UPI AutoPay, PanoPublish is an ideal alternative. For interactive website tours featuring multimedia hotspots, audio voiceovers, and live video showings, platforms like Panoee or Kuula are closer in feature scope."
+      answer:
+        "The best CloudPano alternative depends on your primary workflow. For Google Street View publishing, nadir tripod branding, and predictable Indian Rupee (INR) billing via UPI AutoPay, PanoPublish is an ideal alternative. For interactive website tours featuring multimedia hotspots, audio voiceovers, and live video showings, platforms like Panoee or Kuula are closer in feature scope.",
     },
     {
       question: "Is PanoPublish cheaper than CloudPano?",
-      answer: "Yes, particularly for Google Street View publishing. CloudPano is priced in US Dollars ($27/mo Pro, $33/mo Pro Plus billed annually) and documents a $9.99 add-on fee per publish to Google Street View in its Help Center. PanoPublish provides flat INR pricing starting at ₹499/mo (5 tours), ₹1,499/mo (20 tours), and ₹2,999/mo (50 tours) with zero per-export surcharges."
+      answer:
+        "Yes, particularly for Google Street View publishing. CloudPano is priced in US Dollars ($27/mo Pro, $33/mo Pro Plus billed annually) and documents a $9.99 add-on fee per publish to Google Street View in its Help Center. PanoPublish provides flat INR pricing starting at ₹499/mo (5 tours), ₹1,499/mo (20 tours), and ₹2,999/mo (50 tours) with zero per-export surcharges.",
     },
     {
       question: "Is PanoPublish better than CloudPano?",
-      answer: "Neither platform is universally better. CloudPano is superior for interactive web walkthroughs with video modals, audio tracks, live video chat (CloudPano Live), and automotive spin reels. PanoPublish is superior for direct Google Maps publishing, automated EXIF GPS ingestion, in-browser nadir patching, and domestic Indian billing without forex fees."
+      answer:
+        "Neither platform is universally better. CloudPano is superior for interactive web walkthroughs with video modals, audio tracks, live video chat (CloudPano Live), and automotive spin reels. PanoPublish is superior for direct Google Maps publishing, automated EXIF GPS ingestion, in-browser nadir patching, and domestic Indian billing without forex fees.",
     },
     {
       question: "Can PanoPublish publish to Google Street View?",
-      answer: "Yes. Google Street View publishing is PanoPublish's core native workflow. You connect your verified Google account via Google OAuth 2.0, search for the Google Place ID, upload your equirectangular panoramas, draw blue-line connections on an interactive satellite map, and publish directly to Google Maps."
+      answer:
+        "Yes. Google Street View publishing is PanoPublish's core native workflow. You connect your verified Google account via Google OAuth 2.0, search for the Google Place ID, upload your equirectangular panoramas, draw blue-line connections on an interactive satellite map, and publish directly to Google Maps.",
     },
     {
       question: "Can CloudPano publish to Google Street View?",
-      answer: "Yes. CloudPano supports Google Street View publishing through its platform integration. In official CloudPano Help Center documentation, publishing a tour to Google Street View is listed as an add-on export costing $9.99 per publish, or is dependent on specific plan allowances."
+      answer:
+        "Yes. CloudPano supports Google Street View publishing through its platform integration. In official CloudPano Help Center documentation, publishing a tour to Google Street View is listed as an add-on export costing $9.99 per publish, or is dependent on specific plan allowances.",
     },
     {
       question: "How much does CloudPano cost?",
-      answer: "CloudPano’s official Help Center documents CloudPano Pro at $27/month and CloudPano Pro Plus at $33/month billed annually. However, CloudPano frequently displays different introductory or promotional bundles on its marketing landing pages. Google Street View publishing is documented as an add-on at $9.99 per publish. Always check CloudPano's current checkout page for active pricing."
+      answer:
+        "CloudPano’s official Help Center documents CloudPano Pro at $27/month and CloudPano Pro Plus at $33/month billed annually. However, CloudPano frequently displays different introductory or promotional bundles on its marketing landing pages. Google Street View publishing is documented as an add-on at $9.99 per publish. Always check CloudPano's current checkout page for active pricing.",
     },
     {
       question: "How much does PanoPublish cost?",
-      answer: "PanoPublish offers three transparent monthly plans: Basic at ₹499/month (1 user, 5 Google virtual tours, up to 30 photos/tour), Pro at ₹1,499/month (3 users, 20 Google & Custom virtual tours, up to 200 photos/tour), and Agency at ₹2,999/month (10 users, 50 Google & Custom virtual tours, unlimited photos/tour)."
+      answer:
+        "PanoPublish offers three transparent monthly plans: Basic at ₹499/month (1 user, 5 Google virtual tours, up to 30 photos/tour), Pro at ₹1,499/month (3 users, 20 Google & Custom virtual tours, up to 200 photos/tour), and Agency at ₹2,999/month (10 users, 50 Google & Custom virtual tours, unlimited photos/tour).",
     },
     {
       question: "Does CloudPano charge per Google Street View publish?",
-      answer: "Yes, in official CloudPano Help Center documentation, publishing to Google Street View is listed as an add-on export costing $9.99 per publish event."
+      answer:
+        "Yes, in official CloudPano Help Center documentation, publishing to Google Street View is listed as an add-on export costing $9.99 per publish event.",
     },
     {
       question: "Does PanoPublish charge per Google Street View publish?",
-      answer: "No. PanoPublish does not charge any per-export fees. Your monthly subscription quota (5 tours on Basic, 20 on Pro, 50 on Agency) covers all Google Street View publishing."
+      answer:
+        "No. PanoPublish does not charge any per-export fees. Your monthly subscription quota (5 tours on Basic, 20 on Pro, 50 on Agency) covers all Google Street View publishing.",
     },
     {
       question: "Does PanoPublish offer a free plan?",
-      answer: "PanoPublish provides a 7-day fully functional trial allowing creators to test the interface, upload panoramas, map connections, and evaluate the workflow without entering credit card details."
+      answer:
+        "PanoPublish provides a 7-day fully functional trial allowing creators to test the interface, upload panoramas, map connections, and evaluate the workflow without entering credit card details.",
     },
     {
       question: "Does PanoPublish support UPI and Indian payment methods?",
-      answer: "Yes. PanoPublish integrates natively with Razorpay, supporting UPI AutoPay (Google Pay, PhonePe, Paytm, BHIM), RuPay cards, domestic Indian credit/debit cards, net banking, and corporate invoicing."
+      answer:
+        "Yes. PanoPublish integrates natively with Razorpay, supporting UPI AutoPay (Google Pay, PhonePe, Paytm, BHIM), RuPay cards, domestic Indian credit/debit cards, net banking, and corporate invoicing.",
     },
     {
       question: "Can I migrate my CloudPano tours to PanoPublish?",
-      answer: "You can easily migrate the underlying 360° photography by exporting your original 2:1 equirectangular JPEGs and uploading them to PanoPublish. However, proprietary CloudPano elements—such as interactive text hotspots, video popups, audio tracks, and CloudPano Live settings—must be recreated manually if required, as Google Street View does not support external web widgets."
+      answer:
+        "You can easily migrate the underlying 360° photography by exporting your original 2:1 equirectangular JPEGs and uploading them to PanoPublish. However, proprietary CloudPano elements—such as interactive text hotspots, video popups, audio tracks, and CloudPano Live settings—must be recreated manually if required, as Google Street View does not support external web widgets.",
     },
     {
       question: "Does PanoPublish support standalone custom virtual tours?",
-      answer: "Yes. On PanoPublish Pro (20 tours) and Agency (50 tours) tiers, you can build and host standalone custom virtual tours with embeddable iframe players and unbranded presentation modes alongside your Google Street View publishing."
+      answer:
+        "Yes. On PanoPublish Pro (20 tours) and Agency (50 tours) tiers, you can build and host standalone custom virtual tours with embeddable iframe players and unbranded presentation modes alongside your Google Street View publishing.",
     },
     {
       question: "Which platform is better for Indian 360° photographers?",
-      answer: "For Indian photographers whose primary business is creating virtual tours for local businesses (hotels, restaurants, retail shops, clinics) on Google Maps, PanoPublish is the superior fit. It provides flat INR pricing, UPI AutoPay, 18% GST tax invoices with Input Tax Credit eligibility, and local IST customer support."
-    }
-  ]
+      answer:
+        "For Indian photographers whose primary business is creating virtual tours for local businesses (hotels, restaurants, retail shops, clinics) on Google Maps, PanoPublish is the superior fit. It provides flat INR pricing, UPI AutoPay, 18% GST tax invoices with Input Tax Credit eligibility, and local IST customer support.",
+    },
+  ],
 };

@@ -44,12 +44,15 @@ function ResetPassword() {
       return;
     }
 
-    const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+    const params =
+      typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
     const tokenFromUrl = params?.get("token") || "";
     const activeToken = session?.access_token || tokenFromUrl;
 
     if (!activeToken) {
-      toast.error("No password reset token or active session found. Please request a new password reset link.");
+      toast.error(
+        "No password reset token or active session found. Please request a new password reset link.",
+      );
       return;
     }
 
@@ -58,8 +61,8 @@ function ResetPassword() {
       const res = await customUpdatePassword({
         data: {
           token: activeToken,
-          password: password.trim()
-        }
+          password: password.trim(),
+        },
       });
 
       if (res?.error) {

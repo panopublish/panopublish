@@ -5,7 +5,17 @@ import { useAuth } from "@/lib/auth";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Plus, Search, Trash2, Pencil, Share2, ListFilter, Map, Lock, ExternalLink } from "lucide-react";
+import {
+  Plus,
+  Search,
+  Trash2,
+  Pencil,
+  Share2,
+  ListFilter,
+  Map,
+  Lock,
+  ExternalLink,
+} from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { useStreetViewStatus, Photo as StatusPhoto } from "@/hooks/useStreetViewStatus";
@@ -60,7 +70,9 @@ function ToursPage() {
       const [tourRes, profRes] = await Promise.all([
         supabase
           .from("tours")
-          .select("id,name,status,type,created_at,cid,google_place_id,storage_cleared,first_published_photo_url,client:clients(name)")
+          .select(
+            "id,name,status,type,created_at,cid,google_place_id,storage_cleared,first_published_photo_url,client:clients(name)",
+          )
           .eq("user_id", user.id),
         supabase
           .from("profiles")
@@ -74,7 +86,10 @@ function ToursPage() {
       const publishedCount = tList.filter((t) => t.status === "published").length;
 
       if (profRes.data) {
-        if (profRes.data.plan === "trial" && (profRes.data.billing_cycle_tours_used ?? 0) < publishedCount) {
+        if (
+          profRes.data.plan === "trial" &&
+          (profRes.data.billing_cycle_tours_used ?? 0) < publishedCount
+        ) {
           supabase
             .from("profiles")
             .update({ billing_cycle_tours_used: publishedCount })
@@ -101,7 +116,9 @@ function ToursPage() {
         const [photoRes, connRes, tokenRes] = await Promise.all([
           supabase
             .from("photos")
-            .select("id,tour_id,thumbnail_url,streetview_status,streetview_photo_id,streetview_share_link")
+            .select(
+              "id,tour_id,thumbnail_url,streetview_status,streetview_photo_id,streetview_share_link",
+            )
             .in("tour_id", ids),
           supabase.from("connections").select("tour_id").in("tour_id", ids),
           supabase.functions
@@ -116,7 +133,7 @@ function ToursPage() {
 
         // Deduplicate connection rows into a compact list of tour IDs that have connections
         const uniqueConnectedTourIds = Array.from(
-          new Set((connRes.data ?? []).map((c: any) => c.tour_id))
+          new Set((connRes.data ?? []).map((c: any) => c.tour_id)),
         );
         setConnections(uniqueConnectedTourIds.map((tour_id) => ({ tour_id })));
 
@@ -132,7 +149,8 @@ function ToursPage() {
           const tPhotos = loadedPhotos.filter((p: any) => p.tour_id === t.id);
           if (tPhotos.length > 0) {
             const allSubmitted = tPhotos.every(
-              (p: any) => p.streetview_status === "PUBLISHED" || p.streetview_status === "PROCESSING",
+              (p: any) =>
+                p.streetview_status === "PUBLISHED" || p.streetview_status === "PROCESSING",
             );
             const anyFailed = tPhotos.some((p: any) => p.streetview_status === "FAILED");
 
@@ -146,9 +164,7 @@ function ToursPage() {
             if (newStatus !== t.status) {
               t.status = newStatus;
               hasChanges = true;
-              tourUpdates.push(
-                supabase.from("tours").update({ status: newStatus }).eq("id", t.id)
-              );
+              tourUpdates.push(supabase.from("tours").update({ status: newStatus }).eq("id", t.id));
             }
           }
         }
@@ -193,8 +209,11 @@ function ToursPage() {
       if (lookupError || !Array.isArray(photoRecords) || !targetTour) {
         throw new Error("Could not verify tour photos. Deletion stopped.");
       }
-      if (targetTour.type !== "custom" && targetTour.status === "published" &&
-          !photoRecords.some((p: any) => p.streetview_photo_id)) {
+      if (
+        targetTour.type !== "custom" &&
+        targetTour.status === "published" &&
+        !photoRecords.some((p: any) => p.streetview_photo_id)
+      ) {
         throw new Error("Published tour has no verified Google IDs. Deletion stopped.");
       }
       await removeMappedScenes(id, photoRecords);
@@ -261,7 +280,8 @@ function ToursPage() {
     return 0;
   });
 
-  const isAdmin = user?.email === "vista360gtp@gmail.com" || user?.email === "er.prashantyadav37@gmail.com";
+  const isAdmin =
+    user?.email === "vista360gtp@gmail.com" || user?.email === "er.prashantyadav37@gmail.com";
   const planLimits: Record<string, number> = {
     trial: 1,
     basic: 5,
@@ -279,7 +299,11 @@ function ToursPage() {
     new Date(profile.trial_ends_at).getTime() < Date.now();
   const isPlanExpired = isTrialExpired || isPaidPlanExpired;
 
-  const totalLimit = isAdmin ? 9999 : isPlanExpired ? 0 : (planLimits[profile?.plan ?? "trial"] ?? 1);
+  const totalLimit = isAdmin
+    ? 9999
+    : isPlanExpired
+      ? 0
+      : (planLimits[profile?.plan ?? "trial"] ?? 1);
   const totalAllowance = isPlanExpired ? 0 : Math.max(profile?.credits ?? 0, totalLimit);
   const cycleUsed = profile?.billing_cycle_tours_used ?? 0;
   const remainingCredits = isAdmin ? 9999 : Math.max(0, totalAllowance - cycleUsed);
@@ -388,8 +412,7 @@ function ToursPage() {
                   (p) =>
                     p.streetview_status === "PUBLISHED" &&
                     (p.streetview_share_link || p.streetview_photo_id),
-                ) ||
-                tourPhotos.find((p) => p.streetview_share_link || p.streetview_photo_id);
+                ) || tourPhotos.find((p) => p.streetview_share_link || p.streetview_photo_id);
 
               const firstPublishedImageUrl =
                 t.first_published_photo_url ||
@@ -404,8 +427,8 @@ function ToursPage() {
                 (t.cid
                   ? `https://www.google.com/maps?cid=${t.cid}`
                   : t.google_place_id
-                  ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.name)}&query_place_id=${t.google_place_id}`
-                  : null);
+                    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.name)}&query_place_id=${t.google_place_id}`
+                    : null);
 
               return (
                 <div
@@ -563,15 +586,15 @@ function ToursPage() {
                         isCleared
                           ? "bg-[#8bc34a] ring-2 ring-amber-400"
                           : isPublished
-                          ? "bg-[#8bc34a] shadow-[0_0_8px_#8bc34a]"
-                          : "bg-[#f44336] shadow-[0_0_8px_#f44336]"
+                            ? "bg-[#8bc34a] shadow-[0_0_8px_#8bc34a]"
+                            : "bg-[#f44336] shadow-[0_0_8px_#f44336]"
                       }`}
                       title={
                         isCleared
                           ? "Live on Google Street View (PanoPublish image storage cleared)"
                           : isPublished
-                          ? "Published on Google Maps"
-                          : "Unpublished / Draft"
+                            ? "Published on Google Maps"
+                            : "Unpublished / Draft"
                       }
                     />
 

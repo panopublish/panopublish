@@ -13,7 +13,7 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
-  Sparkles
+  Sparkles,
 } from "lucide-react";
 
 export const Route = createFileRoute("/blog/$slug")({
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/blog/$slug")({
     }
     // Build related articles from same category (exclude self, limit to 3)
     const allBlogPages = Object.values(seoPages).filter(
-      (p) => p.type === "blog" && p.slug !== slug && p.category === page.category
+      (p) => p.type === "blog" && p.slug !== slug && p.category === page.category,
     );
     const related = allBlogPages.slice(0, 3);
     return { page: page as SeoPageData, related: related as SeoPageData[] };
@@ -75,10 +75,10 @@ function BlogPost() {
       schemas.push({
         "@context": "https://schema.org",
         "@type": "ImageObject",
-        "url": `https://panopublish.com${page.image}`,
-        "width": "800",
-        "height": "450",
-        "caption": page.imageAlt || page.heading,
+        url: `https://panopublish.com${page.image}`,
+        width: "800",
+        height: "450",
+        caption: page.imageAlt || page.heading,
       });
     }
 
@@ -86,35 +86,37 @@ function BlogPost() {
     schemas.push({
       "@context": "https://schema.org",
       "@type": "BlogPosting",
-      "headline": page.heading,
-      "description": page.description,
-      "datePublished": published,
-      "dateModified": modified,
-      "author": {
+      headline: page.heading,
+      description: page.description,
+      datePublished: published,
+      dateModified: modified,
+      author: {
         "@type": founder ? "Person" : "Organization",
-        "name": authorName,
-        "url": founder ? "https://panopublish.com/authors/prashant-kumar/" : "https://panopublish.com/",
+        name: authorName,
+        url: founder
+          ? "https://panopublish.com/authors/prashant-kumar/"
+          : "https://panopublish.com/",
       },
-      "publisher": {
+      publisher: {
         "@type": "Organization",
-        "name": "PanoPublish",
-        "url": "https://panopublish.com",
-        "logo": {
+        name: "PanoPublish",
+        url: "https://panopublish.com",
+        logo: {
           "@type": "ImageObject",
-          "url": "https://panopublish.com/favicon.png",
-          "width": "32",
-          "height": "32",
+          url: "https://panopublish.com/favicon.png",
+          width: "32",
+          height: "32",
         },
       },
-      "image": page.image
+      image: page.image
         ? `https://panopublish.com${page.image}`
         : "https://panopublish.com/og-image.webp",
-      "mainEntityOfPage": {
+      mainEntityOfPage: {
         "@type": "WebPage",
         "@id": `https://panopublish.com/blog/${page.slug}/`,
       },
-      "inLanguage": "en-IN",
-      "keywords": page.primaryKeyword,
+      inLanguage: "en-IN",
+      keywords: page.primaryKeyword,
     });
 
     // FAQPage schema — only when FAQs exist
@@ -122,12 +124,12 @@ function BlogPost() {
       schemas.push({
         "@context": "https://schema.org",
         "@type": "FAQPage",
-        "mainEntity": page.faqs.map((faq) => ({
+        mainEntity: page.faqs.map((faq) => ({
           "@type": "Question",
-          "name": faq.question,
-          "acceptedAnswer": {
+          name: faq.question,
+          acceptedAnswer: {
             "@type": "Answer",
-            "text": faq.answer,
+            text: faq.answer,
           },
         })),
       });
@@ -176,7 +178,9 @@ function BlogPost() {
               <AuthorByline
                 authorSlug={founder ? "prashant-kumar" : ""}
                 authorName={authorName}
-                authorTitle={founder ? "360° Virtual Tour Specialist & Founder, PanoPublish" : undefined}
+                authorTitle={
+                  founder ? "360° Virtual Tour Specialist & Founder, PanoPublish" : undefined
+                }
                 datePublished={published}
                 dateModified={modified}
               />
@@ -207,158 +211,169 @@ function BlogPost() {
               />
             </div>
           )}
-          
+
           <div className="grid md:grid-cols-[220px_1fr] gap-12 items-start pt-4">
-          {/* STICKY SIDEBAR (TOC) */}
-          <aside className="sticky top-24 hidden md:block space-y-4 border-l pl-4 shrink-0">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-              Table of Contents
-            </p>
-            <nav className="flex flex-col gap-2.5 text-xs font-medium">
-              {page.sections.map((section, idx) => (
-                <a
-                  key={idx}
-                  href={`#sec-${idx}`}
-                  className="text-muted-foreground hover:text-primary transition-colors block leading-relaxed"
-                >
-                  {idx + 1}. {section.title}
-                </a>
-              ))}
-              {page.faqs && page.faqs.length > 0 && (
-                <a
-                  href="#sec-faqs"
-                  className="text-muted-foreground hover:text-primary transition-colors block leading-relaxed"
-                >
-                  FAQs Section
-                </a>
-              )}
-            </nav>
-          </aside>
-
-          {/* MAIN ARTICLE TEXT */}
-          <article className="space-y-12 text-sm md:text-base leading-relaxed text-foreground/90">
-            {/* Intro paragraph */}
-            <p className="text-base text-muted-foreground leading-relaxed italic border-l-4 border-primary/20 pl-4 py-1">
-              {page.introText}
-            </p>
-
-            {/* Dynamic sections */}
-            {page.sections.map((section, idx) => (
-              <section key={idx} id={`sec-${idx}`} className="scroll-mt-24 space-y-4">
-                <h2 className="text-xl md:text-2xl font-bold font-serif text-foreground border-b pb-2">
-                  {idx + 1}. {section.title}
-                </h2>
-                <RichTextRenderer content={section.content} />
-
-                {section.listItems && (
-                  <ul className="grid gap-3 pt-2 pl-2">
-                    {section.listItems.map((item, itemIdx) => (
-                      <li key={itemIdx} className="flex items-start gap-2.5 text-xs md:text-sm">
-                        <span className="h-5 w-5 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
-                          <Check className="h-3 w-3" />
-                        </span>
-                        <span className="text-foreground">{item}</span>
-                      </li>
-                    ))}
-                  </ul>
+            {/* STICKY SIDEBAR (TOC) */}
+            <aside className="sticky top-24 hidden md:block space-y-4 border-l pl-4 shrink-0">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                Table of Contents
+              </p>
+              <nav className="flex flex-col gap-2.5 text-xs font-medium">
+                {page.sections.map((section, idx) => (
+                  <a
+                    key={idx}
+                    href={`#sec-${idx}`}
+                    className="text-muted-foreground hover:text-primary transition-colors block leading-relaxed"
+                  >
+                    {idx + 1}. {section.title}
+                  </a>
+                ))}
+                {page.faqs && page.faqs.length > 0 && (
+                  <a
+                    href="#sec-faqs"
+                    className="text-muted-foreground hover:text-primary transition-colors block leading-relaxed"
+                  >
+                    FAQs Section
+                  </a>
                 )}
-              </section>
-            ))}
+              </nav>
+            </aside>
 
-            {/* FAQs section */}
-            {page.faqs && page.faqs.length > 0 && (
-              <section id="sec-faqs" className="scroll-mt-24 space-y-6 pt-6 border-t">
-                <div className="flex items-center gap-2 font-serif text-xl md:text-2xl font-bold text-foreground">
-                  <BookOpen className="h-6 w-6 text-primary" />
-                  <h3>Common Questions & Answers</h3>
-                </div>
-                <div className="grid gap-6">
-                  {page.faqs.map((faq, i) => (
-                    <div key={i} className="space-y-2 border bg-slate-50/50 p-5 rounded-2xl">
-                      <h4 className="font-bold text-sm md:text-base text-foreground flex items-start gap-2">
-                        <CheckCircle2 className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                        {faq.question}
-                      </h4>
-                      <p className="text-xs md:text-sm text-muted-foreground pl-7 leading-relaxed">
-                        {faq.answer}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
+            {/* MAIN ARTICLE TEXT */}
+            <article className="space-y-12 text-sm md:text-base leading-relaxed text-foreground/90">
+              {/* Intro paragraph */}
+              <p className="text-base text-muted-foreground leading-relaxed italic border-l-4 border-primary/20 pl-4 py-1">
+                {page.introText}
+              </p>
 
-            {/* LEAD INLINE CTA BOX */}
-            <div className="bg-gradient-to-br from-slate-900 to-slate-950 text-white rounded-3xl p-6 md:p-8 relative overflow-hidden shadow-lg select-none">
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(56,189,248,0.1),transparent_50%)] pointer-events-none" />
-              <div className="relative space-y-4 max-w-xl">
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-sky-400/20 bg-sky-400/10 text-[10px] font-bold uppercase tracking-wider text-sky-400">
-                  <Sparkles className="h-3 w-3 animate-pulse" /> Try PanoPublish Free
-                </span>
-                <h4 className="text-lg md:text-2xl font-bold font-serif leading-snug">
-                  Scale your 360° virtual tour publishing on Google Maps
-                </h4>
-                <p className="text-xs md:text-sm text-slate-400 leading-relaxed">
-                  Join professional photographers and digital marketing agencies across India. Add nadir logos, auto-link panoramas, and publish to Google Street View starting at ₹499/month.
-                </p>
-                <div className="flex flex-wrap gap-3 pt-2">
-                  <Link to="/signup/">
-                    <Button size="sm" className="bg-primary hover:bg-primary/95 text-white font-bold px-5">
-                      Start 7-Day Free Trial
-                    </Button>
-                  </Link>
-                  <Link to="/" hash="pricing">
-                    <Button variant="ghost" size="sm" className="text-white hover:bg-white/10 font-semibold flex items-center gap-1">
-                      See Pricing <ArrowRight className="h-4 w-4" />
-                    </Button>
-                  </Link>
+              {/* Dynamic sections */}
+              {page.sections.map((section, idx) => (
+                <section key={idx} id={`sec-${idx}`} className="scroll-mt-24 space-y-4">
+                  <h2 className="text-xl md:text-2xl font-bold font-serif text-foreground border-b pb-2">
+                    {idx + 1}. {section.title}
+                  </h2>
+                  <RichTextRenderer content={section.content} />
+
+                  {section.listItems && (
+                    <ul className="grid gap-3 pt-2 pl-2">
+                      {section.listItems.map((item, itemIdx) => (
+                        <li key={itemIdx} className="flex items-start gap-2.5 text-xs md:text-sm">
+                          <span className="h-5 w-5 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
+                            <Check className="h-3 w-3" />
+                          </span>
+                          <span className="text-foreground">{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              ))}
+
+              {/* FAQs section */}
+              {page.faqs && page.faqs.length > 0 && (
+                <section id="sec-faqs" className="scroll-mt-24 space-y-6 pt-6 border-t">
+                  <div className="flex items-center gap-2 font-serif text-xl md:text-2xl font-bold text-foreground">
+                    <BookOpen className="h-6 w-6 text-primary" />
+                    <h3>Common Questions & Answers</h3>
+                  </div>
+                  <div className="grid gap-6">
+                    {page.faqs.map((faq, i) => (
+                      <div key={i} className="space-y-2 border bg-slate-50/50 p-5 rounded-2xl">
+                        <h4 className="font-bold text-sm md:text-base text-foreground flex items-start gap-2">
+                          <CheckCircle2 className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                          {faq.question}
+                        </h4>
+                        <p className="text-xs md:text-sm text-muted-foreground pl-7 leading-relaxed">
+                          {faq.answer}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* LEAD INLINE CTA BOX */}
+              <div className="bg-gradient-to-br from-slate-900 to-slate-950 text-white rounded-3xl p-6 md:p-8 relative overflow-hidden shadow-lg select-none">
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(56,189,248,0.1),transparent_50%)] pointer-events-none" />
+                <div className="relative space-y-4 max-w-xl">
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-sky-400/20 bg-sky-400/10 text-[10px] font-bold uppercase tracking-wider text-sky-400">
+                    <Sparkles className="h-3 w-3 animate-pulse" /> Try PanoPublish Free
+                  </span>
+                  <h4 className="text-lg md:text-2xl font-bold font-serif leading-snug">
+                    Scale your 360° virtual tour publishing on Google Maps
+                  </h4>
+                  <p className="text-xs md:text-sm text-slate-400 leading-relaxed">
+                    Join professional photographers and digital marketing agencies across India. Add
+                    nadir logos, auto-link panoramas, and publish to Google Street View starting at
+                    ₹499/month.
+                  </p>
+                  <div className="flex flex-wrap gap-3 pt-2">
+                    <Link to="/signup/">
+                      <Button
+                        size="sm"
+                        className="bg-primary hover:bg-primary/95 text-white font-bold px-5"
+                      >
+                        Start 7-Day Free Trial
+                      </Button>
+                    </Link>
+                    <Link to="/" hash="pricing">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-white hover:bg-white/10 font-semibold flex items-center gap-1"
+                      >
+                        See Pricing <ArrowRight className="h-4 w-4" />
+                      </Button>
+                    </Link>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* RELATED ARTICLES */}
-            {related.length > 0 && (
-              <section className="border-t pt-8 space-y-5">
-                <h3 className="text-base font-bold font-serif text-foreground flex items-center gap-2">
-                  <BookOpen className="h-5 w-5 text-primary" /> Related Articles
-                </h3>
-                <div className="grid sm:grid-cols-3 gap-4">
-                  {related.map((rel) => (
-                    <Link
-                      key={rel.slug}
-                      to="/blog/$slug/"
-                      params={{ slug: rel.slug }}
-                      className="group block border rounded-2xl p-4 hover:border-primary/40 hover:bg-slate-50/60 transition-all space-y-2"
-                    >
-                      {rel.image && (
-                        <div className="rounded-xl overflow-hidden aspect-video">
-                          <img
-                            src={rel.image}
-                            alt={rel.heading}
-                            width={320}
-                            height={180}
-                            loading="lazy"
-                            decoding="async"
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
-                        </div>
-                      )}
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-primary">{rel.category}</p>
-                      <p className="text-xs font-semibold text-foreground leading-snug line-clamp-2 group-hover:text-primary transition-colors">
-                        {rel.heading}
-                      </p>
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-primary">
-                        Read more <ArrowRight className="h-3 w-3" />
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              </section>
-            )}
-          </article>
+              {/* RELATED ARTICLES */}
+              {related.length > 0 && (
+                <section className="border-t pt-8 space-y-5">
+                  <h3 className="text-base font-bold font-serif text-foreground flex items-center gap-2">
+                    <BookOpen className="h-5 w-5 text-primary" /> Related Articles
+                  </h3>
+                  <div className="grid sm:grid-cols-3 gap-4">
+                    {related.map((rel) => (
+                      <Link
+                        key={rel.slug}
+                        to="/blog/$slug/"
+                        params={{ slug: rel.slug }}
+                        className="group block border rounded-2xl p-4 hover:border-primary/40 hover:bg-slate-50/60 transition-all space-y-2"
+                      >
+                        {rel.image && (
+                          <div className="rounded-xl overflow-hidden aspect-video">
+                            <img
+                              src={rel.image}
+                              alt={rel.heading}
+                              width={320}
+                              height={180}
+                              loading="lazy"
+                              decoding="async"
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            />
+                          </div>
+                        )}
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-primary">
+                          {rel.category}
+                        </p>
+                        <p className="text-xs font-semibold text-foreground leading-snug line-clamp-2 group-hover:text-primary transition-colors">
+                          {rel.heading}
+                        </p>
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-primary">
+                          Read more <ArrowRight className="h-3 w-3" />
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </article>
+          </div>
         </div>
       </div>
-    </div>
 
       <PublicFooter />
       <StickyTrialBanner />
@@ -367,7 +382,7 @@ function BlogPost() {
 }
 
 function RichTextRenderer({ content }: { content: string }) {
-  const blocks = content.split('\n\n');
+  const blocks = content.split("\n\n");
 
   return (
     <div className="space-y-4 text-muted-foreground text-sm md:text-base leading-relaxed">
@@ -376,44 +391,40 @@ function RichTextRenderer({ content }: { content: string }) {
         if (!trimmed) return null;
 
         // Handle subheadings: starting with '### ' or '#### '
-        if (trimmed.startsWith('### ')) {
-          const lines = trimmed.split('\n');
-          const heading = lines[0].replace(/^###\s*/, '');
-          const rest = lines.slice(1).join('\n').trim();
+        if (trimmed.startsWith("### ")) {
+          const lines = trimmed.split("\n");
+          const heading = lines[0].replace(/^###\s*/, "");
+          const rest = lines.slice(1).join("\n").trim();
           return (
             <div key={idx} className="space-y-3">
               <h3 className="text-lg md:text-xl font-bold font-serif text-slate-900 pt-3 pb-1">
                 {parseInlineFormatting(heading)}
               </h3>
               {rest && (
-                <p className="whitespace-pre-line leading-relaxed">
-                  {parseInlineFormatting(rest)}
-                </p>
+                <p className="whitespace-pre-line leading-relaxed">{parseInlineFormatting(rest)}</p>
               )}
             </div>
           );
         }
-        if (trimmed.startsWith('#### ')) {
-          const lines = trimmed.split('\n');
-          const heading = lines[0].replace(/^####\s*/, '');
-          const rest = lines.slice(1).join('\n').trim();
+        if (trimmed.startsWith("#### ")) {
+          const lines = trimmed.split("\n");
+          const heading = lines[0].replace(/^####\s*/, "");
+          const rest = lines.slice(1).join("\n").trim();
           return (
             <div key={idx} className="space-y-2">
               <h4 className="text-base md:text-lg font-semibold font-serif text-slate-800 pt-2 pb-1">
                 {parseInlineFormatting(heading)}
               </h4>
               {rest && (
-                <p className="whitespace-pre-line leading-relaxed">
-                  {parseInlineFormatting(rest)}
-                </p>
+                <p className="whitespace-pre-line leading-relaxed">{parseInlineFormatting(rest)}</p>
               )}
             </div>
           );
         }
 
         // Handle blockquotes: starting with '>'
-        if (trimmed.startsWith('>')) {
-          const rawText = trimmed.replace(/^>\s*/, '');
+        if (trimmed.startsWith(">")) {
+          const rawText = trimmed.replace(/^>\s*/, "");
           return (
             <blockquote
               key={idx}
@@ -425,23 +436,37 @@ function RichTextRenderer({ content }: { content: string }) {
         }
 
         // Handle Markdown Tables
-        const lines = trimmed.split('\n');
-        const isTable = lines.length >= 3 && lines[0].includes('|') && lines[1].includes('---');
+        const lines = trimmed.split("\n");
+        const isTable = lines.length >= 3 && lines[0].includes("|") && lines[1].includes("---");
         if (isTable) {
           const headerLine = lines[0];
-          const headers = headerLine.split('|').map(c => c.trim()).filter((_, i, arr) => i !== 0 && i !== arr.length - 1);
+          const headers = headerLine
+            .split("|")
+            .map((c) => c.trim())
+            .filter((_, i, arr) => i !== 0 && i !== arr.length - 1);
           const bodyLines = lines.slice(2);
           const rows = bodyLines
-            .filter(l => l.trim().length > 0 && l.includes('|'))
-            .map(l => l.split('|').map(c => c.trim()).filter((_, i, arr) => i !== 0 && i !== arr.length - 1));
+            .filter((l) => l.trim().length > 0 && l.includes("|"))
+            .map((l) =>
+              l
+                .split("|")
+                .map((c) => c.trim())
+                .filter((_, i, arr) => i !== 0 && i !== arr.length - 1),
+            );
 
           return (
-            <div key={idx} className="overflow-x-auto my-6 border border-slate-200 rounded-2xl shadow-xs">
+            <div
+              key={idx}
+              className="overflow-x-auto my-6 border border-slate-200 rounded-2xl shadow-xs"
+            >
               <table className="w-full text-left text-xs md:text-sm border-collapse">
                 <thead className="bg-slate-100/90 text-slate-900 font-semibold border-b border-slate-200">
                   <tr>
                     {headers.map((h, hIdx) => (
-                      <th key={hIdx} className="py-3.5 px-4 text-left border-r border-slate-200 last:border-r-0 font-bold">
+                      <th
+                        key={hIdx}
+                        className="py-3.5 px-4 text-left border-r border-slate-200 last:border-r-0 font-bold"
+                      >
                         {parseInlineFormatting(h)}
                       </th>
                     ))}
@@ -449,9 +474,19 @@ function RichTextRenderer({ content }: { content: string }) {
                 </thead>
                 <tbody className="divide-y divide-slate-100 bg-white">
                   {rows.map((row, rIdx) => (
-                    <tr key={rIdx} className={rIdx % 2 === 1 ? "bg-slate-50/60 hover:bg-slate-100/40" : "hover:bg-slate-50/40"}>
+                    <tr
+                      key={rIdx}
+                      className={
+                        rIdx % 2 === 1
+                          ? "bg-slate-50/60 hover:bg-slate-100/40"
+                          : "hover:bg-slate-50/40"
+                      }
+                    >
                       {row.map((cell, cIdx) => (
-                        <td key={cIdx} className="py-3 px-4 border-r border-slate-100 last:border-r-0 text-slate-700 leading-relaxed">
+                        <td
+                          key={cIdx}
+                          className="py-3 px-4 border-r border-slate-100 last:border-r-0 text-slate-700 leading-relaxed"
+                        >
                           {parseInlineFormatting(cell)}
                         </td>
                       ))}
@@ -464,12 +499,12 @@ function RichTextRenderer({ content }: { content: string }) {
         }
 
         // Handle numbered lists: paragraph containing lines that start with '1. ', '2. ', etc.
-        const isNumberedList = lines.every(line => /^\d+\.\s/.test(line.trim()));
+        const isNumberedList = lines.every((line) => /^\d+\.\s/.test(line.trim()));
         if (isNumberedList && lines.length > 0) {
           return (
             <ol key={idx} className="list-decimal pl-5 space-y-2 my-4 text-muted-foreground">
               {lines.map((line, lineIdx) => {
-                const cleanLine = line.trim().replace(/^\d+\.\s*/, '');
+                const cleanLine = line.trim().replace(/^\d+\.\s*/, "");
                 return (
                   <li key={lineIdx} className="leading-relaxed">
                     {parseInlineFormatting(cleanLine)}
@@ -481,16 +516,16 @@ function RichTextRenderer({ content }: { content: string }) {
         }
 
         // Handle bullet lists: paragraph containing lines that start with '-' or '*'
-        const isList = lines.every(line => {
+        const isList = lines.every((line) => {
           const l = line.trim();
-          return l.startsWith('-') || l.startsWith('*');
+          return l.startsWith("-") || l.startsWith("*");
         });
 
         if (isList && lines.length > 0) {
           return (
             <ul key={idx} className="list-disc pl-5 space-y-2 my-4 text-muted-foreground">
               {lines.map((line, lineIdx) => {
-                const cleanLine = line.trim().replace(/^[-*]\s*/, '');
+                const cleanLine = line.trim().replace(/^[-*]\s*/, "");
                 return (
                   <li key={lineIdx} className="leading-relaxed">
                     {parseInlineFormatting(cleanLine)}
@@ -515,18 +550,18 @@ function RichTextRenderer({ content }: { content: string }) {
 function parseInlineFormatting(text: string) {
   const parts = text.split(/(\*\*.*?\*\*|\[.*?\]\(.*?\))/g);
   return parts.map((part, i) => {
-    if (part.startsWith('**') && part.endsWith('**')) {
+    if (part.startsWith("**") && part.endsWith("**")) {
       return (
         <strong key={i} className="font-semibold text-foreground">
           {part.slice(2, -2)}
         </strong>
       );
     }
-    if (part.startsWith('[') && part.includes('](') && part.endsWith(')')) {
-      const closeBracket = part.indexOf('](');
+    if (part.startsWith("[") && part.includes("](") && part.endsWith(")")) {
+      const closeBracket = part.indexOf("](");
       const label = part.slice(1, closeBracket);
       const url = part.slice(closeBracket + 2, -1);
-      if (url.startsWith('/')) {
+      if (url.startsWith("/")) {
         return (
           <Link
             key={i}
@@ -552,4 +587,3 @@ function parseInlineFormatting(text: string) {
     return part;
   });
 }
-

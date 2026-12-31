@@ -39,12 +39,12 @@ const Ctx = createContext<AuthCtx>({
 
 function decodeJWT(token: string) {
   try {
-    const parts = token.split('.');
+    const parts = token.split(".");
     if (parts.length !== 3) return null;
-    let base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    let base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
     const pad = base64.length % 4;
-    if (pad === 2) base64 += '==';
-    else if (pad === 3) base64 += '=';
+    if (pad === 2) base64 += "==";
+    else if (pad === 3) base64 += "=";
     return JSON.parse(atob(base64));
   } catch (err) {
     return null;

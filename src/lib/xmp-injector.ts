@@ -87,7 +87,10 @@ export function stripExistingXmpSegments(jpegBytes: Uint8Array): Uint8Array {
     if (marker === 0xe1 && segLen > XMP_NS_BYTES_A.length + 2) {
       // Payload starts at byte 4 (after 0xFF 0xE1 <len-hi> <len-lo>)
       const payloadStart = offset + 4;
-      const payloadPreview = jpegBytes.subarray(payloadStart, Math.min(payloadStart + 35, jpegBytes.length));
+      const payloadPreview = jpegBytes.subarray(
+        payloadStart,
+        Math.min(payloadStart + 35, jpegBytes.length),
+      );
       const previewStr = new TextDecoder("utf-8", { fatal: false }).decode(payloadPreview);
 
       const isXmpSegment =
@@ -124,7 +127,11 @@ export function stripExistingXmpSegments(jpegBytes: Uint8Array): Uint8Array {
  * Returns true ONLY if ALL required fields are present with valid values.
  * Returns false if any field is missing, malformed, or the aspect ratio is wrong.
  */
-export function hasValidGPanoMetadata(jpegBytes: Uint8Array, width?: number, height?: number): boolean {
+export function hasValidGPanoMetadata(
+  jpegBytes: Uint8Array,
+  width?: number,
+  height?: number,
+): boolean {
   try {
     const textDecoder = new TextDecoder("utf-8", { fatal: false });
     // Scan the first 64KB — all APP headers live here per JPEG spec
@@ -132,14 +139,25 @@ export function hasValidGPanoMetadata(jpegBytes: Uint8Array, width?: number, hei
     const headerSlice = textDecoder.decode(jpegBytes.subarray(0, scanLen));
 
     // Must have all required Google Street View XMP fields
-    const hasViewer = headerSlice.includes("UsePanoramaViewer>True<") || headerSlice.includes('UsePanoramaViewer="True"');
-    const hasProjection = headerSlice.includes("ProjectionType>equirectangular<") || headerSlice.includes('ProjectionType="equirectangular"');
+    const hasViewer =
+      headerSlice.includes("UsePanoramaViewer>True<") ||
+      headerSlice.includes('UsePanoramaViewer="True"');
+    const hasProjection =
+      headerSlice.includes("ProjectionType>equirectangular<") ||
+      headerSlice.includes('ProjectionType="equirectangular"');
     const hasFullWidth = headerSlice.includes("FullPanoWidthPixels");
     const hasFullHeight = headerSlice.includes("FullPanoHeightPixels");
     const hasCroppedWidth = headerSlice.includes("CroppedAreaImageWidthPixels");
     const hasCroppedHeight = headerSlice.includes("CroppedAreaImageHeightPixels");
 
-    if (!hasViewer || !hasProjection || !hasFullWidth || !hasFullHeight || !hasCroppedWidth || !hasCroppedHeight) {
+    if (
+      !hasViewer ||
+      !hasProjection ||
+      !hasFullWidth ||
+      !hasFullHeight ||
+      !hasCroppedWidth ||
+      !hasCroppedHeight
+    ) {
       return false;
     }
 
@@ -191,7 +209,7 @@ export function createGPanoXmpXml(
   height: number,
   heading = 0,
   pitch = 0,
-  roll = 0
+  roll = 0,
 ): string {
   // Enforce 2:1 full pano dimensions
   let fullWidth = width;
@@ -249,7 +267,7 @@ export function injectGPanoXmpBytes(
   height: number,
   heading = 0,
   pitch = 0,
-  roll = 0
+  roll = 0,
 ): Uint8Array {
   // Validate JPEG SOI (0xFFD8)
   if (jpegBytes[0] !== 0xff || jpegBytes[1] !== 0xd8) {
@@ -304,7 +322,10 @@ function getImageDimensions(blob: Blob): Promise<{ width: number; height: number
     const url = URL.createObjectURL(blob);
     const img = new Image();
     img.onload = () => {
-      const dims = { width: img.naturalWidth || img.width, height: img.naturalHeight || img.height };
+      const dims = {
+        width: img.naturalWidth || img.width,
+        height: img.naturalHeight || img.height,
+      };
       URL.revokeObjectURL(url);
       resolve(dims);
     };
@@ -327,7 +348,9 @@ function getImageDimensions(blob: Blob): Promise<{ width: number; height: number
  *
  * This function bypasses EXIF entirely and reads the true physical pixel dimensions.
  */
-export function getJpegDimensionsFromSof(bytes: Uint8Array): { width: number; height: number } | null {
+export function getJpegDimensionsFromSof(
+  bytes: Uint8Array,
+): { width: number; height: number } | null {
   if (bytes.length < 10 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
   let off = 2;
   while (off < bytes.length - 8) {
@@ -346,7 +369,10 @@ export function getJpegDimensionsFromSof(bytes: Uint8Array): { width: number; he
       if (w > 0 && h > 0) return { width: w, height: h };
     }
     // Skip to next marker
-    if (mk === 0xd8 || mk === 0xd9 || (mk >= 0xd0 && mk <= 0xd7)) { off += 2; continue; }
+    if (mk === 0xd8 || mk === 0xd9 || (mk >= 0xd0 && mk <= 0xd7)) {
+      off += 2;
+      continue;
+    }
     if (mk === 0xda) break; // SOS — compressed data starts, no more markers
     if (off + 3 >= bytes.length) break;
     const segLen = (bytes[off + 2] << 8) | bytes[off + 3];
@@ -367,10 +393,7 @@ export function getJpegDimensionsFromSof(bytes: Uint8Array): { width: number; he
  *    No re-encoding — preserves original JPEG quality exactly.
  * 4. `forceNormalize` means "always strip and reinject XMP" (not "always canvas re-encode").
  */
-export async function ensureGPanoXmpBlob(
-  blob: Blob,
-  options: GPanoMetadata = {}
-): Promise<Blob> {
+export async function ensureGPanoXmpBlob(blob: Blob, options: GPanoMetadata = {}): Promise<Blob> {
   const arrayBuffer = await blob.arrayBuffer();
   const rawBytes = new Uint8Array(arrayBuffer);
 
@@ -400,7 +423,7 @@ export async function ensureGPanoXmpBlob(
     if (Math.abs(sofAspect - visualAspect) > 0.5) {
       console.info(
         `[PanoPublish XMP] EXIF orientation mismatch detected. ` +
-        `SOF: ${sofDims.width}x${sofDims.height}, visual: ${width}x${height}. Using SOF dims.`
+          `SOF: ${sofDims.width}x${sofDims.height}, visual: ${width}x${height}. Using SOF dims.`,
       );
       width = sofDims.width;
       height = sofDims.height;
@@ -409,14 +432,14 @@ export async function ensureGPanoXmpBlob(
 
   console.info(
     `[PanoPublish XMP] Processing ${width}x${height} (SOF: ${sofDims?.width}x${sofDims?.height}) ` +
-    `aspect=${width && height ? (width/height).toFixed(3) : '?'} forceNormalize=${!!options.forceNormalize}`
+      `aspect=${width && height ? (width / height).toFixed(3) : "?"} forceNormalize=${!!options.forceNormalize}`,
   );
 
   // An image is directly compatible with pure byte-level injection if its aspect ratio
   // is reasonably panoramic (between 1.7 and 2.3). createGPanoXmpXml natively computes
   // the 2:1 FullPano sphere and centers the cropped area with CroppedAreaLeft/Top.
   // This preserves 100% JPEG quality without canvas re-compression.
-  const isPanoramicRatio = width && height && (width / height >= 1.7 && width / height <= 2.3);
+  const isPanoramicRatio = width && height && width / height >= 1.7 && width / height <= 2.3;
 
   // --- Path A: Canvas normalize ONLY for non-panoramic images (e.g. flat photos) ---
   if (width && height && !isPanoramicRatio) {
@@ -440,12 +463,17 @@ export async function ensureGPanoXmpBlob(
         targetH,
         options.heading || 0,
         options.pitch || 0,
-        options.roll || 0
+        options.roll || 0,
       );
-      console.info(`[PanoPublish XMP] Path A (canvas normalize): canvas=${targetW}x${targetH}, XMP 2:1 full pano`);
+      console.info(
+        `[PanoPublish XMP] Path A (canvas normalize): canvas=${targetW}x${targetH}, XMP 2:1 full pano`,
+      );
       return new Blob([injectedBytes.buffer as ArrayBuffer], { type: "image/jpeg" });
     } catch (normErr) {
-      console.warn("[PanoPublish XMP] Canvas normalize failed, falling through to strip+inject:", normErr);
+      console.warn(
+        "[PanoPublish XMP] Canvas normalize failed, falling through to strip+inject:",
+        normErr,
+      );
     }
   }
 
@@ -463,16 +491,20 @@ export async function ensureGPanoXmpBlob(
         height,
         options.heading || 0,
         options.pitch || 0,
-        options.roll || 0
+        options.roll || 0,
       );
-      console.info(`[PanoPublish XMP] Path B (byte-level strip+inject): ${width}x${height} aspect=${(width/height).toFixed(3)}`);
+      console.info(
+        `[PanoPublish XMP] Path B (byte-level strip+inject): ${width}x${height} aspect=${(width / height).toFixed(3)}`,
+      );
       return new Blob([injected.buffer as ArrayBuffer], { type: "image/jpeg" });
     } catch (e) {
       console.warn("[PanoPublish XMP] Could not strip+inject GPano XMP bytes:", e);
     }
   }
 
-  console.warn(`[PanoPublish XMP] All paths failed — uploading without XMP. width=${width}, height=${height}`);
+  console.warn(
+    `[PanoPublish XMP] All paths failed — uploading without XMP. width=${width}, height=${height}`,
+  );
   return blob;
 }
 
@@ -481,11 +513,7 @@ export async function ensureGPanoXmpBlob(
  * Note: canvas.toBlob() strips all JPEG APP segments (EXIF, XMP, ICC). The caller
  * must inject XMP after receiving the canvas output.
  */
-function normalizeTo2To1Canvas(
-  blob: Blob,
-  srcWidth: number,
-  srcHeight: number
-): Promise<Blob> {
+function normalizeTo2To1Canvas(blob: Blob, srcWidth: number, srcHeight: number): Promise<Blob> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(blob);
     const img = new Image();
@@ -532,7 +560,7 @@ function normalizeTo2To1Canvas(
             }
           },
           "image/jpeg",
-          1.0  // Absolute maximum JPEG quality (lossless quantization)
+          1.0, // Absolute maximum JPEG quality (lossless quantization)
         );
       } catch (err) {
         URL.revokeObjectURL(url);

@@ -126,7 +126,7 @@ export function parseMapsInput(input: string): {
 export function resolveLocationFromInput(
   input: string,
   onResolved: (place: ResolvedPlace) => void,
-  onError?: (err: string) => void
+  onError?: (err: string) => void,
 ) {
   if (typeof window === "undefined" || !window.google?.maps) {
     if (onError) onError("Google Maps API not loaded");
@@ -158,7 +158,7 @@ export function resolveLocationFromInput(
         } else if (onError) {
           onError("Could not fetch details for Place ID");
         }
-      }
+      },
     );
     return;
   }
@@ -178,7 +178,11 @@ export function resolveLocationFromInput(
           locationBias: new window.google.maps.LatLng(lat, lng),
         },
         (results: any, status: any) => {
-          if (status === window.google.maps.places.PlacesServiceStatus.OK && results && results[0]) {
+          if (
+            status === window.google.maps.places.PlacesServiceStatus.OK &&
+            results &&
+            results[0]
+          ) {
             const res = results[0];
             onResolved({
               place_id: res.place_id,
@@ -212,7 +216,7 @@ export function resolveLocationFromInput(
               });
             }
           });
-        }
+        },
       );
       return;
     }
@@ -223,7 +227,9 @@ export function resolveLocationFromInput(
         const geo = geoResults[0];
         onResolved({
           place_id: geo.place_id,
-          name: geo.formatted_address?.split(",")[0] || `Location (${lat.toFixed(4)}, ${lng.toFixed(4)})`,
+          name:
+            geo.formatted_address?.split(",")[0] ||
+            `Location (${lat.toFixed(4)}, ${lng.toFixed(4)})`,
           address: geo.formatted_address,
           lat,
           lng,
@@ -283,7 +289,7 @@ export function resolveLocationFromInput(
                 cid: parsed.cid,
               });
             }
-          }
+          },
         );
         return;
       }
@@ -304,6 +310,6 @@ export function resolveLocationFromInput(
           onError(`No Google Maps location found for "${searchQuery}". Try adding the city name.`);
         }
       });
-    }
+    },
   );
 }

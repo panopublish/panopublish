@@ -99,7 +99,11 @@ export function AppSidebar({ mobileOpen = false, onMobileClose }: AppSidebarProp
             onClick={toggleCollapse}
             title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
-            {isCollapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />}
+            {isCollapsed ? (
+              <ChevronRight className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronLeft className="h-3.5 w-3.5" />
+            )}
           </Button>
         </div>
 
@@ -249,13 +253,15 @@ export function AppSidebar({ mobileOpen = false, onMobileClose }: AppSidebarProp
               })}
 
               {/* Admin Console link if user is admin */}
-              {(user?.email === "vista360gtp@gmail.com" || user?.email === "er.prashantyadav37@gmail.com") && (
+              {(user?.email === "vista360gtp@gmail.com" ||
+                user?.email === "er.prashantyadav37@gmail.com") && (
                 <Link
                   to="/admin/"
                   onClick={onMobileClose}
                   className={cn(
                     "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors mt-3 border border-blue-200/60 bg-blue-50/50 text-[#0277bd]",
-                    path.startsWith("/admin") && "bg-[#0277bd] text-white shadow-sm font-bold border-[#0277bd]",
+                    path.startsWith("/admin") &&
+                      "bg-[#0277bd] text-white shadow-sm font-bold border-[#0277bd]",
                   )}
                 >
                   <ShieldCheck className="h-4 w-4 shrink-0" />
@@ -268,7 +274,9 @@ export function AppSidebar({ mobileOpen = false, onMobileClose }: AppSidebarProp
             <div className="p-3 border-t space-y-2 bg-sidebar/50">
               {impersonatorSession && (
                 <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 text-xs font-medium space-y-1.5">
-                  <div className="font-bold text-[10px] uppercase tracking-wider">🎭 Impersonating</div>
+                  <div className="font-bold text-[10px] uppercase tracking-wider">
+                    🎭 Impersonating
+                  </div>
                   <Button
                     size="sm"
                     className="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs h-7 rounded-lg cursor-pointer"

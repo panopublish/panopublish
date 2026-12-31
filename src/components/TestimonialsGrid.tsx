@@ -21,9 +21,7 @@ function StarRating({ rating }: { rating: number }) {
         <Star
           key={i}
           className={`h-3.5 w-3.5 ${
-            i < rating
-              ? "fill-amber-400 text-amber-400"
-              : "fill-muted text-muted-foreground/30"
+            i < rating ? "fill-amber-400 text-amber-400" : "fill-muted text-muted-foreground/30"
           }`}
         />
       ))}
@@ -101,9 +99,7 @@ export function TestimonialsGrid({
       {/* Heading */}
       {heading && (
         <div className="text-center space-y-2 mb-10">
-          <h2 className="text-2xl md:text-3xl font-bold font-serif text-foreground">
-            {heading}
-          </h2>
+          <h2 className="text-2xl md:text-3xl font-bold font-serif text-foreground">{heading}</h2>
           {subheading && (
             <p className="text-muted-foreground text-sm md:text-base max-w-xl mx-auto">
               {subheading}
@@ -125,11 +121,7 @@ export function TestimonialsGrid({
 
       {/* Grid */}
       <div
-        className={`grid gap-5 ${
-          cols === 2
-            ? "sm:grid-cols-2"
-            : "sm:grid-cols-2 lg:grid-cols-3"
-        }`}
+        className={`grid gap-5 ${cols === 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3"}`}
       >
         {testimonials.map((t) => (
           <div

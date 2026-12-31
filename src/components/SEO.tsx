@@ -43,8 +43,8 @@ export function SEO({
   const ogImageType = ogImage.endsWith(".webp")
     ? "image/webp"
     : ogImage.endsWith(".jpg") || ogImage.endsWith(".jpeg")
-    ? "image/jpeg"
-    : "image/png";
+      ? "image/jpeg"
+      : "image/png";
 
   const breadcrumbSchema = breadcrumbs
     ? {
@@ -60,14 +60,15 @@ export function SEO({
     : null;
 
   // Normalise schema to always be a flat array
-  const schemaArray = schema
-    ? Array.isArray(schema)
-      ? schema
-      : [schema]
-    : [];
+  const schemaArray = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
 
-  const hasTopLevelOrgSchema = schemaArray.some(
-    (s) => Boolean(s && typeof s === "object" && "@type" in s && (s as Record<string, unknown>)["@type"] === "Organization")
+  const hasTopLevelOrgSchema = schemaArray.some((s) =>
+    Boolean(
+      s &&
+      typeof s === "object" &&
+      "@type" in s &&
+      (s as Record<string, unknown>)["@type"] === "Organization",
+    ),
   );
   const orgSchema = hasTopLevelOrgSchema ? null : getOrganizationSchema();
 

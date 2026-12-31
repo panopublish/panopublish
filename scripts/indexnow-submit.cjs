@@ -33,7 +33,7 @@ function validateAndNormalizeUrl(rawUrl) {
 
     const pathname = parsed.pathname;
     const isPrivate = PRIVATE_PREFIXES.some(
-      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
     );
     if (isPrivate) return null;
 
@@ -72,7 +72,10 @@ function getChangedUrlsFromGit() {
       diffFiles = execSync("git status --porcelain", { encoding: "utf8" });
     }
 
-    const changedFiles = diffFiles.split("\n").map((f) => f.trim()).filter(Boolean);
+    const changedFiles = diffFiles
+      .split("\n")
+      .map((f) => f.trim())
+      .filter(Boolean);
     const affectedUrls = new Set();
 
     for (const file of changedFiles) {
@@ -100,9 +103,7 @@ async function submitUrls(urls, options = {}) {
   const keyLocation = options.keyLocation || `https://${INDEXNOW_HOST}/${key}.txt`;
   const isDryRun = !!options.dryRun;
 
-  const validUrls = Array.from(
-    new Set(urls.map(validateAndNormalizeUrl).filter(Boolean))
-  );
+  const validUrls = Array.from(new Set(urls.map(validateAndNormalizeUrl).filter(Boolean)));
 
   console.log(`\n==================================================`);
   console.log(`PanoPublish IndexNow Submission Tool`);
@@ -181,7 +182,10 @@ async function main() {
   let targetUrls = [];
 
   if (urlArg) {
-    targetUrls = urlArg.replace("--urls=", "").split(",").map((s) => s.trim());
+    targetUrls = urlArg
+      .replace("--urls=", "")
+      .split(",")
+      .map((s) => s.trim());
   } else if (isChanged) {
     console.log("Detecting changed routes from recent changes...");
     targetUrls = getChangedUrlsFromGit();

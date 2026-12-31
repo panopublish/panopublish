@@ -6,15 +6,7 @@ import { Button } from "@/components/ui/button";
 import { getAuthor } from "@/lib/authors-data";
 import type { SeoPageData } from "@/lib/seo-pages-data";
 import { caseStudiesData } from "@/lib/case-studies-data";
-import {
-  Linkedin,
-  Calendar,
-  Award,
-  BookOpen,
-  Briefcase,
-  ArrowRight,
-  MapPin,
-} from "lucide-react";
+import { Linkedin, Calendar, Award, BookOpen, Briefcase, ArrowRight, MapPin } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export const Route = createFileRoute("/authors/$slug")({
@@ -29,14 +21,12 @@ export const Route = createFileRoute("/authors/$slug")({
         (p) =>
           p.type === "blog" &&
           p.author &&
-          p.author.toLowerCase().includes(author.name.split(" ")[0].toLowerCase())
+          p.author.toLowerCase().includes(author.name.split(" ")[0].toLowerCase()),
       )
       .slice(0, 6);
 
     // Get case studies by this author
-    const authoredCaseStudies = caseStudiesData.filter(
-      (cs) => cs.author_slug === author.slug
-    );
+    const authoredCaseStudies = caseStudiesData.filter((cs) => cs.author_slug === author.slug);
 
     return { author, authoredBlogPosts, authoredCaseStudies };
   },
@@ -55,8 +45,7 @@ export const Route = createFileRoute("/authors/$slug")({
 });
 
 function AuthorProfile() {
-  const { author, authoredBlogPosts, authoredCaseStudies } =
-    Route.useLoaderData();
+  const { author, authoredBlogPosts, authoredCaseStudies } = Route.useLoaderData();
 
   const canonicalUrl = `https://panopublish.com/authors/${author.slug}/`;
 
@@ -111,9 +100,7 @@ function AuthorProfile() {
             {/* Avatar */}
             <div className="shrink-0">
               <Avatar className="h-28 w-28 ring-4 ring-primary/30 ring-offset-2 ring-offset-slate-950">
-                {author.photo_url && (
-                  <AvatarImage src={author.photo_url} alt={author.name} />
-                )}
+                {author.photo_url && <AvatarImage src={author.photo_url} alt={author.name} />}
                 <AvatarFallback className="bg-primary/20 text-primary font-bold text-3xl">
                   {initials}
                 </AvatarFallback>
@@ -126,9 +113,7 @@ function AuthorProfile() {
                 <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight font-serif">
                   {author.name}
                 </h1>
-                <p className="text-sky-400 text-sm font-medium mt-1">
-                  {author.title}
-                </p>
+                <p className="text-sky-400 text-sm font-medium mt-1">{author.title}</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400 justify-center sm:justify-start">
@@ -221,9 +206,7 @@ function AuthorProfile() {
                   <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-2">
                     {cs.client_name}
                   </p>
-                  <p className="text-xs text-muted-foreground line-clamp-2">
-                    {cs.tagline}
-                  </p>
+                  <p className="text-xs text-muted-foreground line-clamp-2">{cs.tagline}</p>
                   <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-primary">
                     Read case study <ArrowRight className="h-3 w-3" />
                   </span>
@@ -293,10 +276,7 @@ function AuthorProfile() {
               <Button className="font-bold px-6">Start Free Trial</Button>
             </Link>
             <Link to="/contact/">
-              <Button
-                variant="ghost"
-                className="text-white hover:bg-white/10 font-semibold"
-              >
+              <Button variant="ghost" className="text-white hover:bg-white/10 font-semibold">
                 Contact {author.name.split(" ")[0]}
               </Button>
             </Link>

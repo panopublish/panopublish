@@ -12,7 +12,7 @@ interface StickyTrialBannerProps {
 const STORAGE_KEY = "panopublish_sticky_trial_dismissed_v1";
 const WA_NUMBER = "919408808438";
 const WA_MSG = encodeURIComponent(
-  "Hi! I am interested in PanoPublish for Google Street View publishing and 360 virtual tours. Can you share a quick demo?"
+  "Hi! I am interested in PanoPublish for Google Street View publishing and 360 virtual tours. Can you share a quick demo?",
 );
 
 export function StickyTrialBanner({
@@ -100,9 +100,7 @@ export function StickyTrialBanner({
             <p className="font-bold text-sm sm:text-base text-foreground leading-snug">
               {headline}
             </p>
-            <p className="text-xs text-muted-foreground hidden sm:block">
-              {subheadline}
-            </p>
+            <p className="text-xs text-muted-foreground hidden sm:block">{subheadline}</p>
           </div>
         </div>
 

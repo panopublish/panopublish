@@ -1,4 +1,4 @@
-/// <reference path="../deno-types.d.ts" />
+import type {} from "../deno-types.d.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -172,15 +172,25 @@ serve(async (req) => {
           currentAccessToken = refreshData.access_token;
         } catch (refreshErr: any) {
           console.error("Error refreshing token:", refreshErr);
-          return new Response(JSON.stringify({ access_token: null, google_email: googleEmail, error: refreshErr.message }), {
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          });
+          return new Response(
+            JSON.stringify({
+              access_token: null,
+              google_email: googleEmail,
+              error: refreshErr.message,
+            }),
+            {
+              headers: { ...corsHeaders, "Content-Type": "application/json" },
+            },
+          );
         }
       }
 
-      return new Response(JSON.stringify({ access_token: currentAccessToken, google_email: googleEmail }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({ access_token: currentAccessToken, google_email: googleEmail }),
+        {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        },
+      );
     }
 
     if (action === "disconnect") {

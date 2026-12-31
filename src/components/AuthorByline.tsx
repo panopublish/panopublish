@@ -58,9 +58,7 @@ export function AuthorByline({
         className="shrink-0 ring-2 ring-primary/20 rounded-full hover:ring-primary/50 transition-all"
       >
         <Avatar className={isSmall ? "h-8 w-8" : "h-10 w-10"}>
-          {authorPhotoUrl && (
-            <AvatarImage src={authorPhotoUrl} alt={authorName} />
-          )}
+          {authorPhotoUrl && <AvatarImage src={authorPhotoUrl} alt={authorName} />}
           <AvatarFallback className="bg-primary/10 text-primary font-bold text-xs">
             {getInitials(authorName)}
           </AvatarFallback>
@@ -93,18 +91,13 @@ export function AuthorByline({
             {datePublished && (
               <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
                 <Calendar className="h-3 w-3" />
-                <time dateTime={datePublished}>
-                  {formatDisplayDate(datePublished)}
-                </time>
+                <time dateTime={datePublished}>{formatDisplayDate(datePublished)}</time>
               </span>
             )}
             {dateModified && dateModified !== datePublished && (
               <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
                 <Pencil className="h-3 w-3" />
-                Updated{" "}
-                <time dateTime={dateModified}>
-                  {formatDisplayDate(dateModified)}
-                </time>
+                Updated <time dateTime={dateModified}>{formatDisplayDate(dateModified)}</time>
               </span>
             )}
           </div>

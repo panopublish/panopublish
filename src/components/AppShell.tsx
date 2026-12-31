@@ -46,10 +46,15 @@ export function AppShell({
       .then(({ data }: any) => {
         if (data?.plan === "trial") {
           const endsAt = data.trial_ends_at
-            ? Math.min(new Date(data.trial_ends_at).getTime(), data.created_at ? new Date(data.created_at).getTime() + 7 * 86400000 : Date.now() + 7 * 86400000)
+            ? Math.min(
+                new Date(data.trial_ends_at).getTime(),
+                data.created_at
+                  ? new Date(data.created_at).getTime() + 7 * 86400000
+                  : Date.now() + 7 * 86400000,
+              )
             : data.created_at
-            ? new Date(data.created_at).getTime() + 7 * 86400000
-            : Date.now() + 7 * 86400000;
+              ? new Date(data.created_at).getTime() + 7 * 86400000
+              : Date.now() + 7 * 86400000;
           const ms = endsAt - Date.now();
           const days = Math.max(0, Math.min(7, Math.ceil(ms / 86400000)));
           sessionStorage.setItem("user_trial_days", String(days));
@@ -91,7 +96,10 @@ export function AppShell({
 
   return (
     <div className="min-h-screen flex bg-background">
-      <AppSidebar mobileOpen={mobileSidebarOpen} onMobileClose={() => setMobileSidebarOpen(false)} />
+      <AppSidebar
+        mobileOpen={mobileSidebarOpen}
+        onMobileClose={() => setMobileSidebarOpen(false)}
+      />
       <main className="flex-1 min-w-0 flex flex-col">
         {impersonatorSession && (
           <div className="bg-gradient-to-r from-amber-500 via-amber-600 to-amber-500 text-slate-950 px-4 py-2.5 shadow-md flex items-center justify-between gap-3 sticky top-0 z-50 border-b border-amber-600/30">
@@ -105,7 +113,9 @@ export function AppShell({
                 <span className="font-extrabold uppercase tracking-wide mr-1.5 text-[11px] bg-slate-950 text-amber-400 px-1.5 py-0.5 rounded">
                   Admin Impersonation
                 </span>
-                Logged in as <strong className="underline decoration-slate-950/40">{user?.email}</strong>. Actions affect this account directly.
+                Logged in as{" "}
+                <strong className="underline decoration-slate-950/40">{user?.email}</strong>.
+                Actions affect this account directly.
               </div>
             </div>
             <Button
@@ -135,7 +145,7 @@ export function AppShell({
               <Link to="/dashboard/" className="md:hidden shrink-0">
                 <Logo logoClassName="h-7 w-7 text-primary" className="text-base font-bold" />
               </Link>
-              
+
               {/* Breadcrumbs / Page Title (Compact inline) */}
               {(title || breadcrumbs?.length) && (
                 <div className="flex items-center gap-2 min-w-0">
@@ -144,18 +154,27 @@ export function AppShell({
                       {breadcrumbs.map((c, i) => (
                         <span key={i} className="flex items-center">
                           {c.to ? (
-                            <Link to={c.to} className="hover:text-foreground font-medium truncate max-w-[140px]">
+                            <Link
+                              to={c.to}
+                              className="hover:text-foreground font-medium truncate max-w-[140px]"
+                            >
                               {c.label}
                             </Link>
                           ) : (
-                            <span className="text-foreground font-semibold truncate max-w-[180px]">{c.label}</span>
+                            <span className="text-foreground font-semibold truncate max-w-[180px]">
+                              {c.label}
+                            </span>
                           )}
-                          {i < breadcrumbs.length - 1 && <span className="mx-1 text-slate-300">/</span>}
+                          {i < breadcrumbs.length - 1 && (
+                            <span className="mx-1 text-slate-300">/</span>
+                          )}
                         </span>
                       ))}
                     </nav>
                   ) : title ? (
-                    <h1 className="text-sm font-bold tracking-tight text-foreground truncate">{title}</h1>
+                    <h1 className="text-sm font-bold tracking-tight text-foreground truncate">
+                      {title}
+                    </h1>
                   ) : null}
                 </div>
               )}
@@ -181,7 +200,9 @@ export function AppShell({
             </div>
           </div>
         </header>
-        <div className="px-2 sm:px-3 py-2 flex-1 w-full max-w-[1920px] mx-auto flex flex-col min-h-0">{children}</div>
+        <div className="px-2 sm:px-3 py-2 flex-1 w-full max-w-[1920px] mx-auto flex flex-col min-h-0">
+          {children}
+        </div>
       </main>
       <WhatsAppButton />
     </div>

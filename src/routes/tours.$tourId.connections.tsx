@@ -71,21 +71,45 @@ import { SEO } from "@/components/SEO";
 
 // Premium Handcrafted Vector Icon Components for Custom Tours
 const ForwardIcon = ({ className = "h-5 w-5" }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.4"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="m5 12 7-7 7 7" />
     <path d="M12 19V5" />
   </svg>
 );
 
 const ChevronIcon = ({ className = "h-5 w-5" }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.4"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="m17 11-5-5-5 5" />
     <path d="m17 18-5-5-5 5" />
   </svg>
 );
 
 const DoorIcon = ({ className = "h-5 w-5" }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="M13 4h3a2 2 0 0 1 2 2v14" />
     <path d="M2 20h20" />
     <path d="M13 20V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v16" />
@@ -94,7 +118,15 @@ const DoorIcon = ({ className = "h-5 w-5" }: { className?: string }) => (
 );
 
 const RoomIcon = ({ className = "h-5 w-5" }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8" />
     <path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4" />
     <path d="M12 4v6" />
@@ -103,7 +135,15 @@ const RoomIcon = ({ className = "h-5 w-5" }: { className?: string }) => (
 );
 
 const LiftIcon = ({ className = "h-5 w-5" }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <rect width="18" height="18" x="3" y="3" rx="3" />
     <path d="m8 10 4-4 4 4" />
     <path d="m8 14 4 4 4-4" />
@@ -111,13 +151,29 @@ const LiftIcon = ({ className = "h-5 w-5" }: { className?: string }) => (
 );
 
 const StairsIcon = ({ className = "h-5 w-5" }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="M4 19h4v-4h4v-4h4V7h4" />
   </svg>
 );
 
 const InfoHotspotIcon = ({ className = "h-5 w-5" }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <circle cx="12" cy="12" r="10" />
     <path d="M12 16v-4" />
     <path d="M12 8h.01" />
@@ -125,7 +181,15 @@ const InfoHotspotIcon = ({ className = "h-5 w-5" }: { className?: string }) => (
 );
 
 const WebsiteIcon = ({ className = "h-5 w-5" }: { className?: string }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <circle cx="12" cy="12" r="10" />
     <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
     <path d="M2 12h20" />
@@ -188,7 +252,10 @@ const renderHotspotIcon = (type: string, className = "h-5 w-5") => {
 function ConnectionsErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error("Connections route error:", error);
   return (
-    <AppShell title="Build Connections" breadcrumbs={[{ label: "Tours", to: "/tours" }, { label: "Connections" }]}>
+    <AppShell
+      title="Build Connections"
+      breadcrumbs={[{ label: "Tours", to: "/tours" }, { label: "Connections" }]}
+    >
       <div className="flex flex-col items-center justify-center min-h-[500px] p-8 text-center bg-white rounded-2xl border m-4 shadow-sm">
         <div className="w-16 h-16 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 mb-4 shadow-sm">
           <AlertTriangle className="h-8 w-8" />
@@ -357,8 +424,7 @@ function getHotspotScreenCoords(
   const x = containerWidth / 2 + (X_cam / Z_cam) * focalLength;
   const y = containerHeight / 2 - (Y_cam / Z_cam) * focalLength;
 
-  const visible =
-    x >= -50 && x <= containerWidth + 50 && y >= -50 && y <= containerHeight + 50;
+  const visible = x >= -50 && x <= containerWidth + 50 && y >= -50 && y <= containerHeight + 50;
 
   return { x, y, visible };
 }
@@ -446,9 +512,12 @@ function ConnectionsPage() {
   const isInitialLoadRef = useRef(!cached?.tour);
   const [photos, setPhotos] = useState<Photo[]>(() => (cached?.photos as any) || []);
   const [conns, setConns] = useState<Conn[]>(() => (cached?.connections as any) || []);
-  const [constellations, setConstellations] = useState<Constellation[]>(() => (cached?.constellations as any) || []);
+  const [constellations, setConstellations] = useState<Constellation[]>(
+    () => (cached?.constellations as any) || [],
+  );
   const [activeConstName, setActiveConstName] = useState(() => {
-    if (cached?.constellations && cached.constellations.length > 0) return cached.constellations[0].name;
+    if (cached?.constellations && cached.constellations.length > 0)
+      return cached.constellations[0].name;
     if (cached?.tour?.name) return cached.tour.name;
     return "";
   });
@@ -494,8 +563,7 @@ function ConnectionsPage() {
     if (!selectedConnection) return null;
     return conns.find(
       (c) =>
-        c.from_photo_id === selectedConnection.fromId &&
-        c.to_photo_id === selectedConnection.toId,
+        c.from_photo_id === selectedConnection.fromId && c.to_photo_id === selectedConnection.toId,
     );
   }, [selectedConnection, conns]);
 
@@ -588,7 +656,9 @@ function ConnectionsPage() {
   const marzSceneRef = useRef<any>(null);
   const marzViewRef = useRef<any>(null);
   const marzHotspotsRef = useRef<Record<string, { el: HTMLDivElement; hotspot: any }>>({});
-  const [portalContainers, setPortalContainers] = useState<Array<{ id: string; el: HTMLDivElement; conn: Conn }>>([]);
+  const [portalContainers, setPortalContainers] = useState<
+    Array<{ id: string; el: HTMLDivElement; conn: Conn }>
+  >([]);
   const customScenesCacheRef = useRef<Record<string, { scene: any; view: any }>>({});
   const overlayPanoRef = useRef<HTMLDivElement>(null);
   const overlayViewerRef = useRef<any>(null);
@@ -612,7 +682,6 @@ function ConnectionsPage() {
     if (active?.file_url) {
       setIsPanoLoading(true);
       const img = new Image();
-      // @ts-ignore
       img.fetchPriority = "high";
       img.onload = () => {
         setIsPanoLoading(false);
@@ -652,12 +721,18 @@ function ConnectionsPage() {
             .maybeSingle(),
           supabase.from("photos").select("*").eq("tour_id", tourId),
           supabase.from("connections").select("*").eq("tour_id", tourId),
-          supabase.from("constellations").select("id,name").eq("tour_id", tourId).order("created_at"),
+          supabase
+            .from("constellations")
+            .select("id,name")
+            .eq("tour_id", tourId)
+            .order("created_at"),
           supabase.from("islands").select("*").eq("tour_id", tourId).order("order_index"),
         ]);
 
       if ((t as any)?.storage_cleared) {
-        toast.error("This tour's database images have been cleared. It is live on Google Street View and cannot be edited.");
+        toast.error(
+          "This tour's database images have been cleared. It is live on Google Street View and cannot be edited.",
+        );
         if (typeof window !== "undefined") {
           window.location.href = "/tours/";
         }
@@ -791,7 +866,7 @@ function ConnectionsPage() {
       console.error("Failed to mark connections unsynced:", e);
     }
   }, [tourId]);
-  
+
   // Synchronize expanded island and map focus when active photo changes
   useEffect(() => {
     if (active) {
@@ -1025,10 +1100,7 @@ function ConnectionsPage() {
         location: {
           pano: p.id,
           description: p.filename || "Scene",
-          latLng: new window.google.maps.LatLng(
-            p.latitude || 0,
-            p.longitude || 0,
-          ),
+          latLng: new window.google.maps.LatLng(p.latitude || 0, p.longitude || 0),
         },
         links: links,
         copyright: "PanoPublish",
@@ -1100,12 +1172,12 @@ function ConnectionsPage() {
             try {
               const testCanvas = document.createElement("canvas");
               const testGl =
-                testCanvas.getContext("webgl") ||
-                testCanvas.getContext("experimental-webgl");
+                testCanvas.getContext("webgl") || testCanvas.getContext("experimental-webgl");
               if (testGl) {
-                maxTexSize = (testGl as WebGLRenderingContext).getParameter(
-                  (testGl as WebGLRenderingContext).MAX_TEXTURE_SIZE,
-                ) || 4096;
+                maxTexSize =
+                  (testGl as WebGLRenderingContext).getParameter(
+                    (testGl as WebGLRenderingContext).MAX_TEXTURE_SIZE,
+                  ) || 4096;
               }
             } catch {}
             const targetGeomWidth = Math.min(4000, maxTexSize);
@@ -1191,7 +1263,10 @@ function ConnectionsPage() {
       if (PanoEngine) {
         initCustomViewer();
       } else {
-        if (typeof document !== "undefined" && !document.querySelector("script[src*='marzipano']")) {
+        if (
+          typeof document !== "undefined" &&
+          !document.querySelector("script[src*='marzipano']")
+        ) {
           const s = document.createElement("script");
           s.src = "https://cdn.jsdelivr.net/npm/marzipano@0.10.2/dist/marzipano.js";
           s.async = true;
@@ -1425,10 +1500,7 @@ function ConnectionsPage() {
     setPortalContainers(newPortals);
   }, [active?.id, active?.heading, conns, photos, tour?.type, previewMode]);
 
-  const handleStartMarzipanoDrag = (
-    e: React.PointerEvent | React.MouseEvent,
-    connId: string,
-  ) => {
+  const handleStartMarzipanoDrag = (e: React.PointerEvent | React.MouseEvent, connId: string) => {
     e.preventDefault();
     e.stopPropagation();
     if (e.nativeEvent && typeof e.nativeEvent.stopImmediatePropagation === "function") {
@@ -1573,7 +1645,13 @@ function ConnectionsPage() {
 
   // Synchronize 3D chevron links dynamically when coordinates or headings update (e.g. during dragging)
   useEffect(() => {
-    if (!viewerRef.current || !active || tour?.type === "custom" || typeof viewerRef.current.setLinks !== "function") return;
+    if (
+      !viewerRef.current ||
+      !active ||
+      tour?.type === "custom" ||
+      typeof viewerRef.current.setLinks !== "function"
+    )
+      return;
     const p = photos.find((x) => x.id === active.id);
     if (!p) return;
 
@@ -1779,7 +1857,7 @@ function ConnectionsPage() {
         const pRad = marzViewRef.current.pitch() || 0;
         const yRad = marzViewRef.current.yaw() || 0;
         camPitch = Math.round((pRad * 180) / Math.PI);
-        camYaw = Math.round((((yRad * 180) / Math.PI) + 360) % 360);
+        camYaw = Math.round(((yRad * 180) / Math.PI + 360) % 360);
       } catch {}
     } else if (viewerRef.current) {
       try {
@@ -1833,9 +1911,7 @@ function ConnectionsPage() {
         .eq("id", connId);
       if (error) throw error;
       toast.success("Target scene updated!");
-      setConns((prev) =>
-        prev.map((c) => (c.id === connId ? { ...c, to_photo_id: toPhotoId } : c)),
-      );
+      setConns((prev) => prev.map((c) => (c.id === connId ? { ...c, to_photo_id: toPhotoId } : c)));
       await markConnectionsUnsynced();
     } catch (err: any) {
       toast.error("Failed to update target scene: " + err.message);
@@ -1857,9 +1933,7 @@ function ConnectionsPage() {
         .eq("id", conn.id);
       if (error) throw error;
       toast.success("Hotspot icon updated!");
-      setConns((prev) =>
-        prev.map((c) => (c.id === conn.id ? { ...c, metadata: metaJson } : c)),
-      );
+      setConns((prev) => prev.map((c) => (c.id === conn.id ? { ...c, metadata: metaJson } : c)));
       await markConnectionsUnsynced();
     } catch (err: any) {
       toast.error("Failed to update icon: " + err.message);
@@ -1882,9 +1956,7 @@ function ConnectionsPage() {
         .eq("id", conn.id);
       if (error) throw error;
       toast.success("Hotspot information saved!");
-      setConns((prev) =>
-        prev.map((c) => (c.id === conn.id ? { ...c, metadata: metaJson } : c)),
-      );
+      setConns((prev) => prev.map((c) => (c.id === conn.id ? { ...c, metadata: metaJson } : c)));
       setEditingInfoPopoverId(null);
       await markConnectionsUnsynced();
     } catch (err: any) {
@@ -1909,9 +1981,7 @@ function ConnectionsPage() {
         .eq("id", conn.id);
       if (error) throw error;
       toast.success("Website link saved!");
-      setConns((prev) =>
-        prev.map((c) => (c.id === conn.id ? { ...c, metadata: metaJson } : c)),
-      );
+      setConns((prev) => prev.map((c) => (c.id === conn.id ? { ...c, metadata: metaJson } : c)));
       setEditingWebsitePopoverId(null);
       await markConnectionsUnsynced();
     } catch (err: any) {
@@ -1928,7 +1998,7 @@ function ConnectionsPage() {
         const pRad = marzViewRef.current.pitch() || 0;
         const yRad = marzViewRef.current.yaw() || 0;
         camPitch = Math.round((pRad * 180) / Math.PI);
-        camYaw = Math.round((((yRad * 180) / Math.PI) + 360) % 360);
+        camYaw = Math.round(((yRad * 180) / Math.PI + 360) % 360);
       } catch {}
     } else if (viewerRef.current) {
       try {
@@ -2034,7 +2104,7 @@ function ConnectionsPage() {
         });
         if (coords) {
           const newPitch = Math.round((coords.pitch * 180) / Math.PI);
-          const newYaw = Math.round((((coords.yaw * 180) / Math.PI) + 360) % 360);
+          const newYaw = Math.round(((coords.yaw * 180) / Math.PI + 360) % 360);
 
           setConns((prev) =>
             prev.map((c) =>
@@ -2126,7 +2196,10 @@ function ConnectionsPage() {
         const { error } = await supabase
           .from("connections")
           .update({
-            to_photo_id: customHotspotIcon === "info" ? (customHotspotTargetId || active.id) : customHotspotTargetId,
+            to_photo_id:
+              customHotspotIcon === "info"
+                ? customHotspotTargetId || active.id
+                : customHotspotTargetId,
             metadata: metaJson,
           } as any)
           .eq("id", editingCustomHotspotId);
@@ -2186,7 +2259,6 @@ function ConnectionsPage() {
         .from("connections")
         .delete()
         .or(`from_photo_id.eq.${photoId},to_photo_id.eq.${photoId}`);
-
 
       const { error } = await supabase.from("photos").delete().eq("id", photoId);
       if (error) throw error;
@@ -2650,7 +2722,6 @@ function ConnectionsPage() {
             .from("connections")
             .delete()
             .or(`from_photo_id.eq.${pId},to_photo_id.eq.${pId}`);
-
         }
         const { error: pErr } = await supabase.from("photos").delete().in("id", photoIds);
         if (pErr) throw pErr;
@@ -2675,7 +2746,7 @@ function ConnectionsPage() {
     if (unassigned.length === 0) return;
     if (
       !confirm(
-        `Are you sure you want to delete all ${unassigned.length} unassigned scene${unassigned.length > 1 ? "s" : ""}? All associated photos and connections will be permanently deleted.`
+        `Are you sure you want to delete all ${unassigned.length} unassigned scene${unassigned.length > 1 ? "s" : ""}? All associated photos and connections will be permanently deleted.`,
       )
     )
       return;
@@ -2687,7 +2758,6 @@ function ConnectionsPage() {
           .from("connections")
           .delete()
           .or(`from_photo_id.eq.${id},to_photo_id.eq.${id}`);
-
       }
       const { error } = await supabase.from("photos").delete().in("id", ids);
       if (error) throw error;
@@ -2695,7 +2765,7 @@ function ConnectionsPage() {
       toast.success("Unassigned scene records removed. Stored files retained.");
       setPhotos((prev) => prev.filter((p) => !!p.island_id));
       setConns((prev) =>
-        prev.filter((c) => !ids.includes(c.from_photo_id) && !ids.includes(c.to_photo_id))
+        prev.filter((c) => !ids.includes(c.from_photo_id) && !ids.includes(c.to_photo_id)),
       );
       if (active && !active.island_id) {
         setActiveIdx(0);
@@ -2759,7 +2829,10 @@ function ConnectionsPage() {
     return list;
   }, [islands, photos]);
 
-  if (previewMode && (loading || !tour || photos.length === 0 || (!mapsReady && tour?.type !== "custom"))) {
+  if (
+    previewMode &&
+    (loading || !tour || photos.length === 0 || (!mapsReady && tour?.type !== "custom"))
+  ) {
     return (
       <div className="fixed inset-0 z-50 bg-[#070b14] flex flex-col items-center justify-center gap-4 text-white font-sans select-none px-4 text-center">
         <div className="relative flex items-center justify-center">
@@ -2933,7 +3006,9 @@ function ConnectionsPage() {
                         className={`flex flex-col items-center gap-1 group transition-transform hover:scale-110 active:scale-95 cursor-pointer`}
                         onClick={() => {
                           if (iconType === "info") {
-                            setPreviewInfoContent(meta.info_content || meta.label || "No information provided.");
+                            setPreviewInfoContent(
+                              meta.info_content || meta.label || "No information provided.",
+                            );
                           } else {
                             const idx = photos.findIndex((p) => p.id === c.to_photo_id);
                             if (idx !== -1) setActiveIdx(idx);
@@ -2952,15 +3027,29 @@ function ConnectionsPage() {
                           }`}
                         >
                           {iconType === "door" && <span className="text-lg sm:text-xl">🚪</span>}
-                          {iconType === "arrow" && <ArrowUp className="h-5 w-5 sm:h-6 sm:w-6 text-white" />}
-                          {iconType === "double-arrow" && <span className="text-lg sm:text-xl">⇡</span>}
+                          {iconType === "arrow" && (
+                            <ArrowUp className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
+                          )}
+                          {iconType === "double-arrow" && (
+                            <span className="text-lg sm:text-xl">⇡</span>
+                          )}
                           {iconType === "chevron" && <span className="text-lg sm:text-xl">⏫</span>}
-                          {iconType === "info" && <Info className="h-5 w-5 sm:h-6 sm:w-6 text-white" />}
-                          {iconType === "help" && <HelpCircle className="h-5 w-5 sm:h-6 sm:w-6 text-white" />}
+                          {iconType === "info" && (
+                            <Info className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
+                          )}
+                          {iconType === "help" && (
+                            <HelpCircle className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
+                          )}
                           {iconType === "cart" && <span className="text-lg sm:text-xl">🛒</span>}
-                          {iconType === "pin" && <MapPin className="h-5 w-5 sm:h-6 sm:w-6 text-white" />}
-                          {iconType === "camera" && <Camera className="h-5 w-5 sm:h-6 sm:w-6 text-white" />}
-                          {iconType === "eye" && <Eye className="h-5 w-5 sm:h-6 sm:w-6 text-white" />}
+                          {iconType === "pin" && (
+                            <MapPin className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
+                          )}
+                          {iconType === "camera" && (
+                            <Camera className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
+                          )}
+                          {iconType === "eye" && (
+                            <Eye className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
+                          )}
                         </div>
                         {labelText && (
                           <span className="bg-slate-900/90 backdrop-blur text-white text-[10px] font-bold px-2 py-0.5 rounded-md border border-white/10 shadow whitespace-nowrap max-w-[120px] truncate">
@@ -2997,7 +3086,9 @@ function ConnectionsPage() {
                     <X className="h-4 w-4" />
                   </button>
                 </div>
-                <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">{previewInfoContent}</p>
+                <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">
+                  {previewInfoContent}
+                </p>
               </div>
             </div>
           )}
@@ -3108,7 +3199,9 @@ function ConnectionsPage() {
                 <h3 className="text-xs font-black uppercase tracking-wider text-slate-200">
                   Panorama List
                 </h3>
-                <p className="text-[10px] text-slate-400 font-medium">Select a scene to configure</p>
+                <p className="text-[10px] text-slate-400 font-medium">
+                  Select a scene to configure
+                </p>
               </div>
               <span className="bg-blue-600/30 text-blue-400 border border-blue-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full">
                 {photos.length} Scenes
@@ -3156,7 +3249,10 @@ function ConnectionsPage() {
                           {activeHotspotsCount} {activeHotspotsCount === 1 ? "hotspot" : "hotspots"}
                         </span>
                         {sceneTags[p.id] && (
-                          <span className="px-1.5 py-0.5 rounded font-bold text-[9px] bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1 max-w-[120px] truncate" title={`Tag: ${sceneTags[p.id]}`}>
+                          <span
+                            className="px-1.5 py-0.5 rounded font-bold text-[9px] bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1 max-w-[120px] truncate"
+                            title={`Tag: ${sceneTags[p.id]}`}
+                          >
                             <Tag className="h-2.5 w-2.5 shrink-0" />
                             <span className="truncate">{sceneTags[p.id]}</span>
                           </span>
@@ -3229,7 +3325,9 @@ function ConnectionsPage() {
               {!active && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-white/70 text-sm z-20 bg-slate-950 gap-2.5 p-4 text-center select-none">
                   <MousePointer2 className="h-8 w-8 text-sky-400 animate-bounce" />
-                  <div className="font-bold text-white text-base">Select a scene from the left list</div>
+                  <div className="font-bold text-white text-base">
+                    Select a scene from the left list
+                  </div>
                   <p className="text-xs text-white/50 max-w-[280px]">
                     Choose a panorama to view in 360° and add interactive hotspots.
                   </p>
@@ -3248,9 +3346,12 @@ function ConnectionsPage() {
 
                   const iconType = meta.icon_type || "arrow";
                   const targetTag = sceneTags[c.to_photo_id];
-                  const labelText = (iconType === "link" || iconType === "website")
-                    ? (meta.url || meta.link || meta.label || "")
-                    : (iconType === "info" ? (meta.info_content || meta.label || "") : (targetTag || ""));
+                  const labelText =
+                    iconType === "link" || iconType === "website"
+                      ? meta.url || meta.link || meta.label || ""
+                      : iconType === "info"
+                        ? meta.info_content || meta.label || ""
+                        : targetTag || "";
                   const isTargetPopoverOpen = editingTargetPopoverId === c.id;
                   const isIconPopoverOpen = editingIconPopoverId === c.id;
                   const isDragging = draggingHotspotId === c.id;
@@ -3291,10 +3392,12 @@ function ConnectionsPage() {
                                   setEditingTagPopoverId(null);
                                   setEditingWebsitePopoverId(null);
                                   setInfoInputVal(meta.info_content || meta.label || "");
-                                  setEditingInfoPopoverId(editingInfoPopoverId === c.id ? null : c.id);
+                                  setEditingInfoPopoverId(
+                                    editingInfoPopoverId === c.id ? null : c.id,
+                                  );
                                 }}
                                 className={`absolute -bottom-3.5 -right-3.5 h-7 w-7 rounded-full text-white border border-white/30 flex items-center justify-center shadow-lg transition-transform hover:scale-115 pointer-events-auto cursor-pointer z-20 ${
-                                  editingInfoPopoverId === c.id || (meta.info_content || meta.label)
+                                  editingInfoPopoverId === c.id || meta.info_content || meta.label
                                     ? "bg-sky-600 ring-2 ring-sky-400/50"
                                     : "bg-slate-900/95 hover:bg-sky-600"
                                 }`}
@@ -3313,14 +3416,16 @@ function ConnectionsPage() {
                                   setEditingIconPopoverId(isIconPopoverOpen ? null : c.id);
                                 }}
                                 className={`absolute -bottom-7 left-1/2 -translate-x-1/2 h-7 w-7 rounded-full text-white border border-white/30 flex items-center justify-center shadow-lg transition-transform hover:scale-115 pointer-events-auto cursor-pointer z-20 ${
-                                  isIconPopoverOpen ? "bg-purple-600" : "bg-slate-900/95 hover:bg-purple-600"
+                                  isIconPopoverOpen
+                                    ? "bg-purple-600"
+                                    : "bg-slate-900/95 hover:bg-purple-600"
                                 }`}
                                 title="Change icon style"
                               >
                                 <Sparkles className="h-3.5 w-3.5" />
                               </button>
                             </>
-                          ) : (iconType === "link" || iconType === "website") ? (
+                          ) : iconType === "link" || iconType === "website" ? (
                             <>
                               {/* Website Hotspot Controls: Delete, Edit Website Link, Change Icon */}
                               <button
@@ -3343,10 +3448,12 @@ function ConnectionsPage() {
                                   setEditingTagPopoverId(null);
                                   setEditingInfoPopoverId(null);
                                   setWebsiteInputVal(meta.url || meta.link || meta.label || "");
-                                  setEditingWebsitePopoverId(editingWebsitePopoverId === c.id ? null : c.id);
+                                  setEditingWebsitePopoverId(
+                                    editingWebsitePopoverId === c.id ? null : c.id,
+                                  );
                                 }}
                                 className={`absolute -bottom-3.5 -right-3.5 h-7 w-7 rounded-full text-white border border-white/30 flex items-center justify-center shadow-lg transition-transform hover:scale-115 pointer-events-auto cursor-pointer z-20 ${
-                                  editingWebsitePopoverId === c.id || (meta.url || meta.link)
+                                  editingWebsitePopoverId === c.id || meta.url || meta.link
                                     ? "bg-emerald-600 ring-2 ring-emerald-400/50"
                                     : "bg-slate-900/95 hover:bg-emerald-600"
                                 }`}
@@ -3365,7 +3472,9 @@ function ConnectionsPage() {
                                   setEditingIconPopoverId(isIconPopoverOpen ? null : c.id);
                                 }}
                                 className={`absolute -bottom-7 left-1/2 -translate-x-1/2 h-7 w-7 rounded-full text-white border border-white/30 flex items-center justify-center shadow-lg transition-transform hover:scale-115 pointer-events-auto cursor-pointer z-20 ${
-                                  isIconPopoverOpen ? "bg-purple-600" : "bg-slate-900/95 hover:bg-purple-600"
+                                  isIconPopoverOpen
+                                    ? "bg-purple-600"
+                                    : "bg-slate-900/95 hover:bg-purple-600"
                                 }`}
                                 title="Change icon style"
                               >
@@ -3398,10 +3507,12 @@ function ConnectionsPage() {
                                   const targetSceneId = c.to_photo_id || active.id;
                                   setTagInputVal(sceneTags[targetSceneId] || "");
                                   setTagError("");
-                                  setEditingTagPopoverId(editingTagPopoverId === c.id ? null : c.id);
+                                  setEditingTagPopoverId(
+                                    editingTagPopoverId === c.id ? null : c.id,
+                                  );
                                 }}
                                 className={`absolute -top-3.5 -left-3.5 h-7 w-7 rounded-full text-white border border-white/30 flex items-center justify-center shadow-lg transition-transform hover:scale-115 pointer-events-auto cursor-pointer z-20 ${
-                                  editingTagPopoverId === c.id || (sceneTags[c.to_photo_id])
+                                  editingTagPopoverId === c.id || sceneTags[c.to_photo_id]
                                     ? "bg-amber-600 ring-2 ring-amber-400/50"
                                     : "bg-slate-900/95 hover:bg-amber-600"
                                 }`}
@@ -3435,7 +3546,9 @@ function ConnectionsPage() {
                                   setEditingTargetPopoverId(isTargetPopoverOpen ? null : c.id);
                                 }}
                                 className={`absolute -bottom-3.5 -right-3.5 h-7 w-7 rounded-full text-white border border-white/30 flex items-center justify-center shadow-lg transition-transform hover:scale-115 pointer-events-auto cursor-pointer z-20 ${
-                                  isTargetPopoverOpen ? "bg-sky-600" : "bg-slate-900/95 hover:bg-sky-600"
+                                  isTargetPopoverOpen
+                                    ? "bg-sky-600"
+                                    : "bg-slate-900/95 hover:bg-sky-600"
                                 }`}
                                 title="Edit target scene"
                               >
@@ -3452,7 +3565,9 @@ function ConnectionsPage() {
                                   setEditingIconPopoverId(isIconPopoverOpen ? null : c.id);
                                 }}
                                 className={`absolute -bottom-7 left-1/2 -translate-x-1/2 h-7 w-7 rounded-full text-white border border-white/30 flex items-center justify-center shadow-lg transition-transform hover:scale-115 pointer-events-auto cursor-pointer z-20 ${
-                                  isIconPopoverOpen ? "bg-purple-600" : "bg-slate-900/95 hover:bg-purple-600"
+                                  isIconPopoverOpen
+                                    ? "bg-purple-600"
+                                    : "bg-slate-900/95 hover:bg-purple-600"
                                 }`}
                                 title="Change icon style"
                               >
@@ -3486,9 +3601,17 @@ function ConnectionsPage() {
                           <div className="flex items-center justify-between border-b border-slate-800 pb-2 mb-2.5">
                             <div className="flex items-center gap-1.5">
                               <Tag className="h-3.5 w-3.5 text-amber-400" />
-                              <span className="text-xs font-bold text-slate-200">Scene Navigation Tag</span>
+                              <span className="text-xs font-bold text-slate-200">
+                                Scene Navigation Tag
+                              </span>
                             </div>
-                            <button type="button" onClick={() => setEditingTagPopoverId(null)} className="text-slate-400 hover:text-white"><X className="h-3.5 w-3.5" /></button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingTagPopoverId(null)}
+                              className="text-slate-400 hover:text-white"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
                           </div>
                           <input
                             type="text"
@@ -3500,14 +3623,42 @@ function ConnectionsPage() {
                             placeholder="e.g. Reception, Poolside, Room 101"
                             className="w-full bg-slate-950/80 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
                           />
-                          {tagError && <p className="text-[11px] text-red-400 font-medium">{tagError}</p>}
+                          {tagError && (
+                            <p className="text-[11px] text-red-400 font-medium">{tagError}</p>
+                          )}
                           <div className="flex items-center justify-between pt-1">
                             {sceneTags[c.to_photo_id || active.id] ? (
-                              <button type="button" onClick={() => handleSaveSceneTag(c.to_photo_id || active.id, "")} className="text-[11px] text-red-400 hover:underline">Remove Tag</button>
-                            ) : <span />}
+                              <button
+                                type="button"
+                                onClick={() => handleSaveSceneTag(c.to_photo_id || active.id, "")}
+                                className="text-[11px] text-red-400 hover:underline"
+                              >
+                                Remove Tag
+                              </button>
+                            ) : (
+                              <span />
+                            )}
                             <div className="flex items-center gap-1.5">
-                              <button type="button" onClick={() => { setEditingTagPopoverId(null); setTagError(""); }} className="px-2 py-1 text-xs text-slate-400 hover:text-white">Cancel</button>
-                              <Button type="button" size="sm" onClick={() => handleSaveSceneTag(c.to_photo_id || active.id, tagInputVal)} className="bg-amber-600 hover:bg-amber-500 text-white text-xs h-7 px-3 font-semibold">Save Tag</Button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingTagPopoverId(null);
+                                  setTagError("");
+                                }}
+                                className="px-2 py-1 text-xs text-slate-400 hover:text-white"
+                              >
+                                Cancel
+                              </button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                onClick={() =>
+                                  handleSaveSceneTag(c.to_photo_id || active.id, tagInputVal)
+                                }
+                                className="bg-amber-600 hover:bg-amber-500 text-white text-xs h-7 px-3 font-semibold"
+                              >
+                                Save Tag
+                              </Button>
                             </div>
                           </div>
                         </div>
@@ -3521,16 +3672,46 @@ function ConnectionsPage() {
                           <div className="flex items-center justify-between border-b border-slate-800 pb-2 mb-2.5">
                             <div className="flex items-center gap-1.5">
                               <Info className="h-3.5 w-3.5 text-sky-400" />
-                              <span className="text-xs font-bold text-slate-200">Hotspot Information</span>
+                              <span className="text-xs font-bold text-slate-200">
+                                Hotspot Information
+                              </span>
                             </div>
-                            <button type="button" onClick={() => setEditingInfoPopoverId(null)} className="text-slate-400 hover:text-white"><X className="h-3.5 w-3.5" /></button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingInfoPopoverId(null)}
+                              className="text-slate-400 hover:text-white"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
                           </div>
-                          <div className="text-[11px] text-slate-400 mb-2">Enter text description shown when viewers click this info icon in the tour.</div>
+                          <div className="text-[11px] text-slate-400 mb-2">
+                            Enter text description shown when viewers click this info icon in the
+                            tour.
+                          </div>
                           <div className="space-y-2.5">
-                            <textarea rows={3} value={infoInputVal} onChange={(e) => setInfoInputVal(e.target.value)} placeholder="e.g. Master Bedroom with ensuite bath..." className="w-full bg-slate-950/90 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-500 resize-none" />
+                            <textarea
+                              rows={3}
+                              value={infoInputVal}
+                              onChange={(e) => setInfoInputVal(e.target.value)}
+                              placeholder="e.g. Master Bedroom with ensuite bath..."
+                              className="w-full bg-slate-950/90 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-500 resize-none"
+                            />
                             <div className="flex items-center justify-end gap-2 pt-1">
-                              <button type="button" onClick={() => setEditingInfoPopoverId(null)} className="px-2.5 py-1 text-xs text-slate-400 hover:text-white transition-colors">Cancel</button>
-                              <Button type="button" size="sm" onClick={() => handleSaveInfoContent(c, infoInputVal)} className="bg-[#0277bd] hover:bg-[#01579b] text-white text-xs h-7 px-3 font-semibold">Save Info</Button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingInfoPopoverId(null)}
+                                className="px-2.5 py-1 text-xs text-slate-400 hover:text-white transition-colors"
+                              >
+                                Cancel
+                              </button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                onClick={() => handleSaveInfoContent(c, infoInputVal)}
+                                className="bg-[#0277bd] hover:bg-[#01579b] text-white text-xs h-7 px-3 font-semibold"
+                              >
+                                Save Info
+                              </Button>
                             </div>
                           </div>
                         </div>
@@ -3546,14 +3727,41 @@ function ConnectionsPage() {
                               <ExternalLink className="h-3.5 w-3.5 text-emerald-400" />
                               <span className="text-xs font-bold text-slate-200">Website Link</span>
                             </div>
-                            <button type="button" onClick={() => setEditingWebsitePopoverId(null)} className="text-slate-400 hover:text-white"><X className="h-3.5 w-3.5" /></button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingWebsitePopoverId(null)}
+                              className="text-slate-400 hover:text-white"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
                           </div>
-                          <div className="text-[11px] text-slate-400 mb-2">Enter website URL to open in a new tab when viewers click this hotspot.</div>
+                          <div className="text-[11px] text-slate-400 mb-2">
+                            Enter website URL to open in a new tab when viewers click this hotspot.
+                          </div>
                           <div className="space-y-2.5">
-                            <input type="url" value={websiteInputVal} onChange={(e) => setWebsiteInputVal(e.target.value)} placeholder="https://example.com" className="w-full bg-slate-950/90 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500" />
+                            <input
+                              type="url"
+                              value={websiteInputVal}
+                              onChange={(e) => setWebsiteInputVal(e.target.value)}
+                              placeholder="https://example.com"
+                              className="w-full bg-slate-950/90 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+                            />
                             <div className="flex items-center justify-end gap-2 pt-1">
-                              <button type="button" onClick={() => setEditingWebsitePopoverId(null)} className="px-2.5 py-1 text-xs text-slate-400 hover:text-white transition-colors">Cancel</button>
-                              <Button type="button" size="sm" onClick={() => handleSaveWebsiteUrl(c, websiteInputVal)} className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs h-7 px-3 font-semibold">Save Link</Button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingWebsitePopoverId(null)}
+                                className="px-2.5 py-1 text-xs text-slate-400 hover:text-white transition-colors"
+                              >
+                                Cancel
+                              </button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                onClick={() => handleSaveWebsiteUrl(c, websiteInputVal)}
+                                className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs h-7 px-3 font-semibold"
+                              >
+                                Save Link
+                              </Button>
                             </div>
                           </div>
                         </div>
@@ -3565,13 +3773,33 @@ function ConnectionsPage() {
                           onClick={(e) => e.stopPropagation()}
                         >
                           <div className="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
-                            <span className="text-xs font-bold text-slate-200">Connect to Scene</span>
-                            <button type="button" onClick={() => setEditingTargetPopoverId(null)} className="text-slate-400 hover:text-white"><X className="h-3.5 w-3.5" /></button>
+                            <span className="text-xs font-bold text-slate-200">
+                              Connect to Scene
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setEditingTargetPopoverId(null)}
+                              className="text-slate-400 hover:text-white"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
                           </div>
                           <div className="space-y-1 max-h-48 overflow-y-auto pr-1">
-                            {photos.filter((p) => p.id !== active.id).map((p, idx) => (
-                              <button key={p.id} type="button" onClick={async () => { await updateHotspotTarget(c.id, p.id); setEditingTargetPopoverId(null); }} className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white">{p.filename || `Scene ${idx}`}</button>
-                            ))}
+                            {photos
+                              .filter((p) => p.id !== active.id)
+                              .map((p, idx) => (
+                                <button
+                                  key={p.id}
+                                  type="button"
+                                  onClick={async () => {
+                                    await updateHotspotTarget(c.id, p.id);
+                                    setEditingTargetPopoverId(null);
+                                  }}
+                                  className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
+                                >
+                                  {p.filename || `Scene ${idx}`}
+                                </button>
+                              ))}
                           </div>
                         </div>
                       )}
@@ -3588,7 +3816,9 @@ function ConnectionsPage() {
                               </div>
                               <div>
                                 <div className="text-xs font-bold text-slate-100">Hotspot Icon</div>
-                                <div className="text-[10px] text-slate-400">Select icon style for this spot</div>
+                                <div className="text-[10px] text-slate-400">
+                                  Select icon style for this spot
+                                </div>
                               </div>
                             </div>
                             <button
@@ -3650,7 +3880,8 @@ function ConnectionsPage() {
               <div className="bg-slate-900 border-t border-slate-800 p-3 shrink-0 z-20">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[11px] font-black uppercase tracking-wider text-slate-300">
-                    Hotspots for this scene ({conns.filter((c) => c.from_photo_id === active.id).length})
+                    Hotspots for this scene (
+                    {conns.filter((c) => c.from_photo_id === active.id).length})
                   </span>
                   <span className="text-[10px] text-slate-400">
                     Click any hotspot card to edit or delete
@@ -3704,7 +3935,8 @@ function ConnectionsPage() {
 
                   {conns.filter((c) => c.from_photo_id === active.id).length === 0 && (
                     <div className="text-xs text-slate-400 italic py-1">
-                      No hotspots added yet. Face viewer in desired direction and click <b>"+ Add Hotspot"</b>.
+                      No hotspots added yet. Face viewer in desired direction and click{" "}
+                      <b>"+ Add Hotspot"</b>.
                     </div>
                   )}
                 </div>
@@ -3716,673 +3948,697 @@ function ConnectionsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-[23fr_54fr_23fr] xl:grid-cols-[21fr_58fr_21fr] 2xl:grid-cols-[20fr_60fr_20fr] gap-2.5 h-[calc(100vh-125px)] min-h-[560px] max-h-[960px]">
           {/* LEFT PANEL */}
           <div className="rounded-xl border bg-card flex flex-col h-full overflow-hidden shadow-xs">
-          {/* Mini map */}
-          <div className="relative h-[54%] min-h-[280px] flex-shrink-0 bg-muted overflow-hidden">
-            <div ref={mapDivRef} className="w-full h-full" />
-            {!MAPS_KEY && (
-              <div className="absolute inset-0 flex items-center justify-center text-xs text-muted-foreground p-3 text-center">
-                Add VITE_GOOGLE_MAPS_API_KEY to enable map.
+            {/* Mini map */}
+            <div className="relative h-[54%] min-h-[280px] flex-shrink-0 bg-muted overflow-hidden">
+              <div ref={mapDivRef} className="w-full h-full" />
+              {!MAPS_KEY && (
+                <div className="absolute inset-0 flex items-center justify-center text-xs text-muted-foreground p-3 text-center">
+                  Add VITE_GOOGLE_MAPS_API_KEY to enable map.
+                </div>
+              )}
+              {mapsReady && (
+                <MapToolbar
+                  mapType={mapType}
+                  mode={mapMode}
+                  onMapTypeChange={setMapType}
+                  onModeChange={setMapMode}
+                  onLockAll={async () => {
+                    await supabase
+                      .from("connections")
+                      .update({ is_locked: true })
+                      .eq("tour_id", tourId);
+                    load();
+                  }}
+                  onUnlockAll={async () => {
+                    await supabase
+                      .from("connections")
+                      .update({ is_locked: false })
+                      .eq("tour_id", tourId);
+                    load();
+                  }}
+                  onFitBounds={miniMap.fitBounds}
+                  onCenterBusiness={() => {
+                    if (tour?.latitude)
+                      miniMap.mapInstance.current?.panTo({
+                        lat: tour.latitude,
+                        lng: tour.longitude,
+                      });
+                  }}
+                  onHelp={() => setHelpOpen(true)}
+                  onExpand={() => setExpandMap(true)}
+                  showLabels={showLabels}
+                  onToggleLabels={() => setShowLabels(!showLabels)}
+                  autoAlign={autoAlign}
+                  onToggleAutoAlign={() => setAutoAlign(!autoAlign)}
+                  onDeleteConnection={onDeleteConnection}
+                  canDeleteConnection={!!selectedConnection}
+                />
+              )}
+            </div>
+
+            {selectedConnection && activeConnObj && (
+              <div className="mx-2 my-2 bg-slate-900 text-white p-4 rounded-xl border border-slate-700/60 shadow-lg space-y-3 shrink-0 animate-in slide-in-from-top duration-200">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-black uppercase tracking-wider text-slate-300">
+                    Hotspot Settings
+                  </h4>
+                  <button
+                    onClick={() => setSelectedConnection(null)}
+                    className="text-slate-400 hover:text-white transition-colors cursor-pointer"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="text-[10px] text-slate-400 font-mono">
+                  Direction: Scene {photos.findIndex((p) => p.id === selectedConnection.fromId)} ➔
+                  Scene {photos.findIndex((p) => p.id === selectedConnection.toId)}
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-[10px] uppercase font-black tracking-widest text-slate-400">
+                    Hotspot Icon
+                  </label>
+                  <div className="grid grid-cols-5 gap-1 bg-slate-950 p-1.5 rounded-lg border border-slate-800">
+                    {[
+                      { id: "arrow", label: "Arrow" },
+                      { id: "double-arrow", label: "Double" },
+                      { id: "chevron", label: "Chevron" },
+                      { id: "info", label: "Info" },
+                      { id: "help", label: "Help" },
+                      { id: "cart", label: "Cart" },
+                      { id: "pin", label: "Pin" },
+                      { id: "door", label: "Door" },
+                      { id: "camera", label: "Camera" },
+                      { id: "eye", label: "Eye" },
+                    ].map((icon) => {
+                      const isSelected = hotspotIcon === icon.id;
+                      return (
+                        <button
+                          key={icon.id}
+                          type="button"
+                          onClick={() => setHotspotIcon(icon.id)}
+                          className={`py-1 rounded text-[9px] font-bold text-center border transition-all cursor-pointer ${
+                            isSelected
+                              ? "bg-[#0277bd] text-white border-[#0288d1]"
+                              : "bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200"
+                          }`}
+                          title={icon.label}
+                        >
+                          <span className="capitalize">{icon.id.replace("-", " ")}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[10px] uppercase font-black tracking-widest text-slate-400 block font-bold">
+                    Hover Label / Tooltip
+                  </label>
+                  <Input
+                    className="bg-slate-950 border-slate-850 text-white text-xs h-9 focus-visible:ring-[#0277bd]"
+                    placeholder="e.g. Enter Living Room"
+                    value={hotspotLabel}
+                    onChange={(e) => setHotspotLabel(e.target.value)}
+                  />
+                </div>
+
+                <div className="flex gap-2 pt-1">
+                  <Button
+                    onClick={handleSaveConnectionMetadata}
+                    disabled={savingHotspot}
+                    className="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold h-8 text-xs rounded-lg transition-colors cursor-pointer"
+                  >
+                    {savingHotspot ? "Saving..." : "Save Settings"}
+                  </Button>
+                  <Button
+                    onClick={onDeleteConnection}
+                    className="bg-red-600 hover:bg-red-700 text-white font-bold h-8 text-xs px-3 rounded-lg transition-colors cursor-pointer border-0"
+                    title="Delete Connection"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
               </div>
             )}
-            {mapsReady && (
-              <MapToolbar
-                mapType={mapType}
-                mode={mapMode}
-                onMapTypeChange={setMapType}
-                onModeChange={setMapMode}
-                onLockAll={async () => {
-                  await supabase
-                    .from("connections")
-                    .update({ is_locked: true })
-                    .eq("tour_id", tourId);
-                  load();
-                }}
-                onUnlockAll={async () => {
-                  await supabase
-                    .from("connections")
-                    .update({ is_locked: false })
-                    .eq("tour_id", tourId);
-                  load();
-                }}
-                onFitBounds={miniMap.fitBounds}
-                onCenterBusiness={() => {
-                  if (tour?.latitude)
-                    miniMap.mapInstance.current?.panTo({ lat: tour.latitude, lng: tour.longitude });
-                }}
-                onHelp={() => setHelpOpen(true)}
-                onExpand={() => setExpandMap(true)}
-                showLabels={showLabels}
-                onToggleLabels={() => setShowLabels(!showLabels)}
-                autoAlign={autoAlign}
-                onToggleAutoAlign={() => setAutoAlign(!autoAlign)}
-                onDeleteConnection={onDeleteConnection}
-                canDeleteConnection={!!selectedConnection}
-              />
-            )}
-          </div>
 
-          {selectedConnection && activeConnObj && (
-            <div className="mx-2 my-2 bg-slate-900 text-white p-4 rounded-xl border border-slate-700/60 shadow-lg space-y-3 shrink-0 animate-in slide-in-from-top duration-200">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-black uppercase tracking-wider text-slate-300">
-                  Hotspot Settings
-                </h4>
+            <div className="flex-1 overflow-y-auto bg-slate-50/50 p-2 space-y-2.5">
+              {/* Floor List Header / Quick Add */}
+              <div className="flex items-center justify-between px-1.5 py-1">
+                <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
+                  Floor Groups ({islands.length})
+                </span>
                 <button
-                  onClick={() => setSelectedConnection(null)}
-                  className="text-slate-400 hover:text-white transition-colors cursor-pointer"
+                  type="button"
+                  onClick={() => {
+                    setNewFloorNumber(islands.length + 1);
+                    setNewFloorName(`Level ${islands.length + 1}`);
+                    setAddFloorOpen(true);
+                  }}
+                  className="text-[10px] font-bold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded-md flex items-center gap-1 transition-colors cursor-pointer border border-blue-200"
                 >
-                  <X className="h-4 w-4" />
+                  <Plus className="h-3 w-3" /> Add Floor
                 </button>
               </div>
 
-              <div className="text-[10px] text-slate-400 font-mono">
-                Direction: Scene {photos.findIndex((p) => p.id === selectedConnection.fromId)} ➔ Scene {photos.findIndex((p) => p.id === selectedConnection.toId)}
-              </div>
+              {/* Connected scenes grouped by island */}
+              {[...islands, { id: "unassigned", name: "Unassigned", order_index: 999 }].map(
+                (island) => {
+                  const islandPhotos = photos.filter((p) =>
+                    island.id === "unassigned" ? !p.island_id : p.island_id === island.id,
+                  );
+                  // Allow connected photos, active photo, OR single standalone photo on this island!
+                  const connectedIslandPhotos = islandPhotos.filter(
+                    (p) =>
+                      connectedIds.has(p.id) ||
+                      (active && p.id === active.id) ||
+                      islandPhotos.length === 1,
+                  );
+                  if (connectedIslandPhotos.length === 0) return null;
 
-              <div className="space-y-2">
-                <label className="text-[10px] uppercase font-black tracking-widest text-slate-400">
-                  Hotspot Icon
-                </label>
-                <div className="grid grid-cols-5 gap-1 bg-slate-950 p-1.5 rounded-lg border border-slate-800">
-                  {[
-                    { id: "arrow", label: "Arrow" },
-                    { id: "double-arrow", label: "Double" },
-                    { id: "chevron", label: "Chevron" },
-                    { id: "info", label: "Info" },
-                    { id: "help", label: "Help" },
-                    { id: "cart", label: "Cart" },
-                    { id: "pin", label: "Pin" },
-                    { id: "door", label: "Door" },
-                    { id: "camera", label: "Camera" },
-                    { id: "eye", label: "Eye" }
-                  ].map((icon) => {
-                    const isSelected = hotspotIcon === icon.id;
-                    return (
-                      <button
-                        key={icon.id}
-                        type="button"
-                        onClick={() => setHotspotIcon(icon.id)}
-                        className={`py-1 rounded text-[9px] font-bold text-center border transition-all cursor-pointer ${
-                          isSelected
-                            ? "bg-[#0277bd] text-white border-[#0288d1]"
-                            : "bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200"
-                        }`}
-                        title={icon.label}
-                      >
-                        <span className="capitalize">{icon.id.replace("-", " ")}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[10px] uppercase font-black tracking-widest text-slate-400 block font-bold">
-                  Hover Label / Tooltip
-                </label>
-                <Input
-                  className="bg-slate-950 border-slate-850 text-white text-xs h-9 focus-visible:ring-[#0277bd]"
-                  placeholder="e.g. Enter Living Room"
-                  value={hotspotLabel}
-                  onChange={(e) => setHotspotLabel(e.target.value)}
-                />
-              </div>
-
-              <div className="flex gap-2 pt-1">
-                <Button
-                  onClick={handleSaveConnectionMetadata}
-                  disabled={savingHotspot}
-                  className="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold h-8 text-xs rounded-lg transition-colors cursor-pointer"
-                >
-                  {savingHotspot ? "Saving..." : "Save Settings"}
-                </Button>
-                <Button
-                  onClick={onDeleteConnection}
-                  className="bg-red-600 hover:bg-red-700 text-white font-bold h-8 text-xs px-3 rounded-lg transition-colors cursor-pointer border-0"
-                  title="Delete Connection"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
-              </div>
-            </div>
-          )}
-
-          <div className="flex-1 overflow-y-auto bg-slate-50/50 p-2 space-y-2.5">
-            {/* Floor List Header / Quick Add */}
-            <div className="flex items-center justify-between px-1.5 py-1">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
-                Floor Groups ({islands.length})
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setNewFloorNumber(islands.length + 1);
-                  setNewFloorName(`Level ${islands.length + 1}`);
-                  setAddFloorOpen(true);
-                }}
-                className="text-[10px] font-bold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded-md flex items-center gap-1 transition-colors cursor-pointer border border-blue-200"
-              >
-                <Plus className="h-3 w-3" /> Add Floor
-              </button>
-            </div>
-
-            {/* Connected scenes grouped by island */}
-            {[...islands, { id: "unassigned", name: "Unassigned", order_index: 999 }].map(
-              (island) => {
-                const islandPhotos = photos.filter((p) =>
-                  island.id === "unassigned" ? !p.island_id : p.island_id === island.id,
-                );
-                // Allow connected photos, active photo, OR single standalone photo on this island!
-                const connectedIslandPhotos = islandPhotos.filter(
-                  (p) => connectedIds.has(p.id) || (active && p.id === active.id) || islandPhotos.length === 1,
-                );
-                if (connectedIslandPhotos.length === 0) return null;
-
-                const isOpen = islandOpen[island.id];
-
-                return (
-                  <div
-                    key={island.id}
-                    className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-xs transition-all duration-200"
-                  >
-                    <div
-                      className="bg-slate-900 text-white px-3 py-2.5 flex items-center justify-between cursor-pointer text-xs font-semibold sticky top-0 z-10 hover:bg-slate-800 transition-colors"
-                      onClick={() => handleToggleIsland(island.id, !!isOpen)}
-                    >
-                      <div className="flex items-center gap-2">
-                        <div className="w-5 h-5 rounded-md bg-slate-800 flex items-center justify-center border border-slate-700">
-                          {isOpen ? (
-                            <Minus className="h-3 w-3 text-slate-300" />
-                          ) : (
-                            <Plus className="h-3 w-3 text-slate-300" />
-                          )}
-                        </div>
-                        <span className="font-bold tracking-wide uppercase">{island.name}</span>
-                        <span className="text-[10px] bg-blue-600 text-white font-extrabold px-1.5 py-0.5 rounded-full border border-blue-500 shadow-sm ml-1.5">
-                          {connectedIslandPhotos.length}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            // Fit map bounds to these specific photos
-                            const targetMap = expandMap
-                              ? modalMap.mapInstance.current
-                              : miniMap.mapInstance.current;
-                            if (targetMap && connectedIslandPhotos.length > 0) {
-                              const bounds = new window.google.maps.LatLngBounds();
-                              connectedIslandPhotos.forEach((p) => {
-                                if (p.latitude && p.longitude) {
-                                  bounds.extend({ lat: p.latitude, lng: p.longitude });
-                                }
-                              });
-                              targetMap.fitBounds(bounds, 40);
-                              toast.info(`Centered on ${island.name}`);
-                            }
-                          }}
-                          className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
-                          title="Focus Map on Floor"
-                        >
-                          <Maximize2 className="h-3.5 w-3.5" />
-                        </button>
-                        {island.id === "unassigned" ? (
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteUnassignedScenes()}
-                            className="p-1 rounded bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer"
-                            title="Delete all unassigned scenes"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteIsland(island.id)}
-                            className="p-1 rounded bg-slate-800 hover:bg-red-600 text-slate-400 hover:text-white transition-colors cursor-pointer"
-                            title={`Delete floor "${island.name}" and scenes`}
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-
-                    {isOpen && (
-                      <div className="p-1.5 grid grid-cols-2 gap-1.5 bg-slate-50/70 border-t border-slate-100">
-                        {connectedIslandPhotos.map((p) => {
-                          const idx = photos.findIndex((x) => x.id === p.id);
-                          const isActive = idx === activeIdx;
-                          return (
-                            <div
-                              key={p.id}
-                              onClick={() => setActiveIdx(idx)}
-                              className={`relative rounded-xl bg-white overflow-hidden border cursor-pointer transition-all duration-300 group ${
-                                isActive
-                                  ? "border-orange-500 ring-2 ring-orange-500/25 shadow-md scale-[1.01]"
-                                  : "border-slate-200 hover:border-slate-300 shadow-xs hover:shadow-sm"
-                              }`}
-                            >
-                              <div className="aspect-[4/3] relative bg-slate-200 w-full overflow-hidden">
-                                <LazyThumbnail
-                                  src={p.thumbnail_url || p.file_url}
-                                  alt=""
-                                  aspectRatio="aspect-auto"
-                                  className="group-hover:scale-105 transition-transform relative z-10"
-                                />
-
-                                {/* Left side node index identifier */}
-                                <div className="absolute top-1.5 left-1.5 rounded bg-slate-900/90 text-white font-extrabold px-1.5 py-0.2 text-[10px] shadow-md border border-slate-700/50 z-20">
-                                  {idx}
-                                </div>
-
-                                {/* Disconnect/Remove connections minus button */}
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    removeAllConnections(p.id);
-                                  }}
-                                  className="absolute top-1.5 right-1.5 h-6 w-6 rounded-md bg-red-500 hover:bg-red-600 active:scale-95 text-white flex items-center justify-center transition-all duration-200 shadow-md z-20 cursor-pointer"
-                                  title="Remove Scene from Connections (-)"
-                                >
-                                  <Minus className="h-3.5 w-3.5 stroke-[2.5]" />
-                                </button>
-
-                                {/* GPS warning */}
-                                {(p.latitude == null || p.latitude === 0) && (
-                                  <div className="absolute bottom-1.5 left-1.5 rounded bg-amber-500 text-white font-bold px-1.5 py-0.2 text-[8px] flex items-center gap-1 shadow border border-amber-400">
-                                    <AlertTriangle className="h-2.5 w-2.5 animate-bounce" /> NO GPS
-                                  </div>
-                                )}
-
-                                {/* Active Pulse overlay */}
-                                {isActive && (
-                                  <div className="absolute bottom-1.5 right-1.5 rounded bg-orange-600 text-white font-black px-1.5 py-0.2 text-[8px] flex items-center gap-0.5 shadow border border-orange-500 tracking-wider uppercase">
-                                    ACTIVE
-                                  </div>
-                                )}
-                              </div>
-
-                              {/* Compact floor tag & delete button */}
-                              <div
-                                className="p-1 border-t border-slate-100 bg-white flex items-center justify-between text-[9px] text-slate-500"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                <span className="truncate max-w-[80px] font-bold text-slate-600">
-                                  {p.filename || `Scene ${idx}`}
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeletePhoto(p.id)}
-                                  className="p-0.5 rounded hover:bg-red-50 text-slate-400 hover:text-red-600 transition-colors cursor-pointer shrink-0"
-                                  title="Delete scene"
-                                >
-                                  <Trash2 className="h-3 w-3" />
-                                </button>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                );
-              },
-            )}
-            {photos.filter((p) => connectedIds.has(p.id)).length === 0 && (
-              <div className="flex flex-col items-center justify-center text-center p-8 text-slate-400 bg-white rounded-xl border border-dashed border-slate-200">
-                <div className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center mb-2.5">
-                  <Plus className="h-5 w-5 text-slate-400" />
-                </div>
-                <p className="text-xs font-bold text-slate-600 mb-1">
-                  No connected scenes to display.
-                </p>
-                <p className="text-[10px] text-slate-400 max-w-[200px]">
-                  Connect nodes by selecting a target on the right and clicking the map plus button.
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* CENTER PANEL */}
-        <div className="rounded-xl border bg-card overflow-hidden flex flex-col h-full shadow-xs">
-          <div className="bg-[#689f38] text-white px-3 py-1.5 text-xs flex items-center justify-between shadow z-10">
-            <span ref={headingBadgeRef} className="font-mono font-medium">H: {displayHeading}</span>
-            <button
-              onClick={setNorth}
-              className="flex items-center gap-1 hover:bg-white/10 px-2 py-0.5 rounded font-bold tracking-wide"
-            >
-              <Navigation className="h-3 w-3 fill-white" /> SET NORTH
-            </button>
-          </div>
-
-          <div className="relative flex-1 bg-black">
-            <div ref={panoRef} className="absolute inset-0" />
-            {active && isPanoLoading && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-white bg-slate-950/80 z-20 gap-3 backdrop-blur-xs transition-opacity duration-300">
-                <div className="w-9 h-9 rounded-full border-3 border-emerald-400 border-t-transparent animate-spin" />
-                <div className="text-xs font-bold tracking-wider text-slate-200">Loading 360 Panorama...</div>
-              </div>
-            )}
-            {active && (
-              <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-green-500 shadow-[0_0_8px_#22c55e] z-10 pointer-events-none" />
-            )}
-            {!active && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-white/70 text-sm z-20 bg-slate-950 gap-2.5 p-4 text-center select-none">
-                <MousePointer2 className="h-8 w-8 text-white/40 animate-bounce" />
-                <div className="font-bold text-white text-base">No active scene selected</div>
-                <p className="text-xs text-white/50 max-w-[280px]">
-                  Select a scene from the right-side list and click <b>"Set Active"</b> to start
-                  building walkthrough connections.
-                </p>
-              </div>
-            )}
-
-            {pendingTo && (
-              <div className="absolute inset-0 z-10 pointer-events-none overflow-hidden">
-                <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-green-500 shadow-[0_0_8px_#22c55e] z-0 pointer-events-none" />
-                <div className="absolute top-8 left-1/2 -translate-x-1/2 w-[95%] max-w-xl rounded-lg shadow-2xl pointer-events-auto flex flex-col z-20 border border-[#689f38]/30">
-                  <div className="flex items-center justify-between px-3 py-2.5 bg-[#689f38] rounded-t-lg border-b border-[#558b2f]/30 text-white gap-3">
-                    <div className="w-[28%] flex items-center">
-                      <Slider
-                        value={opacity}
-                        onValueChange={setOpacity}
-                        max={100}
-                        step={1}
-                        className="w-full cursor-pointer [&_[role=slider]]:bg-white [&_[role=slider]]:border-slate-200"
-                      />
-                    </div>
-                    <div
-                      className="flex items-center gap-1.5 text-xs font-bold select-none cursor-help text-white/90 hover:text-white transition-colors"
-                      title="Spacing between your constellations as they are added to the map. As a rule of thumb, set this number to the same distance your scenes were captured. TourBuilder defaults to 3 meters as we've noticed the click-to-go navigation works good for most scenes at this distance."
-                    >
-                      <Info className="h-4 w-4 shrink-0" />
-                      <span>spacing</span>
-                      <select
-                        value={spacing}
-                        onChange={(e) => setSpacing(e.target.value)}
-                        className="bg-white text-slate-800 border border-slate-200 rounded px-2 py-0.5 text-xs font-bold outline-none cursor-pointer hover:bg-slate-50 transition-colors"
-                      >
-                        {SPACINGS.map((sp) => (
-                          <option key={sp} value={sp}>
-                            {sp}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="flex items-center shadow-sm rounded-lg overflow-hidden">
-                      <button
-                        onClick={() => setPendingTo(null)}
-                        className="flex items-center gap-1 bg-[#ef5350] hover:bg-[#e53935] text-white px-3 py-1.5 text-xs font-bold transition-colors border-r border-red-600/30 cursor-pointer shadow-inner"
-                      >
-                        <X className="h-3 w-3" /> Cancel
-                      </button>
-                      <button
-                        onClick={() => {
-                          const p = photos.find((x) => x.id === pendingTo);
-                          if (p) addConnection(p);
-                        }}
-                        className="flex items-center gap-1 bg-[#ff9800] hover:bg-[#ef6c00] text-white px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer shadow-inner"
-                      >
-                        <Plus className="h-3 w-3" /> Add
-                      </button>
-                    </div>
-                  </div>
-                  <div className="relative w-full h-[280px] bg-transparent overflow-hidden rounded-b-lg">
-                    <div
-                      className="absolute inset-0 transition-opacity"
-                      style={{ opacity: opacity[0] / 100 }}
-                    >
-                      <div ref={overlayPanoRef} className="w-full h-full" />
-                    </div>
-                    <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-green-500 z-10 pointer-events-none shadow-[0_0_4px_#22c55e]" />
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <div className="absolute right-2 top-2 flex flex-col gap-1 z-10">
-              <button
-                onClick={fullscreenPano}
-                className="h-8 w-8 bg-black/60 hover:bg-black/80 text-white rounded shadow flex items-center justify-center backdrop-blur"
-              >
-                <Maximize2 className="h-4 w-4" />
-              </button>
-              <button
-                onClick={() => zoomPano(-10)}
-                className="h-8 w-8 bg-black/60 hover:bg-black/80 text-white rounded shadow flex items-center justify-center backdrop-blur mt-2"
-              >
-                <ZoomIn className="h-4 w-4" />
-              </button>
-              <button
-                onClick={() => zoomPano(10)}
-                className="h-8 w-8 bg-black/60 hover:bg-black/80 text-white rounded shadow flex items-center justify-center backdrop-blur"
-              >
-                <ZoomOut className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="absolute bottom-4 right-4 h-16 w-16 rounded-full bg-black/70 border-2 border-white/50 flex items-center justify-center shadow-lg backdrop-blur">
-              <Navigation
-                ref={compassNeedleRef}
-                className="h-8 w-8 text-red-500 fill-red-500 drop-shadow"
-                style={{ transform: `rotate(${-currentGeographicHeading}deg)` }}
-              />
-            </div>
-
-            {/* Connection Chevrons mapped from DB */}
-            {active &&
-              activeConns
-                .filter((c) => c.from_photo_id === active.id)
-                .map((c) => {
-                  const hotspotPixelHeading = (c.heading - (active?.heading || 0) + 360) % 360;
-                  const offset = ((hotspotPixelHeading - currentHeading + 540) % 360) - 180;
-                  if (Math.abs(offset) > 60) return null;
+                  const isOpen = islandOpen[island.id];
 
                   return (
                     <div
-                      key={c.id}
-                      className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center overflow-hidden"
-                      style={{ transform: `translate(${offset * 5}px, 0)` }}
+                      key={island.id}
+                      className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-xs transition-all duration-200"
                     >
-                      <div className="h-full w-0.5 bg-green-500/80 shadow-[0_0_8px_rgba(34,197,94,0.8)] absolute" />
                       <div
-                        className="relative z-10 w-24 h-12 perspective-[100px] flex flex-col gap-1 items-center justify-center cursor-pointer pointer-events-auto hover:scale-110 transition-transform"
-                        onClick={() => {
-                          const idx = photos.findIndex((p) => p.id === c.to_photo_id);
-                          if (idx !== -1) setActiveIdx(idx);
-                        }}
+                        className="bg-slate-900 text-white px-3 py-2.5 flex items-center justify-between cursor-pointer text-xs font-semibold sticky top-0 z-10 hover:bg-slate-800 transition-colors"
+                        onClick={() => handleToggleIsland(island.id, !!isOpen)}
                       >
-                        <div className="w-16 h-16 border-t-[10px] border-l-[10px] border-white origin-center rotate-45 transform skew-x-12 translate-y-6 shadow-xl opacity-90" />
-                        <div className="w-16 h-16 border-t-[10px] border-l-[10px] border-white origin-center rotate-45 transform skew-x-12 -translate-y-2 shadow-xl opacity-90" />
-                      </div>
-                    </div>
-                  );
-                })}
-          </div>
-
-          <div className="bg-gray-100 border-t text-gray-500 px-3 py-1.5 text-[10px] flex items-center justify-between">
-            <span>Keyboard shortcuts</span>
-            <span>(c) PanoPublish {new Date().getFullYear()}</span>
-            <span>Terms</span>
-            <span>Report a problem</span>
-          </div>
-        </div>
-
-        {/* RIGHT PANEL */}
-        <div className="rounded-xl border bg-card overflow-hidden flex flex-col h-full shadow-xs">
-          <div className="h-[185px] bg-black relative flex-shrink-0">
-            {rightPendingTo || active ? (
-              <>
-                <div ref={rightPanoRef} className="w-full h-full" />
-                <div className="absolute top-2 left-2 rounded-lg bg-slate-900/90 text-white font-extrabold px-2 py-0.5 text-xs shadow-md border border-slate-700/50 z-10">
-                  {rightPendingTo
-                    ? photos.findIndex((p) => p.id === rightPendingTo)
-                    : `${active ? photos.findIndex((p) => p.id === active.id) : ""} (ACTIVE)`}
-                </div>
-                {/* Floating controls on top-right viewer */}
-                <div className="absolute bottom-2 right-2 z-10 flex gap-2">
-                  {rightPendingTo && (
-                    <button
-                      onClick={() => {
-                        const idx = photos.findIndex((p) => p.id === rightPendingTo);
-                        if (idx !== -1) {
-                          setActiveIdx(idx);
-                          setRightPendingTo(null);
-                        }
-                      }}
-                      className="bg-blue-600 hover:bg-blue-700 text-white font-black text-[10px] px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-lg hover:scale-103 active:scale-97 transition-all uppercase cursor-pointer"
-                    >
-                      <Check className="h-3 w-3" /> Set Active
-                    </button>
-                  )}
-                  {rightPendingTo && active && (
-                    <button
-                      onClick={() => setPendingTo(rightPendingTo)}
-                      className="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[10px] px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-lg hover:scale-103 active:scale-97 transition-all uppercase cursor-pointer"
-                    >
-                      <Plus className="h-3 w-3" /> Align & Connect
-                    </button>
-                  )}
-                  {!rightPendingTo && active && (
-                    <div className="bg-orange-600 text-white font-black text-[10px] px-2.5 py-1.5 rounded-lg shadow-lg border border-orange-500 uppercase tracking-wider select-none">
-                      Active Scene
-                    </div>
-                  )}
-                </div>
-              </>
-            ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center text-white/50 text-sm gap-2">
-                <MousePointer2 className="h-6 w-6 opacity-50" />
-                Select scene to connect
-              </div>
-            )}
-          </div>
-
-          <div className="flex-1 overflow-y-auto bg-slate-50/50 p-2 space-y-2.5">
-            {/* Unconnected scenes header / Quick Add Floor */}
-            <div className="flex items-center justify-between px-1.5 py-1">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
-                Scenes by Floor
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setNewFloorNumber(islands.length + 1);
-                  setNewFloorName(`Level ${islands.length + 1}`);
-                  setAddFloorOpen(true);
-                }}
-                className="text-[10px] font-bold text-sky-600 hover:text-sky-700 bg-sky-50 hover:bg-sky-100 px-2 py-0.5 rounded-md flex items-center gap-1 transition-colors cursor-pointer border border-sky-200"
-              >
-                <Plus className="h-3 w-3" /> Add Floor
-              </button>
-            </div>
-
-            {[...islands, { id: "unassigned", name: "Unassigned", order_index: 999 }].map(
-              (island) => {
-                const islandPhotos = photos.filter((p) =>
-                  island.id === "unassigned" ? !p.island_id : p.island_id === island.id,
-                );
-                const unconnectedIslandPhotos = islandPhotos.filter((p) => !connectedIds.has(p.id));
-                const isSingleSceneFloor = islandPhotos.length === 1;
-
-                if (unconnectedIslandPhotos.length === 0 && !isSingleSceneFloor) return null;
-
-                const isOpen = rightIslandOpen[island.id];
-
-                return (
-                  <div
-                    key={`right-${island.id}`}
-                    className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-xs transition-all duration-200"
-                  >
-                    <div
-                      className="bg-sky-900 text-white px-3 py-2.5 flex items-center justify-between cursor-pointer text-xs font-semibold sticky top-0 z-10 hover:bg-sky-800 transition-colors"
-                      onClick={() => handleToggleIsland(island.id, !!isOpen)}
-                    >
-                      <div className="flex items-center gap-2">
-                        <div className="w-5 h-5 rounded-md bg-sky-950 flex items-center justify-center border border-sky-800">
-                          {isOpen ? (
-                            <Minus className="h-3 w-3 text-sky-200" />
+                        <div className="flex items-center gap-2">
+                          <div className="w-5 h-5 rounded-md bg-slate-800 flex items-center justify-center border border-slate-700">
+                            {isOpen ? (
+                              <Minus className="h-3 w-3 text-slate-300" />
+                            ) : (
+                              <Plus className="h-3 w-3 text-slate-300" />
+                            )}
+                          </div>
+                          <span className="font-bold tracking-wide uppercase">{island.name}</span>
+                          <span className="text-[10px] bg-blue-600 text-white font-extrabold px-1.5 py-0.5 rounded-full border border-blue-500 shadow-sm ml-1.5">
+                            {connectedIslandPhotos.length}
+                          </span>
+                        </div>
+                        <div
+                          className="flex items-center gap-1.5"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              // Fit map bounds to these specific photos
+                              const targetMap = expandMap
+                                ? modalMap.mapInstance.current
+                                : miniMap.mapInstance.current;
+                              if (targetMap && connectedIslandPhotos.length > 0) {
+                                const bounds = new window.google.maps.LatLngBounds();
+                                connectedIslandPhotos.forEach((p) => {
+                                  if (p.latitude && p.longitude) {
+                                    bounds.extend({ lat: p.latitude, lng: p.longitude });
+                                  }
+                                });
+                                targetMap.fitBounds(bounds, 40);
+                                toast.info(`Centered on ${island.name}`);
+                              }
+                            }}
+                            className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                            title="Focus Map on Floor"
+                          >
+                            <Maximize2 className="h-3.5 w-3.5" />
+                          </button>
+                          {island.id === "unassigned" ? (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteUnassignedScenes()}
+                              className="p-1 rounded bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer"
+                              title="Delete all unassigned scenes"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
                           ) : (
-                            <Plus className="h-3 w-3 text-sky-200" />
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteIsland(island.id)}
+                              className="p-1 rounded bg-slate-800 hover:bg-red-600 text-slate-400 hover:text-white transition-colors cursor-pointer"
+                              title={`Delete floor "${island.name}" and scenes`}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
                           )}
                         </div>
-                        <span className="font-bold tracking-wide uppercase">{island.name}</span>
-                        <span className="text-[10px] bg-sky-600 text-white font-extrabold px-1.5 py-0.5 rounded-full border border-sky-500 shadow-sm ml-1.5">
-                          {unconnectedIslandPhotos.length || (isSingleSceneFloor ? 1 : 0)}
-                        </span>
                       </div>
-                      <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                        {island.id === "unassigned" ? (
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteUnassignedScenes()}
-                            className="p-1 rounded bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer flex items-center gap-1 text-[10px] px-2 py-0.5 font-bold shadow-sm"
-                            title="Delete all unassigned scenes"
-                          >
-                            <Trash2 className="h-3 w-3" />
-                            <span>Delete All</span>
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteIsland(island.id)}
-                            className="p-1 rounded bg-sky-950/80 hover:bg-red-600 text-slate-300 hover:text-white transition-colors cursor-pointer"
-                            title={`Delete floor "${island.name}" and scenes`}
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
 
-                    {isOpen && (
-                      <div className="bg-slate-50/40 pb-3 border-t border-slate-100">
-                        {/* Premium Auto Align Panel */}
-                        <div className="bg-gradient-to-r from-sky-950 to-sky-900 text-white px-3 py-2.5 space-y-2 mb-3 shadow-inner border-b border-sky-850">
-                          <label className="flex items-center gap-2 text-[10px] font-bold tracking-wider cursor-pointer uppercase select-none">
-                            <Checkbox
-                              checked={autoAlign}
-                              onCheckedChange={(v) => setAutoAlign(!!v)}
-                              className="h-4 w-4 bg-white border-0 text-sky-950 rounded shadow-xs focus:ring-0"
-                            />
-                            AUTO ALIGN CONSTEL
-                          </label>
-                          <div className="flex items-center gap-2.5 text-[9px] font-black text-sky-200">
-                            <span className="uppercase">Fine Align:</span>
-                            <Slider
-                              value={alignFine}
-                              onValueChange={setAlignFine}
-                              min={0}
-                              max={10}
-                              step={1}
-                              className="flex-1 [&_[role=slider]]:bg-white [&_[role=slider]]:h-3 [&_[role=slider]]:w-3 [&_[role=slider]]:border-sky-500 [&_[role=slider]]:shadow"
-                            />
-                            <span className="font-mono bg-sky-950/80 px-1 py-0.5 rounded border border-sky-800/50">
-                              {(alignFine[0] - 5).toFixed(0)}°
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Scene Cards Grid */}
-                        <div className="px-2 grid grid-cols-2 gap-2">
-                          {(unconnectedIslandPhotos.length > 0 ? unconnectedIslandPhotos : islandPhotos).map((p) => {
+                      {isOpen && (
+                        <div className="p-1.5 grid grid-cols-2 gap-1.5 bg-slate-50/70 border-t border-slate-100">
+                          {connectedIslandPhotos.map((p) => {
                             const idx = photos.findIndex((x) => x.id === p.id);
-                            const isActiveScene = active && p.id === active.id;
-                            const isPending = rightPendingTo === p.id;
+                            const isActive = idx === activeIdx;
                             return (
                               <div
                                 key={p.id}
-                                className={`relative rounded-xl overflow-hidden border bg-white group shadow-xs transition-all duration-300 ${
-                                  isPending
-                                    ? "border-sky-500 ring-2 ring-sky-500/20 shadow-md scale-[1.02]"
-                                    : isActiveScene
-                                      ? "border-orange-400 ring-2 ring-orange-400/20"
-                                      : "border-slate-200 hover:border-slate-300 hover:shadow-sm"
+                                onClick={() => setActiveIdx(idx)}
+                                className={`relative rounded-xl bg-white overflow-hidden border cursor-pointer transition-all duration-300 group ${
+                                  isActive
+                                    ? "border-orange-500 ring-2 ring-orange-500/25 shadow-md scale-[1.01]"
+                                    : "border-slate-200 hover:border-slate-300 shadow-xs hover:shadow-sm"
                                 }`}
                               >
+                                <div className="aspect-[4/3] relative bg-slate-200 w-full overflow-hidden">
+                                  <LazyThumbnail
+                                    src={p.thumbnail_url || p.file_url}
+                                    alt=""
+                                    aspectRatio="aspect-auto"
+                                    className="group-hover:scale-105 transition-transform relative z-10"
+                                  />
+
+                                  {/* Left side node index identifier */}
+                                  <div className="absolute top-1.5 left-1.5 rounded bg-slate-900/90 text-white font-extrabold px-1.5 py-0.2 text-[10px] shadow-md border border-slate-700/50 z-20">
+                                    {idx}
+                                  </div>
+
+                                  {/* Disconnect/Remove connections minus button */}
+                                  <button
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      removeAllConnections(p.id);
+                                    }}
+                                    className="absolute top-1.5 right-1.5 h-6 w-6 rounded-md bg-red-500 hover:bg-red-600 active:scale-95 text-white flex items-center justify-center transition-all duration-200 shadow-md z-20 cursor-pointer"
+                                    title="Remove Scene from Connections (-)"
+                                  >
+                                    <Minus className="h-3.5 w-3.5 stroke-[2.5]" />
+                                  </button>
+
+                                  {/* GPS warning */}
+                                  {(p.latitude == null || p.latitude === 0) && (
+                                    <div className="absolute bottom-1.5 left-1.5 rounded bg-amber-500 text-white font-bold px-1.5 py-0.2 text-[8px] flex items-center gap-1 shadow border border-amber-400">
+                                      <AlertTriangle className="h-2.5 w-2.5 animate-bounce" /> NO
+                                      GPS
+                                    </div>
+                                  )}
+
+                                  {/* Active Pulse overlay */}
+                                  {isActive && (
+                                    <div className="absolute bottom-1.5 right-1.5 rounded bg-orange-600 text-white font-black px-1.5 py-0.2 text-[8px] flex items-center gap-0.5 shadow border border-orange-500 tracking-wider uppercase">
+                                      ACTIVE
+                                    </div>
+                                  )}
+                                </div>
+
+                                {/* Compact floor tag & delete button */}
                                 <div
+                                  className="p-1 border-t border-slate-100 bg-white flex items-center justify-between text-[9px] text-slate-500"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <span className="truncate max-w-[80px] font-bold text-slate-600">
+                                    {p.filename || `Scene ${idx}`}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeletePhoto(p.id)}
+                                    className="p-0.5 rounded hover:bg-red-50 text-slate-400 hover:text-red-600 transition-colors cursor-pointer shrink-0"
+                                    title="Delete scene"
+                                  >
+                                    <Trash2 className="h-3 w-3" />
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                },
+              )}
+              {photos.filter((p) => connectedIds.has(p.id)).length === 0 && (
+                <div className="flex flex-col items-center justify-center text-center p-8 text-slate-400 bg-white rounded-xl border border-dashed border-slate-200">
+                  <div className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center mb-2.5">
+                    <Plus className="h-5 w-5 text-slate-400" />
+                  </div>
+                  <p className="text-xs font-bold text-slate-600 mb-1">
+                    No connected scenes to display.
+                  </p>
+                  <p className="text-[10px] text-slate-400 max-w-[200px]">
+                    Connect nodes by selecting a target on the right and clicking the map plus
+                    button.
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* CENTER PANEL */}
+          <div className="rounded-xl border bg-card overflow-hidden flex flex-col h-full shadow-xs">
+            <div className="bg-[#689f38] text-white px-3 py-1.5 text-xs flex items-center justify-between shadow z-10">
+              <span ref={headingBadgeRef} className="font-mono font-medium">
+                H: {displayHeading}
+              </span>
+              <button
+                onClick={setNorth}
+                className="flex items-center gap-1 hover:bg-white/10 px-2 py-0.5 rounded font-bold tracking-wide"
+              >
+                <Navigation className="h-3 w-3 fill-white" /> SET NORTH
+              </button>
+            </div>
+
+            <div className="relative flex-1 bg-black">
+              <div ref={panoRef} className="absolute inset-0" />
+              {active && isPanoLoading && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-white bg-slate-950/80 z-20 gap-3 backdrop-blur-xs transition-opacity duration-300">
+                  <div className="w-9 h-9 rounded-full border-3 border-emerald-400 border-t-transparent animate-spin" />
+                  <div className="text-xs font-bold tracking-wider text-slate-200">
+                    Loading 360 Panorama...
+                  </div>
+                </div>
+              )}
+              {active && (
+                <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-green-500 shadow-[0_0_8px_#22c55e] z-10 pointer-events-none" />
+              )}
+              {!active && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-white/70 text-sm z-20 bg-slate-950 gap-2.5 p-4 text-center select-none">
+                  <MousePointer2 className="h-8 w-8 text-white/40 animate-bounce" />
+                  <div className="font-bold text-white text-base">No active scene selected</div>
+                  <p className="text-xs text-white/50 max-w-[280px]">
+                    Select a scene from the right-side list and click <b>"Set Active"</b> to start
+                    building walkthrough connections.
+                  </p>
+                </div>
+              )}
+
+              {pendingTo && (
+                <div className="absolute inset-0 z-10 pointer-events-none overflow-hidden">
+                  <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-green-500 shadow-[0_0_8px_#22c55e] z-0 pointer-events-none" />
+                  <div className="absolute top-8 left-1/2 -translate-x-1/2 w-[95%] max-w-xl rounded-lg shadow-2xl pointer-events-auto flex flex-col z-20 border border-[#689f38]/30">
+                    <div className="flex items-center justify-between px-3 py-2.5 bg-[#689f38] rounded-t-lg border-b border-[#558b2f]/30 text-white gap-3">
+                      <div className="w-[28%] flex items-center">
+                        <Slider
+                          value={opacity}
+                          onValueChange={setOpacity}
+                          max={100}
+                          step={1}
+                          className="w-full cursor-pointer [&_[role=slider]]:bg-white [&_[role=slider]]:border-slate-200"
+                        />
+                      </div>
+                      <div
+                        className="flex items-center gap-1.5 text-xs font-bold select-none cursor-help text-white/90 hover:text-white transition-colors"
+                        title="Spacing between your constellations as they are added to the map. As a rule of thumb, set this number to the same distance your scenes were captured. TourBuilder defaults to 3 meters as we've noticed the click-to-go navigation works good for most scenes at this distance."
+                      >
+                        <Info className="h-4 w-4 shrink-0" />
+                        <span>spacing</span>
+                        <select
+                          value={spacing}
+                          onChange={(e) => setSpacing(e.target.value)}
+                          className="bg-white text-slate-800 border border-slate-200 rounded px-2 py-0.5 text-xs font-bold outline-none cursor-pointer hover:bg-slate-50 transition-colors"
+                        >
+                          {SPACINGS.map((sp) => (
+                            <option key={sp} value={sp}>
+                              {sp}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="flex items-center shadow-sm rounded-lg overflow-hidden">
+                        <button
+                          onClick={() => setPendingTo(null)}
+                          className="flex items-center gap-1 bg-[#ef5350] hover:bg-[#e53935] text-white px-3 py-1.5 text-xs font-bold transition-colors border-r border-red-600/30 cursor-pointer shadow-inner"
+                        >
+                          <X className="h-3 w-3" /> Cancel
+                        </button>
+                        <button
+                          onClick={() => {
+                            const p = photos.find((x) => x.id === pendingTo);
+                            if (p) addConnection(p);
+                          }}
+                          className="flex items-center gap-1 bg-[#ff9800] hover:bg-[#ef6c00] text-white px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer shadow-inner"
+                        >
+                          <Plus className="h-3 w-3" /> Add
+                        </button>
+                      </div>
+                    </div>
+                    <div className="relative w-full h-[280px] bg-transparent overflow-hidden rounded-b-lg">
+                      <div
+                        className="absolute inset-0 transition-opacity"
+                        style={{ opacity: opacity[0] / 100 }}
+                      >
+                        <div ref={overlayPanoRef} className="w-full h-full" />
+                      </div>
+                      <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-green-500 z-10 pointer-events-none shadow-[0_0_4px_#22c55e]" />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="absolute right-2 top-2 flex flex-col gap-1 z-10">
+                <button
+                  onClick={fullscreenPano}
+                  className="h-8 w-8 bg-black/60 hover:bg-black/80 text-white rounded shadow flex items-center justify-center backdrop-blur"
+                >
+                  <Maximize2 className="h-4 w-4" />
+                </button>
+                <button
+                  onClick={() => zoomPano(-10)}
+                  className="h-8 w-8 bg-black/60 hover:bg-black/80 text-white rounded shadow flex items-center justify-center backdrop-blur mt-2"
+                >
+                  <ZoomIn className="h-4 w-4" />
+                </button>
+                <button
+                  onClick={() => zoomPano(10)}
+                  className="h-8 w-8 bg-black/60 hover:bg-black/80 text-white rounded shadow flex items-center justify-center backdrop-blur"
+                >
+                  <ZoomOut className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="absolute bottom-4 right-4 h-16 w-16 rounded-full bg-black/70 border-2 border-white/50 flex items-center justify-center shadow-lg backdrop-blur">
+                <Navigation
+                  ref={compassNeedleRef}
+                  className="h-8 w-8 text-red-500 fill-red-500 drop-shadow"
+                  style={{ transform: `rotate(${-currentGeographicHeading}deg)` }}
+                />
+              </div>
+
+              {/* Connection Chevrons mapped from DB */}
+              {active &&
+                activeConns
+                  .filter((c) => c.from_photo_id === active.id)
+                  .map((c) => {
+                    const hotspotPixelHeading = (c.heading - (active?.heading || 0) + 360) % 360;
+                    const offset = ((hotspotPixelHeading - currentHeading + 540) % 360) - 180;
+                    if (Math.abs(offset) > 60) return null;
+
+                    return (
+                      <div
+                        key={c.id}
+                        className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center overflow-hidden"
+                        style={{ transform: `translate(${offset * 5}px, 0)` }}
+                      >
+                        <div className="h-full w-0.5 bg-green-500/80 shadow-[0_0_8px_rgba(34,197,94,0.8)] absolute" />
+                        <div
+                          className="relative z-10 w-24 h-12 perspective-[100px] flex flex-col gap-1 items-center justify-center cursor-pointer pointer-events-auto hover:scale-110 transition-transform"
+                          onClick={() => {
+                            const idx = photos.findIndex((p) => p.id === c.to_photo_id);
+                            if (idx !== -1) setActiveIdx(idx);
+                          }}
+                        >
+                          <div className="w-16 h-16 border-t-[10px] border-l-[10px] border-white origin-center rotate-45 transform skew-x-12 translate-y-6 shadow-xl opacity-90" />
+                          <div className="w-16 h-16 border-t-[10px] border-l-[10px] border-white origin-center rotate-45 transform skew-x-12 -translate-y-2 shadow-xl opacity-90" />
+                        </div>
+                      </div>
+                    );
+                  })}
+            </div>
+
+            <div className="bg-gray-100 border-t text-gray-500 px-3 py-1.5 text-[10px] flex items-center justify-between">
+              <span>Keyboard shortcuts</span>
+              <span>(c) PanoPublish {new Date().getFullYear()}</span>
+              <span>Terms</span>
+              <span>Report a problem</span>
+            </div>
+          </div>
+
+          {/* RIGHT PANEL */}
+          <div className="rounded-xl border bg-card overflow-hidden flex flex-col h-full shadow-xs">
+            <div className="h-[185px] bg-black relative flex-shrink-0">
+              {rightPendingTo || active ? (
+                <>
+                  <div ref={rightPanoRef} className="w-full h-full" />
+                  <div className="absolute top-2 left-2 rounded-lg bg-slate-900/90 text-white font-extrabold px-2 py-0.5 text-xs shadow-md border border-slate-700/50 z-10">
+                    {rightPendingTo
+                      ? photos.findIndex((p) => p.id === rightPendingTo)
+                      : `${active ? photos.findIndex((p) => p.id === active.id) : ""} (ACTIVE)`}
+                  </div>
+                  {/* Floating controls on top-right viewer */}
+                  <div className="absolute bottom-2 right-2 z-10 flex gap-2">
+                    {rightPendingTo && (
+                      <button
+                        onClick={() => {
+                          const idx = photos.findIndex((p) => p.id === rightPendingTo);
+                          if (idx !== -1) {
+                            setActiveIdx(idx);
+                            setRightPendingTo(null);
+                          }
+                        }}
+                        className="bg-blue-600 hover:bg-blue-700 text-white font-black text-[10px] px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-lg hover:scale-103 active:scale-97 transition-all uppercase cursor-pointer"
+                      >
+                        <Check className="h-3 w-3" /> Set Active
+                      </button>
+                    )}
+                    {rightPendingTo && active && (
+                      <button
+                        onClick={() => setPendingTo(rightPendingTo)}
+                        className="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[10px] px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-lg hover:scale-103 active:scale-97 transition-all uppercase cursor-pointer"
+                      >
+                        <Plus className="h-3 w-3" /> Align & Connect
+                      </button>
+                    )}
+                    {!rightPendingTo && active && (
+                      <div className="bg-orange-600 text-white font-black text-[10px] px-2.5 py-1.5 rounded-lg shadow-lg border border-orange-500 uppercase tracking-wider select-none">
+                        Active Scene
+                      </div>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center text-white/50 text-sm gap-2">
+                  <MousePointer2 className="h-6 w-6 opacity-50" />
+                  Select scene to connect
+                </div>
+              )}
+            </div>
+
+            <div className="flex-1 overflow-y-auto bg-slate-50/50 p-2 space-y-2.5">
+              {/* Unconnected scenes header / Quick Add Floor */}
+              <div className="flex items-center justify-between px-1.5 py-1">
+                <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
+                  Scenes by Floor
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNewFloorNumber(islands.length + 1);
+                    setNewFloorName(`Level ${islands.length + 1}`);
+                    setAddFloorOpen(true);
+                  }}
+                  className="text-[10px] font-bold text-sky-600 hover:text-sky-700 bg-sky-50 hover:bg-sky-100 px-2 py-0.5 rounded-md flex items-center gap-1 transition-colors cursor-pointer border border-sky-200"
+                >
+                  <Plus className="h-3 w-3" /> Add Floor
+                </button>
+              </div>
+
+              {[...islands, { id: "unassigned", name: "Unassigned", order_index: 999 }].map(
+                (island) => {
+                  const islandPhotos = photos.filter((p) =>
+                    island.id === "unassigned" ? !p.island_id : p.island_id === island.id,
+                  );
+                  const unconnectedIslandPhotos = islandPhotos.filter(
+                    (p) => !connectedIds.has(p.id),
+                  );
+                  const isSingleSceneFloor = islandPhotos.length === 1;
+
+                  if (unconnectedIslandPhotos.length === 0 && !isSingleSceneFloor) return null;
+
+                  const isOpen = rightIslandOpen[island.id];
+
+                  return (
+                    <div
+                      key={`right-${island.id}`}
+                      className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-xs transition-all duration-200"
+                    >
+                      <div
+                        className="bg-sky-900 text-white px-3 py-2.5 flex items-center justify-between cursor-pointer text-xs font-semibold sticky top-0 z-10 hover:bg-sky-800 transition-colors"
+                        onClick={() => handleToggleIsland(island.id, !!isOpen)}
+                      >
+                        <div className="flex items-center gap-2">
+                          <div className="w-5 h-5 rounded-md bg-sky-950 flex items-center justify-center border border-sky-800">
+                            {isOpen ? (
+                              <Minus className="h-3 w-3 text-sky-200" />
+                            ) : (
+                              <Plus className="h-3 w-3 text-sky-200" />
+                            )}
+                          </div>
+                          <span className="font-bold tracking-wide uppercase">{island.name}</span>
+                          <span className="text-[10px] bg-sky-600 text-white font-extrabold px-1.5 py-0.5 rounded-full border border-sky-500 shadow-sm ml-1.5">
+                            {unconnectedIslandPhotos.length || (isSingleSceneFloor ? 1 : 0)}
+                          </span>
+                        </div>
+                        <div
+                          className="flex items-center gap-1.5"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {island.id === "unassigned" ? (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteUnassignedScenes()}
+                              className="p-1 rounded bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer flex items-center gap-1 text-[10px] px-2 py-0.5 font-bold shadow-sm"
+                              title="Delete all unassigned scenes"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                              <span>Delete All</span>
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteIsland(island.id)}
+                              className="p-1 rounded bg-sky-950/80 hover:bg-red-600 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                              title={`Delete floor "${island.name}" and scenes`}
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {isOpen && (
+                        <div className="bg-slate-50/40 pb-3 border-t border-slate-100">
+                          {/* Premium Auto Align Panel */}
+                          <div className="bg-gradient-to-r from-sky-950 to-sky-900 text-white px-3 py-2.5 space-y-2 mb-3 shadow-inner border-b border-sky-850">
+                            <label className="flex items-center gap-2 text-[10px] font-bold tracking-wider cursor-pointer uppercase select-none">
+                              <Checkbox
+                                checked={autoAlign}
+                                onCheckedChange={(v) => setAutoAlign(!!v)}
+                                className="h-4 w-4 bg-white border-0 text-sky-950 rounded shadow-xs focus:ring-0"
+                              />
+                              AUTO ALIGN CONSTEL
+                            </label>
+                            <div className="flex items-center gap-2.5 text-[9px] font-black text-sky-200">
+                              <span className="uppercase">Fine Align:</span>
+                              <Slider
+                                value={alignFine}
+                                onValueChange={setAlignFine}
+                                min={0}
+                                max={10}
+                                step={1}
+                                className="flex-1 [&_[role=slider]]:bg-white [&_[role=slider]]:h-3 [&_[role=slider]]:w-3 [&_[role=slider]]:border-sky-500 [&_[role=slider]]:shadow"
+                              />
+                              <span className="font-mono bg-sky-950/80 px-1 py-0.5 rounded border border-sky-800/50">
+                                {(alignFine[0] - 5).toFixed(0)}°
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Scene Cards Grid */}
+                          <div className="px-2 grid grid-cols-2 gap-2">
+                            {(unconnectedIslandPhotos.length > 0
+                              ? unconnectedIslandPhotos
+                              : islandPhotos
+                            ).map((p) => {
+                              const idx = photos.findIndex((x) => x.id === p.id);
+                              const isActiveScene = active && p.id === active.id;
+                              const isPending = rightPendingTo === p.id;
+                              return (
+                                <div
+                                  key={p.id}
+                                  className={`relative rounded-xl overflow-hidden border bg-white group shadow-xs transition-all duration-300 ${
+                                    isPending
+                                      ? "border-sky-500 ring-2 ring-sky-500/20 shadow-md scale-[1.02]"
+                                      : isActiveScene
+                                        ? "border-orange-400 ring-2 ring-orange-400/20"
+                                        : "border-slate-200 hover:border-slate-300 hover:shadow-sm"
+                                  }`}
+                                >
+                                  <div
                                     className="aspect-[4/3] relative cursor-pointer overflow-hidden"
                                     onClick={() => {
                                       if (!active) {
@@ -4400,101 +4656,101 @@ function ConnectionsPage() {
                                     />
 
                                     <div className="absolute top-2 left-2 rounded-lg bg-slate-900/90 text-white font-extrabold px-2 py-0.5 text-xs shadow-md border border-slate-700/50 z-20">
-                                    {idx}
-                                  </div>
-
-                                  {active && !isActiveScene ? (
-                                    <button
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        setRightPendingTo(p.id);
-                                        setPendingTo(p.id);
-                                      }}
-                                      className="absolute top-2 right-2 h-7 w-7 rounded-lg text-white flex items-center justify-center transition-all duration-200 bg-emerald-500 hover:bg-emerald-600 active:scale-95 shadow-md z-20 cursor-pointer"
-                                      title="Align & Connect (+)"
-                                    >
-                                      <Plus className="h-4.5 w-4.5 stroke-[2.5]" />
-                                    </button>
-                                  ) : !isActiveScene ? (
-                                    <button
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        setActiveIdx(idx);
-                                      }}
-                                      className="absolute top-2 right-2 h-7 w-7 rounded-lg text-white flex items-center justify-center transition-all duration-200 bg-blue-500 hover:bg-blue-600 active:scale-95 shadow-md z-20 cursor-pointer"
-                                      title="Set as Start Scene"
-                                    >
-                                      <Check className="h-4.5 w-4.5 stroke-[2.5]" />
-                                    </button>
-                                  ) : (
-                                    <div className="absolute top-2 right-2 rounded bg-orange-600 text-white font-black px-1.5 py-0.5 text-[8px] uppercase tracking-wider z-20">
-                                      Active
+                                      {idx}
                                     </div>
-                                  )}
 
-                                  {isPending && (
-                                    <div className="absolute inset-0 bg-emerald-500/5 flex items-center justify-center pointer-events-none z-10">
-                                      <div className="absolute bottom-2 right-2 rounded bg-emerald-600 text-white font-black px-2 py-0.5 text-[8px] flex items-center gap-1 shadow border border-emerald-500 tracking-wider uppercase">
-                                        PENDING
+                                    {active && !isActiveScene ? (
+                                      <button
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setRightPendingTo(p.id);
+                                          setPendingTo(p.id);
+                                        }}
+                                        className="absolute top-2 right-2 h-7 w-7 rounded-lg text-white flex items-center justify-center transition-all duration-200 bg-emerald-500 hover:bg-emerald-600 active:scale-95 shadow-md z-20 cursor-pointer"
+                                        title="Align & Connect (+)"
+                                      >
+                                        <Plus className="h-4.5 w-4.5 stroke-[2.5]" />
+                                      </button>
+                                    ) : !isActiveScene ? (
+                                      <button
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setActiveIdx(idx);
+                                        }}
+                                        className="absolute top-2 right-2 h-7 w-7 rounded-lg text-white flex items-center justify-center transition-all duration-200 bg-blue-500 hover:bg-blue-600 active:scale-95 shadow-md z-20 cursor-pointer"
+                                        title="Set as Start Scene"
+                                      >
+                                        <Check className="h-4.5 w-4.5 stroke-[2.5]" />
+                                      </button>
+                                    ) : (
+                                      <div className="absolute top-2 right-2 rounded bg-orange-600 text-white font-black px-1.5 py-0.5 text-[8px] uppercase tracking-wider z-20">
+                                        Active
                                       </div>
-                                    </div>
-                                  )}
-                                </div>
+                                    )}
 
-                                {/* Reassign floor & Delete in right panel */}
-                                <div
-                                  className="p-1.5 border-t border-slate-100 bg-white flex items-center justify-between gap-1 text-[10px]"
-                                  onClick={(e) => e.stopPropagation()}
-                                >
-                                  <div className="flex items-center gap-1 min-w-0">
-                                    <span className="text-slate-400 font-bold uppercase text-[9px]">
-                                      Floor:
-                                    </span>
-                                    <select
-                                      value={p.island_id || "unassigned"}
-                                      onChange={async (e) => {
-                                        const val =
-                                          e.target.value === "unassigned" ? null : e.target.value;
-                                        await handleReassignIsland(p.id, val);
-                                      }}
-                                      className="text-[10px] bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5 outline-none font-bold text-slate-700 cursor-pointer transition-colors max-w-[85px] truncate"
-                                    >
-                                      <option value="unassigned">Unassigned</option>
-                                      {islands.map((i) => (
-                                        <option key={i.id} value={i.id}>
-                                          {i.name}
-                                        </option>
-                                      ))}
-                                    </select>
+                                    {isPending && (
+                                      <div className="absolute inset-0 bg-emerald-500/5 flex items-center justify-center pointer-events-none z-10">
+                                        <div className="absolute bottom-2 right-2 rounded bg-emerald-600 text-white font-black px-2 py-0.5 text-[8px] flex items-center gap-1 shadow border border-emerald-500 tracking-wider uppercase">
+                                          PENDING
+                                        </div>
+                                      </div>
+                                    )}
                                   </div>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleDeletePhoto(p.id)}
-                                    className="p-1 rounded hover:bg-red-50 text-slate-400 hover:text-red-600 transition-colors cursor-pointer shrink-0"
-                                    title="Delete scene"
+
+                                  {/* Reassign floor & Delete in right panel */}
+                                  <div
+                                    className="p-1.5 border-t border-slate-100 bg-white flex items-center justify-between gap-1 text-[10px]"
+                                    onClick={(e) => e.stopPropagation()}
                                   >
-                                    <Trash2 className="h-3.5 w-3.5" />
-                                  </button>
+                                    <div className="flex items-center gap-1 min-w-0">
+                                      <span className="text-slate-400 font-bold uppercase text-[9px]">
+                                        Floor:
+                                      </span>
+                                      <select
+                                        value={p.island_id || "unassigned"}
+                                        onChange={async (e) => {
+                                          const val =
+                                            e.target.value === "unassigned" ? null : e.target.value;
+                                          await handleReassignIsland(p.id, val);
+                                        }}
+                                        className="text-[10px] bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5 outline-none font-bold text-slate-700 cursor-pointer transition-colors max-w-[85px] truncate"
+                                      >
+                                        <option value="unassigned">Unassigned</option>
+                                        {islands.map((i) => (
+                                          <option key={i.id} value={i.id}>
+                                            {i.name}
+                                          </option>
+                                        ))}
+                                      </select>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeletePhoto(p.id)}
+                                      className="p-1 rounded hover:bg-red-50 text-slate-400 hover:text-red-600 transition-colors cursor-pointer shrink-0"
+                                      title="Delete scene"
+                                    >
+                                      <Trash2 className="h-3.5 w-3.5" />
+                                    </button>
+                                  </div>
                                 </div>
-                              </div>
-                            );
-                          })}
+                              );
+                            })}
+                          </div>
                         </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              },
-            )}
-            {photos.length <= 1 && (
-              <div className="text-center text-xs text-slate-400 bg-white rounded-xl border border-dashed border-slate-200 py-8">
-                Upload at least 2 scenes to start building connections.
-              </div>
-            )}
+                      )}
+                    </div>
+                  );
+                },
+              )}
+              {photos.length <= 1 && (
+                <div className="text-center text-xs text-slate-400 bg-white rounded-xl border border-dashed border-slate-200 py-8">
+                  Upload at least 2 scenes to start building connections.
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </div>
-    )}
+      )}
 
       {/* Custom Hotspot Dialog */}
       <Dialog open={addCustomHotspotOpen} onOpenChange={setAddCustomHotspotOpen}>
@@ -4512,7 +4768,9 @@ function ConnectionsPage() {
             {/* Target Scene Selector — hidden for info icon type */}
             {customHotspotIcon !== "info" && (
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-300 block">Target Scene to Link</label>
+                <label className="text-xs font-bold text-slate-300 block">
+                  Target Scene to Link
+                </label>
                 <select
                   value={customHotspotTargetId}
                   onChange={(e) => setCustomHotspotTargetId(e.target.value)}
@@ -4536,7 +4794,8 @@ function ConnectionsPage() {
                   <Info className="h-3.5 w-3.5 text-sky-400" /> Information Content
                 </label>
                 <p className="text-[10px] text-slate-400">
-                  This text will appear in a popup when the user clicks the info hotspot — no scene navigation occurs.
+                  This text will appear in a popup when the user clicks the info hotspot — no scene
+                  navigation occurs.
                 </p>
                 <textarea
                   value={customHotspotInfoContent}
@@ -4587,12 +4846,16 @@ function ConnectionsPage() {
             {/* Tooltip Label */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-300 block">
-                {customHotspotIcon === "info" ? "Hotspot Title / Tooltip (Optional)" : "Hover Label / Tooltip (Optional)"}
+                {customHotspotIcon === "info"
+                  ? "Hotspot Title / Tooltip (Optional)"
+                  : "Hover Label / Tooltip (Optional)"}
               </label>
               <Input
                 value={customHotspotLabel}
                 onChange={(e) => setCustomHotspotLabel(e.target.value)}
-                placeholder={customHotspotIcon === "info" ? "e.g. About This Room" : "e.g. Enter Living Room"}
+                placeholder={
+                  customHotspotIcon === "info" ? "e.g. About This Room" : "e.g. Enter Living Room"
+                }
                 className="bg-slate-950 border-slate-800 text-white text-xs h-10 focus-visible:ring-[#0277bd]"
               />
             </div>

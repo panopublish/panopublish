@@ -26,9 +26,7 @@ export const Route = createFileRoute("/case-studies/$slug")({
     if (!cs) throw notFound();
     const author = getAuthor(cs.author_slug);
     // Related case studies (different slug, same or random)
-    const related = caseStudiesData
-      .filter((c) => c.slug !== cs.slug)
-      .slice(0, 3);
+    const related = caseStudiesData.filter((c) => c.slug !== cs.slug).slice(0, 3);
     return { cs, author, related };
   },
   head: ({ loaderData }) => ({
@@ -170,13 +168,9 @@ function CaseStudyDetail() {
                 className="flex flex-col items-center text-center p-4 rounded-2xl bg-slate-50 border space-y-1.5"
               >
                 <span className="h-8 w-8 rounded-full bg-primary/10 text-primary flex items-center justify-center">
-                  {resultIcon[r.icon ?? "trending-up"] ?? (
-                    <TrendingUp className="h-4 w-4" />
-                  )}
+                  {resultIcon[r.icon ?? "trending-up"] ?? <TrendingUp className="h-4 w-4" />}
                 </span>
-                <p className="text-sm font-bold text-foreground leading-tight">
-                  {r.value}
-                </p>
+                <p className="text-sm font-bold text-foreground leading-tight">{r.value}</p>
                 <p className="text-[10px] text-muted-foreground">{r.label}</p>
               </div>
             ))}
@@ -193,8 +187,8 @@ function CaseStudyDetail() {
               <Camera className="h-5 w-5 text-primary" /> Live Virtual Tour
             </h2>
             <p className="text-sm text-muted-foreground">
-              Explore the actual 360° virtual tour published on Google Street
-              View. Use your mouse or finger to look around each scene.
+              Explore the actual 360° virtual tour published on Google Street View. Use your mouse
+              or finger to look around each scene.
             </p>
             <div className="rounded-2xl overflow-hidden border shadow-sm">
               <iframe
@@ -263,9 +257,7 @@ function CaseStudyDetail() {
                   className="flex items-start gap-3 p-4 rounded-xl border bg-slate-50/60"
                 >
                   <span className="h-7 w-7 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5 text-xs">
-                    {resultIcon[r.icon ?? "trending-up"] ?? (
-                      <TrendingUp className="h-3.5 w-3.5" />
-                    )}
+                    {resultIcon[r.icon ?? "trending-up"] ?? <TrendingUp className="h-3.5 w-3.5" />}
                   </span>
                   <div>
                     <p className="text-sm font-bold text-foreground">{r.value}</p>
@@ -284,12 +276,8 @@ function CaseStudyDetail() {
                 "{cs.testimonial_quote}"
               </blockquote>
               <div className="mt-4 pt-4 border-t">
-                <p className="text-sm font-bold text-foreground">
-                  — {cs.testimonial_author}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {cs.testimonial_role}
-                </p>
+                <p className="text-sm font-bold text-foreground">— {cs.testimonial_author}</p>
+                <p className="text-xs text-muted-foreground">{cs.testimonial_role}</p>
               </div>
             </div>
           )}
@@ -318,8 +306,7 @@ function CaseStudyDetail() {
                 params={{ slug: cs.related_city_slug }}
                 className="text-sm font-semibold text-primary hover:underline flex items-center gap-1"
               >
-                Virtual tour publishing in {cs.city}{" "}
-                <ArrowRight className="h-3.5 w-3.5" />
+                Virtual tour publishing in {cs.city} <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           </div>
@@ -330,9 +317,7 @@ function CaseStudyDetail() {
       {related.length > 0 && (
         <section className="bg-slate-50/50 border-t py-12">
           <div className="container mx-auto px-4 max-w-4xl space-y-6">
-            <h2 className="text-lg font-bold font-serif text-foreground">
-              More Case Studies
-            </h2>
+            <h2 className="text-lg font-bold font-serif text-foreground">More Case Studies</h2>
             <div className="grid sm:grid-cols-3 gap-4">
               {related.map((rel) => (
                 <Link
@@ -364,8 +349,7 @@ function CaseStudyDetail() {
             Want results like these for your business?
           </h2>
           <p className="text-slate-400 text-sm">
-            Get your 360° virtual tour live on Google Street View in 24–48
-            hours.
+            Get your 360° virtual tour live on Google Street View in 24–48 hours.
           </p>
           <div className="flex flex-wrap gap-3 justify-center pt-2">
             <Link to="/signup/">
@@ -374,10 +358,7 @@ function CaseStudyDetail() {
               </Button>
             </Link>
             <Link to="/contact/">
-              <Button
-                variant="ghost"
-                className="text-white hover:bg-white/10 font-semibold"
-              >
+              <Button variant="ghost" className="text-white hover:bg-white/10 font-semibold">
                 Talk to Us on WhatsApp
               </Button>
             </Link>

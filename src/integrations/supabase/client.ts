@@ -1,16 +1,20 @@
 // Custom PanoPublish Client Proxy (Cloudflare D1 & R2 Backend Bridge)
 import { getEnv } from "@/lib/env";
 import { runD1Query } from "@/lib/d1-server";
-import { handleGoogleOauthServerFn, handleStreetViewPublishServerFn, handleRazorpayServerFn } from "@/lib/functions-server";
+import {
+  handleGoogleOauthServerFn,
+  handleStreetViewPublishServerFn,
+  handleRazorpayServerFn,
+} from "@/lib/functions-server";
 
 function decodeJWT(token: string) {
   try {
-    const parts = token.split('.');
+    const parts = token.split(".");
     if (parts.length !== 3) return null;
-    let base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    let base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
     const pad = base64.length % 4;
-    if (pad === 2) base64 += '==';
-    else if (pad === 3) base64 += '=';
+    if (pad === 2) base64 += "==";
+    else if (pad === 3) base64 += "=";
     const jsonStr = atob(base64);
     return JSON.parse(jsonStr);
   } catch (err) {
@@ -37,7 +41,6 @@ async function getOrRefreshSession() {
     return null;
   }
 }
-
 
 // Interceptor for supabase.from() database operations redirected to D1 SQLite database
 class D1QueryBuilder {
@@ -160,7 +163,7 @@ class D1QueryBuilder {
       async (err) => {
         if (onfinally) await onfinally();
         throw err;
-      }
+      },
     );
   }
 
@@ -171,33 +174,46 @@ class D1QueryBuilder {
     // If auth is required but token is empty, auto-logout
     if (!token) {
       // Determine if this query is a public query (replicate same check as server)
-      const isUsernameCheck = 
-        this.table === "profiles" && 
-        this.action === "select" && 
-        this.filters?.length === 1 && 
-        this.filters[0].column === "username" && 
+      const isUsernameCheck =
+        this.table === "profiles" &&
+        this.action === "select" &&
+        this.filters?.length === 1 &&
+        this.filters[0].column === "username" &&
         this.filters[0].type === "eq" &&
         (this.selects === "id" || this.selects === "username" || this.selects === "id,username");
 
-      const isPublicCouponCheck =
-        this.table === "coupons" &&
-        this.action === "select";
+      const isPublicCouponCheck = this.table === "coupons" && this.action === "select";
 
-      const isPublicReferralCodeCheck =
-        this.table === "referral_codes" &&
-        this.action === "select";
+      const isPublicReferralCodeCheck = this.table === "referral_codes" && this.action === "select";
 
       const isPublicTourPreviewCheck =
         this.action === "select" &&
-        (
-          (this.table === "tours" && this.filters.some(f => f.column === "id" || f.column === "tours.id")) ||
-          (this.table === "photos" && this.filters.some(f => f.column === "tour_id" || f.column === "photos.tour_id" || f.column === "id" || f.column === "photos.id")) ||
-          (this.table === "connections" && this.filters.some(f => f.column === "tour_id" || f.column === "connections.tour_id")) ||
-          (this.table === "islands" && this.filters.some(f => f.column === "tour_id" || f.column === "islands.tour_id")) ||
-          (this.table === "constellations" && this.filters.some(f => f.column === "tour_id" || f.column === "constellations.tour_id"))
-        );
+        ((this.table === "tours" &&
+          this.filters.some((f) => f.column === "id" || f.column === "tours.id")) ||
+          (this.table === "photos" &&
+            this.filters.some(
+              (f) =>
+                f.column === "tour_id" ||
+                f.column === "photos.tour_id" ||
+                f.column === "id" ||
+                f.column === "photos.id",
+            )) ||
+          (this.table === "connections" &&
+            this.filters.some(
+              (f) => f.column === "tour_id" || f.column === "connections.tour_id",
+            )) ||
+          (this.table === "islands" &&
+            this.filters.some((f) => f.column === "tour_id" || f.column === "islands.tour_id")) ||
+          (this.table === "constellations" &&
+            this.filters.some(
+              (f) => f.column === "tour_id" || f.column === "constellations.tour_id",
+            )));
 
-      const isPublicQuery = isUsernameCheck || isPublicCouponCheck || isPublicReferralCodeCheck || isPublicTourPreviewCheck;
+      const isPublicQuery =
+        isUsernameCheck ||
+        isPublicCouponCheck ||
+        isPublicReferralCodeCheck ||
+        isPublicTourPreviewCheck;
 
       if (!isPublicQuery) {
         if (typeof window !== "undefined") {
@@ -232,10 +248,11 @@ class D1QueryBuilder {
     const res = await runD1Query({ data: payload });
 
     // Auto-logout ONLY for explicit auth revocation errors, not transient token failures
-    if (res?.error && (
-      res.error.message.includes("User from sub claim") ||
-      res.error.message.includes("user_not_found")
-    )) {
+    if (
+      res?.error &&
+      (res.error.message.includes("User from sub claim") ||
+        res.error.message.includes("user_not_found"))
+    ) {
       if (typeof window !== "undefined") {
         localStorage.removeItem("panopublish_session");
         window.location.href = "/login";
@@ -275,9 +292,7 @@ const customStorage = {
       },
       async remove(pathsOrOptions: string[] | { paths?: string[]; prefix?: string }) {
         try {
-          const body = Array.isArray(pathsOrOptions)
-            ? { paths: pathsOrOptions }
-            : pathsOrOptions;
+          const body = Array.isArray(pathsOrOptions) ? { paths: pathsOrOptions } : pathsOrOptions;
           const response = await fetch("/api/remove", {
             method: "POST",
             headers: { "content-type": "application/json" },

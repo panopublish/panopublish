@@ -39,7 +39,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { TourStepsNav } from "@/components/TourStepsNav";
 // Lazy-load BlurEditorModal — heavy canvas component, only needed when user clicks Blur
 const BlurEditorModal = lazy(() =>
-  import("@/components/BlurEditorModal").then((m) => ({ default: m.BlurEditorModal }))
+  import("@/components/BlurEditorModal").then((m) => ({ default: m.BlurEditorModal })),
 );
 
 import { SEO } from "@/components/SEO";
@@ -47,7 +47,10 @@ import { SEO } from "@/components/SEO";
 function TourDetailErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error("Tour photos route error:", error);
   return (
-    <AppShell title="Upload Photos" breadcrumbs={[{ label: "Tours", to: "/tours" }, { label: "Photos" }]}>
+    <AppShell
+      title="Upload Photos"
+      breadcrumbs={[{ label: "Tours", to: "/tours" }, { label: "Photos" }]}
+    >
       <div className="flex flex-col items-center justify-center min-h-[500px] p-8 text-center bg-white rounded-2xl border m-4 shadow-sm">
         <div className="w-16 h-16 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 mb-4 shadow-sm">
           <FolderOpen className="h-8 w-8" />
@@ -209,12 +212,12 @@ function TourDetail() {
   const [dragOverPhotoId, setDragOverPhotoId] = useState<string | null>(null);
 
   const [customShowSceneNames, setCustomShowSceneNames] = useState(true);
-  const [profile, setProfile] = useState<{ plan: string } | null>(() => (cached?.profile as any) || null);
+  const [profile, setProfile] = useState<{ plan: string } | null>(
+    () => (cached?.profile as any) || null,
+  );
 
   const cachedType =
-    typeof window !== "undefined" && tourId
-      ? sessionStorage.getItem(`tour_type_${tourId}`)
-      : null;
+    typeof window !== "undefined" && tourId ? sessionStorage.getItem(`tour_type_${tourId}`) : null;
   const isCustomTour = (tour?.type || cachedType) === "custom";
 
   const load = async (showLoading = !tourStore.get(tourId)?.tour) => {
@@ -229,15 +232,13 @@ function TourDetail() {
           )
           .eq("id", tourId)
           .maybeSingle(),
-        supabase
-          .from("profiles")
-          .select("plan")
-          .eq("id", user.id)
-          .maybeSingle(),
+        supabase.from("profiles").select("plan").eq("id", user.id).maybeSingle(),
       ]);
 
       if ((t as any)?.storage_cleared) {
-        toast.error("This tour's database images have been cleared. It is live on Google Street View and cannot be edited.");
+        toast.error(
+          "This tour's database images have been cleared. It is live on Google Street View and cannot be edited.",
+        );
         if (typeof window !== "undefined") {
           window.location.href = "/tours/";
         }
@@ -249,7 +250,9 @@ function TourDetail() {
 
       // Cache tour type in sessionStorage for instant nav
       if (typeof window !== "undefined" && (t as any)?.type) {
-        try { sessionStorage.setItem(`tour_type_${tourId}`, (t as any).type); } catch (_) {}
+        try {
+          sessionStorage.setItem(`tour_type_${tourId}`, (t as any).type);
+        } catch (_) {}
       }
 
       const { data: ps } = await supabase.from("photos").select("*").eq("tour_id", tourId);
@@ -517,7 +520,7 @@ function TourDetail() {
     if (unassigned.length === 0) return;
     if (
       !confirm(
-        `Are you sure you want to delete all ${unassigned.length} unassigned scene${unassigned.length > 1 ? "s" : ""}? Mapped Google photos, local records and connections will be removed. Stored files will be retained.`
+        `Are you sure you want to delete all ${unassigned.length} unassigned scene${unassigned.length > 1 ? "s" : ""}? Mapped Google photos, local records and connections will be removed. Stored files will be retained.`,
       )
     )
       return;
@@ -532,8 +535,6 @@ function TourDetail() {
           .delete()
           .or(`from_photo_id.eq.${pId},to_photo_id.eq.${pId}`);
       }
-
-
 
       const { error } = await supabase.from("photos").delete().in("id", photoIds);
       if (error) throw error;
@@ -553,9 +554,7 @@ function TourDetail() {
         .update({ island_id: islandId })
         .eq("id", photoId);
       if (error) throw error;
-      setPhotos((prev) =>
-        prev.map((p) => (p.id === photoId ? { ...p, island_id: islandId } : p))
-      );
+      setPhotos((prev) => prev.map((p) => (p.id === photoId ? { ...p, island_id: islandId } : p)));
       toast.success("Scene reassigned");
       load(false);
     } catch (err: any) {
@@ -564,7 +563,7 @@ function TourDetail() {
   };
 
   const handleSortPhotosByFilename = async (direction: "asc" | "desc") => {
-    const photosToSort = (visiblePhotos && visiblePhotos.length > 0) ? visiblePhotos : photos;
+    const photosToSort = visiblePhotos && visiblePhotos.length > 0 ? visiblePhotos : photos;
     if (photosToSort.length === 0) return;
 
     const tid = toast.loading(`Sorting scenes ${direction === "asc" ? "A → Z" : "Z → A"}...`);
@@ -598,11 +597,11 @@ function TourDetail() {
 
     try {
       await Promise.all(
-        sorted.map((p, idx) =>
-          supabase.from("photos").update({ order_index: idx }).eq("id", p.id)
-        ),
+        sorted.map((p, idx) => supabase.from("photos").update({ order_index: idx }).eq("id", p.id)),
       );
-      toast.success(`Scenes sorted & saved ${direction === "asc" ? "A → Z" : "Z → A"}!`, { id: tid });
+      toast.success(`Scenes sorted & saved ${direction === "asc" ? "A → Z" : "Z → A"}!`, {
+        id: tid,
+      });
     } catch (err: any) {
       console.error("Error saving sort order:", err);
       toast.error(`Failed to save sort order: ${err.message}`, { id: tid });
@@ -615,19 +614,19 @@ function TourDetail() {
     // For custom tours, no island required — use null
     if (!isCustomTour) {
       const targetIsland = islandId || (activeIsland !== "unassigned" ? activeIsland : null);
-      if (!targetIsland) return toast.error("Please select or create an island first before uploading!");
+      if (!targetIsland)
+        return toast.error("Please select or create an island first before uploading!");
     }
 
     const isAdmin =
-      user?.email === "vista360gtp@gmail.com" ||
-      user?.email === "er.prashantyadav37@gmail.com";
+      user?.email === "vista360gtp@gmail.com" || user?.email === "er.prashantyadav37@gmail.com";
     const maxPhotos = isAdmin ? 9999 : (PHOTO_LIMITS[profile?.plan ?? "trial"] ?? 15);
     const currentPhotoCount = photos.length;
     const remainingSlots = maxPhotos - currentPhotoCount;
 
     if (remainingSlots <= 0) {
       toast.error(
-        `Photo limit reached! Your ${profile?.plan || "free trial"} plan allows up to ${maxPhotos} photos per tour. Please upgrade your subscription in Settings to upload more photos.`
+        `Photo limit reached! Your ${profile?.plan || "free trial"} plan allows up to ${maxPhotos} photos per tour. Please upgrade your subscription in Settings to upload more photos.`,
       );
       return;
     }
@@ -637,7 +636,7 @@ function TourDetail() {
 
     if (rawFileList.length > remainingSlots) {
       toast.warning(
-        `Your ${profile?.plan || "basic"} plan allows up to ${maxPhotos} photos per tour (${remainingSlots} slot${remainingSlots > 1 ? "s" : ""} remaining). Only the first ${remainingSlots} photo${remainingSlots > 1 ? "s" : ""} will be uploaded.`
+        `Your ${profile?.plan || "basic"} plan allows up to ${maxPhotos} photos per tour (${remainingSlots} slot${remainingSlots > 1 ? "s" : ""} remaining). Only the first ${remainingSlots} photo${remainingSlots > 1 ? "s" : ""} will be uploaded.`,
       );
       fileList = rawFileList.slice(0, remainingSlots);
     }
@@ -663,7 +662,9 @@ function TourDetail() {
         try {
           if (file.size > MAX_BYTES) {
             const sizeMB = (file.size / 1024 / 1024).toFixed(0);
-            throw new Error(`File "${file.name}" is too large (${sizeMB}MB). Maximum allowed is 50MB.`);
+            throw new Error(
+              `File "${file.name}" is too large (${sizeMB}MB). Maximum allowed is 50MB.`,
+            );
           }
 
           // Warn users about large files that will work but may be slow to upload and publish
@@ -672,11 +673,13 @@ function TourDetail() {
             const sizeMB = (file.size / 1024 / 1024).toFixed(0);
             toast.warning(
               `"${file.name}" is ${sizeMB}MB — large files may take longer to upload and process on Google Street View.`,
-              { duration: 6000 }
+              { duration: 6000 },
             );
           }
 
-          const targetIsland = isCustomTour ? null : (islandId || (activeIsland !== "unassigned" ? activeIsland : null));
+          const targetIsland = isCustomTour
+            ? null
+            : islandId || (activeIsland !== "unassigned" ? activeIsland : null);
           await uploadPhoto(file, targetIsland, uploadItem.id);
         } catch (err: any) {
           console.error("Upload failed for file:", file.name, err);
@@ -756,9 +759,11 @@ function TourDetail() {
     let thumbUrl: string | null = null;
     try {
       const thumbBlob = await createPanoramaThumbnailBlob(file);
-      const { error: thumbErr } = await supabase.storage.from("tour-photos").upload(thumbPath, thumbBlob, {
-        contentType: "image/webp",
-      });
+      const { error: thumbErr } = await supabase.storage
+        .from("tour-photos")
+        .upload(thumbPath, thumbBlob, {
+          contentType: "image/webp",
+        });
       if (!thumbErr) {
         const { data: thumbPub } = supabase.storage.from("tour-photos").getPublicUrl(thumbPath);
         thumbUrl = thumbPub?.publicUrl || null;
@@ -790,7 +795,10 @@ function TourDetail() {
     let { error: dbErr } = await supabase.from("photos").insert(photoRecord);
 
     // Resilient fallback: If server database table has not added thumbnail columns yet, retry basic insert
-    if (dbErr && (dbErr.message?.includes("thumbnail") || dbErr.message?.includes("no column named"))) {
+    if (
+      dbErr &&
+      (dbErr.message?.includes("thumbnail") || dbErr.message?.includes("no column named"))
+    ) {
       const retryRecord = {
         id: newPhotoId,
         user_id: user.id,
@@ -802,7 +810,8 @@ function TourDetail() {
         size_bytes: file.size,
         status: "uploaded",
         latitude: meta.latitude && meta.latitude !== 0 ? meta.latitude : tour?.latitude || null,
-        longitude: meta.longitude && meta.longitude !== 0 ? meta.longitude : tour?.longitude || null,
+        longitude:
+          meta.longitude && meta.longitude !== 0 ? meta.longitude : tour?.longitude || null,
         heading: meta.heading,
         pitch: meta.pitch,
         roll: meta.roll,
@@ -832,11 +841,15 @@ function TourDetail() {
   };
 
   const deletePhoto = async (p: Photo) => {
-    if (!confirm("Remove this scene and any mapped Google photo? Stored files will be retained.")) return;
+    if (!confirm("Remove this scene and any mapped Google photo? Stored files will be retained."))
+      return;
     try {
       await removeMappedScenes(tourId, [p]);
 
-      await supabase.from("connections").delete().or(`from_photo_id.eq.${p.id},to_photo_id.eq.${p.id}`);
+      await supabase
+        .from("connections")
+        .delete()
+        .or(`from_photo_id.eq.${p.id},to_photo_id.eq.${p.id}`);
 
       const { error } = await supabase.from("photos").delete().eq("id", p.id);
       if (error) throw error;
@@ -869,7 +882,9 @@ function TourDetail() {
     if (!user || !editingPhoto) return;
 
     const newPath = `${user.id}/${tourId}/${editingPhoto.island_id ?? "custom"}/${Date.now()}-blurred-${editingPhoto.filename || "scene.jpg"}`;
-    const cleanBase = (editingPhoto.filename || "scene.jpg").replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9_-]/g, "_");
+    const cleanBase = (editingPhoto.filename || "scene.jpg")
+      .replace(/\.[^/.]+$/, "")
+      .replace(/[^a-zA-Z0-9_-]/g, "_");
     const newThumbPath = `${user.id}/${tourId}/${editingPhoto.island_id ?? "custom"}/${Date.now()}-thumb-blurred-${cleanBase}.webp`;
 
     const { error: upErr } = await supabase.storage
@@ -883,9 +898,11 @@ function TourDetail() {
     let newThumbUrl: string | null = null;
     try {
       const thumbBlob = await createPanoramaThumbnailBlob(blob);
-      const { error: thumbErr } = await supabase.storage.from("tour-photos").upload(newThumbPath, thumbBlob, {
-        contentType: "image/webp",
-      });
+      const { error: thumbErr } = await supabase.storage
+        .from("tour-photos")
+        .upload(newThumbPath, thumbBlob, {
+          contentType: "image/webp",
+        });
       if (!thumbErr) {
         const { data: thumbPub } = supabase.storage.from("tour-photos").getPublicUrl(newThumbPath);
         newThumbUrl = thumbPub?.publicUrl || null;
@@ -987,18 +1004,24 @@ function TourDetail() {
               {/* Toolbar */}
               <div className="p-4 border-b flex justify-between items-center bg-gray-50/50 flex-wrap gap-3">
                 <div className="flex items-center gap-2.5 text-sm font-semibold text-gray-700">
-                  <span>{photos.length} scene{photos.length !== 1 ? "s" : ""}</span>
+                  <span>
+                    {photos.length} scene{photos.length !== 1 ? "s" : ""}
+                  </span>
                   {(() => {
                     const isAdmin =
                       user?.email === "vista360gtp@gmail.com" ||
                       user?.email === "er.prashantyadav37@gmail.com";
-                    const maxPhotos = isAdmin ? 9999 : (PHOTO_LIMITS[profile?.plan ?? "trial"] ?? 15);
+                    const maxPhotos = isAdmin
+                      ? 9999
+                      : (PHOTO_LIMITS[profile?.plan ?? "trial"] ?? 15);
                     return (
-                      <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
-                        photos.length >= maxPhotos
-                          ? "bg-amber-50 text-amber-700 border-amber-200"
-                          : "bg-slate-100 text-slate-600 border-slate-200"
-                      }`}>
+                      <span
+                        className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
+                          photos.length >= maxPhotos
+                            ? "bg-amber-50 text-amber-700 border-amber-200"
+                            : "bg-slate-100 text-slate-600 border-slate-200"
+                        }`}
+                      >
                         {photos.length} / {maxPhotos === 9999 ? "∞" : maxPhotos} photos
                       </span>
                     );
@@ -1019,7 +1042,9 @@ function TourDetail() {
                       defaultValue=""
                       className="border border-gray-300 rounded px-2 py-0.5 text-xs bg-white text-gray-700 focus:outline-none focus:border-[#0277bd] font-semibold cursor-pointer shadow-sm transition-all duration-300 hover:border-gray-400"
                     >
-                      <option value="" disabled>Choose...</option>
+                      <option value="" disabled>
+                        Choose...
+                      </option>
                       <option value="asc">Name (A-Z) â†‘</option>
                       <option value="desc">Name (Z-A) â†“</option>
                     </select>
@@ -1043,7 +1068,9 @@ function TourDetail() {
                   {uploads.map((u) => (
                     <div key={u.id} className="text-xs text-left">
                       <div className="flex justify-between items-center mb-1">
-                        <span className="truncate text-blue-900 font-medium max-w-[70%]">{u.name}</span>
+                        <span className="truncate text-blue-900 font-medium max-w-[70%]">
+                          {u.name}
+                        </span>
                         <span className="text-blue-700 font-bold">
                           {u.status === "queued" && "Queued"}
                           {u.status === "uploading" && `Uploading (${u.pct}%)`}
@@ -1060,7 +1087,9 @@ function TourDetail() {
                         </div>
                       )}
                       {u.status === "failed" && (
-                        <p className="text-[10px] text-red-500 font-semibold truncate mt-0.5">{u.error}</p>
+                        <p className="text-[10px] text-red-500 font-semibold truncate mt-0.5">
+                          {u.error}
+                        </p>
                       )}
                     </div>
                   ))}
@@ -1111,7 +1140,10 @@ function TourDetail() {
                             {idx}
                           </div>
                           <button
-                            onClick={(e) => { e.stopPropagation(); deletePhoto(p); }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              deletePhoto(p);
+                            }}
                             className="absolute top-2 right-2 h-7 w-7 rounded-full bg-red-500 text-white hover:bg-red-600 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                           >
                             <X className="h-3.5 w-3.5" />
@@ -1120,14 +1152,20 @@ function TourDetail() {
                           {/* Download & Blur */}
                           <div className="absolute bottom-2 left-2 right-2 flex justify-between items-center z-20 opacity-0 group-hover:opacity-100 transition-opacity">
                             <button
-                              onClick={(e) => { e.stopPropagation(); handleDownloadPhoto(p); }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDownloadPhoto(p);
+                              }}
                               className="h-7 w-7 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition-all shadow-md active:scale-95"
                               title="Download scene"
                             >
                               <Download className="h-3.5 w-3.5" />
                             </button>
                             <button
-                              onClick={(e) => { e.stopPropagation(); setEditingPhoto(p); }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setEditingPhoto(p);
+                              }}
                               className="h-7 w-7 rounded-full bg-[#0277bd]/85 hover:bg-[#0277bd] text-white flex items-center justify-center transition-all shadow-md active:scale-95"
                               title="Blur"
                             >
@@ -1137,7 +1175,9 @@ function TourDetail() {
 
                           {customShowSceneNames && (
                             <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent p-2 pt-6">
-                              <span className="text-[10px] text-white/90 truncate block">{p.filename}</span>
+                              <span className="text-[10px] text-white/90 truncate block">
+                                {p.filename}
+                              </span>
                             </div>
                           )}
                         </div>
@@ -1345,7 +1385,10 @@ function TourDetail() {
                               if (!targetIsl) return;
                               try {
                                 const uIds = unassignedPhotos.map((p) => p.id);
-                                await supabase.from("photos").update({ island_id: targetIsl }).in("id", uIds);
+                                await supabase
+                                  .from("photos")
+                                  .update({ island_id: targetIsl })
+                                  .in("id", uIds);
                                 toast.success(
                                   "All unassigned photos moved to " +
                                     (islands.find((i) => i.id === targetIsl)?.name || "island"),
@@ -1389,8 +1432,9 @@ function TourDetail() {
                         const isAdmin =
                           user?.email === "vista360gtp@gmail.com" ||
                           user?.email === "er.prashantyadav37@gmail.com";
-                        const maxPhotos =
-                          isAdmin ? 9999 : (PHOTO_LIMITS[profile?.plan ?? "trial"] ?? 15);
+                        const maxPhotos = isAdmin
+                          ? 9999
+                          : (PHOTO_LIMITS[profile?.plan ?? "trial"] ?? 15);
                         return (
                           <span
                             className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
@@ -1399,7 +1443,8 @@ function TourDetail() {
                                 : "bg-slate-100 text-slate-600 border-slate-200"
                             }`}
                           >
-                            Tour Total: {photos.length} / {maxPhotos === 9999 ? "∞" : maxPhotos} photos
+                            Tour Total: {photos.length} / {maxPhotos === 9999 ? "∞" : maxPhotos}{" "}
+                            photos
                           </span>
                         );
                       })()}
@@ -1460,9 +1505,7 @@ function TourDetail() {
                             <input
                               type="text"
                               maxLength={3}
-                              value={
-                                islands.find((i) => i.id === activeIsland)?.level_name ?? "L0"
-                              }
+                              value={islands.find((i) => i.id === activeIsland)?.level_name ?? "L0"}
                               onChange={(e) =>
                                 updateIslandSettings({
                                   level_name: e.target.value.slice(0, 3).toUpperCase(),
@@ -1691,7 +1734,9 @@ function TourDetail() {
                           className="aspect-square rounded-xl border-2 border-dashed border-[#8bc34a] bg-[#8bc34a]/5 hover:bg-[#8bc34a]/10 flex flex-col items-center justify-center transition-colors text-[#7cb342]"
                         >
                           <Plus className="h-8 w-8 mb-2" />
-                          <span className="text-xs font-bold uppercase tracking-wider">Add More</span>
+                          <span className="text-xs font-bold uppercase tracking-wider">
+                            Add More
+                          </span>
                         </button>
                       )}
                     </div>

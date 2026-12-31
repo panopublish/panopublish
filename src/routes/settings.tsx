@@ -90,8 +90,16 @@ function SettingsPage() {
   // Sync tab whenever search param or URL query changes
   useEffect(() => {
     const sTab = search?.tab as TabId | undefined;
-    const urlTab = typeof window !== "undefined" ? (new URLSearchParams(window.location.search).get("tab") as TabId | null) : null;
-    const targetTab = (sTab && validTabs.includes(sTab)) ? sTab : (urlTab && validTabs.includes(urlTab)) ? urlTab : null;
+    const urlTab =
+      typeof window !== "undefined"
+        ? (new URLSearchParams(window.location.search).get("tab") as TabId | null)
+        : null;
+    const targetTab =
+      sTab && validTabs.includes(sTab)
+        ? sTab
+        : urlTab && validTabs.includes(urlTab)
+          ? urlTab
+          : null;
     if (targetTab) {
       setActiveTab(targetTab);
     }
@@ -160,9 +168,22 @@ function SettingsPage() {
       // 1. Fetch independent data concurrently via Promise.all
       const [profRes, tokenRes, subRes, codeRes] = await Promise.all([
         supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
-        supabase.from("google_tokens").select("id, expires_at, google_email").eq("user_id", user.id).maybeSingle(),
-        supabase.from("subscriptions").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
-        supabase.from("referral_codes").select("code, is_active").eq("user_id", user.id).eq("is_active", true).maybeSingle(),
+        supabase
+          .from("google_tokens")
+          .select("id, expires_at, google_email")
+          .eq("user_id", user.id)
+          .maybeSingle(),
+        supabase
+          .from("subscriptions")
+          .select("*")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("referral_codes")
+          .select("code, is_active")
+          .eq("user_id", user.id)
+          .eq("is_active", true)
+          .maybeSingle(),
       ]);
 
       if (profRes.error) throw profRes.error;
@@ -212,9 +233,7 @@ function SettingsPage() {
         const activePlanSub = subData.find(
           (s: any) => s.status === "active" && s.plan !== "pay_as_you_go",
         );
-        const anyPlanSub = subData.find(
-          (s: any) => s.plan !== "pay_as_you_go",
-        );
+        const anyPlanSub = subData.find((s: any) => s.plan !== "pay_as_you_go");
         setLatestSub(activePlanSub || anyPlanSub || subData[0]);
       } else {
         setUserSubscriptions([]);
@@ -234,9 +253,20 @@ function SettingsPage() {
 
           // Fetch attributions, commissions, and payouts in parallel
           const [attrRes, commRes, payRes] = await Promise.all([
-            supabase.from("referral_attributions").select("id", { count: "exact", head: true }).eq("referrer_user_id", user.id),
-            supabase.from("referral_commissions").select("*").eq("referrer_user_id", user.id).order("created_at", { ascending: false }),
-            supabase.from("referral_payouts").select("*").eq("referrer_user_id", user.id).order("paid_at", { ascending: false }),
+            supabase
+              .from("referral_attributions")
+              .select("id", { count: "exact", head: true })
+              .eq("referrer_user_id", user.id),
+            supabase
+              .from("referral_commissions")
+              .select("*")
+              .eq("referrer_user_id", user.id)
+              .order("created_at", { ascending: false }),
+            supabase
+              .from("referral_payouts")
+              .select("*")
+              .eq("referrer_user_id", user.id)
+              .order("paid_at", { ascending: false }),
           ]);
 
           setReferralsCount(attrRes.count || 0);
@@ -270,7 +300,6 @@ function SettingsPage() {
       setActiveTab("basic");
     }
   }, [loading, hasReferralAccess, activeTab]);
-
 
   const saveBasic = async () => {
     if (!user) return;
@@ -321,8 +350,8 @@ function SettingsPage() {
       const res = await customUpdatePassword({
         data: {
           token: session.access_token,
-          password
-        }
+          password,
+        },
       });
       if (res?.error) throw new Error(res.error.message);
       toast.success("Password changed successfully!");
@@ -437,7 +466,7 @@ function SettingsPage() {
       const clientId = getEnv("VITE_GOOGLE_CLIENT_ID");
       if (!clientId) throw new Error("Missing VITE_GOOGLE_CLIENT_ID in environment variables.");
       const scope = encodeURIComponent(
-        "https://www.googleapis.com/auth/streetviewpublish https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile"
+        "https://www.googleapis.com/auth/streetviewpublish https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile",
       );
       const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=${scope}&access_type=offline&prompt=select_account%20consent&include_granted_scopes=true`;
       window.location.href = authUrl;
@@ -607,13 +636,17 @@ function SettingsPage() {
   const triggerPayAsYouGo = async (creditsCount: number) => {
     if (!user) return;
     if (profile?.plan === "trial") {
-      toast.error("Pay as you go extra credits are exclusive to active paid subscribers. Please upgrade to a paid plan first.");
+      toast.error(
+        "Pay as you go extra credits are exclusive to active paid subscribers. Please upgrade to a paid plan first.",
+      );
       return;
     }
     const count = Math.max(1, Math.round(Number(creditsCount) || 1));
 
     setBuyingCredits(true);
-    const tid = toast.loading(`Initializing checkout for ${count} extra credit${count > 1 ? "s" : ""} (₹${count * 100})...`);
+    const tid = toast.loading(
+      `Initializing checkout for ${count} extra credit${count > 1 ? "s" : ""} (₹${count * 100})...`,
+    );
 
     try {
       // 1. Call Edge Function to create Razorpay Order
@@ -667,9 +700,12 @@ function SettingsPage() {
               throw new Error(verifyData?.error || "Signature verification failed");
             }
 
-            toast.success(`Successfully added ${count} extra tour credit${count > 1 ? "s" : ""}! Your new allowance is ready.`, {
-              id: verifyId,
-            });
+            toast.success(
+              `Successfully added ${count} extra tour credit${count > 1 ? "s" : ""}! Your new allowance is ready.`,
+              {
+                id: verifyId,
+              },
+            );
             await loadProfile();
           } catch (err: any) {
             console.error("Verification failed:", err);
@@ -730,7 +766,7 @@ function SettingsPage() {
 
       toast.success(
         data?.message || "Subscription cancelled successfully. Recurring billing has stopped.",
-        { id: tid }
+        { id: tid },
       );
       loadProfile();
     } catch (err: any) {
@@ -1193,34 +1229,35 @@ function SettingsPage() {
               )}
 
               {/* TABS 3: BILLING TAB */}
-              {activeTab === "billing" && (() => {
-                const getRenewalDate = () => {
-                  if (latestSub?.end_date) {
-                    return formatDateIN(latestSub.end_date);
-                  }
-                  if (latestSub?.start_date) {
-                    const start = new Date(latestSub.start_date);
-                    start.setMonth(start.getMonth() + 1);
-                    return formatDateIN(start);
-                  }
-                  if (latestSub?.created_at) {
-                    const start = new Date(latestSub.created_at);
-                    start.setMonth(start.getMonth() + 1);
-                    return formatDateIN(start);
-                  }
-                  if (profile?.created_at) {
-                    const created = new Date(profile.created_at);
-                    const now = new Date();
-                    const nextCycle = new Date(created);
-                    while (nextCycle.getTime() <= now.getTime()) {
-                      nextCycle.setMonth(nextCycle.getMonth() + 1);
+              {activeTab === "billing" &&
+                (() => {
+                  const getRenewalDate = () => {
+                    if (latestSub?.end_date) {
+                      return formatDateIN(latestSub.end_date);
                     }
-                    return formatDateIN(nextCycle);
-                  }
-                  const d = new Date();
-                  d.setMonth(d.getMonth() + 1);
-                  return formatDateIN(d);
-                };
+                    if (latestSub?.start_date) {
+                      const start = new Date(latestSub.start_date);
+                      start.setMonth(start.getMonth() + 1);
+                      return formatDateIN(start);
+                    }
+                    if (latestSub?.created_at) {
+                      const start = new Date(latestSub.created_at);
+                      start.setMonth(start.getMonth() + 1);
+                      return formatDateIN(start);
+                    }
+                    if (profile?.created_at) {
+                      const created = new Date(profile.created_at);
+                      const now = new Date();
+                      const nextCycle = new Date(created);
+                      while (nextCycle.getTime() <= now.getTime()) {
+                        nextCycle.setMonth(nextCycle.getMonth() + 1);
+                      }
+                      return formatDateIN(nextCycle);
+                    }
+                    const d = new Date();
+                    d.setMonth(d.getMonth() + 1);
+                    return formatDateIN(d);
+                  };
 
                   const isSubCancelled =
                     latestSub?.status === "cancelled" ||
@@ -1288,7 +1325,9 @@ function SettingsPage() {
                                 Cancelled — Access ended: <strong>{getRenewalDate()}</strong>
                               </span>
                               <span>•</span>
-                              <span className="text-amber-700 font-medium">Will not auto-renew</span>
+                              <span className="text-amber-700 font-medium">
+                                Will not auto-renew
+                              </span>
                             </div>
                           ) : (
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-blue-700 font-medium mt-1.5">
@@ -1309,7 +1348,10 @@ function SettingsPage() {
                                   Cancelled (No Active Debits)
                                 </span>
                                 <span className="text-[11px] text-slate-500 font-medium">
-                                  Ended on: <strong className="text-slate-800 font-bold">{getRenewalDate()}</strong>
+                                  Ended on:{" "}
+                                  <strong className="text-slate-800 font-bold">
+                                    {getRenewalDate()}
+                                  </strong>
                                 </span>
                               </>
                             ) : (
@@ -1322,7 +1364,10 @@ function SettingsPage() {
                                   Cancel Subscription
                                 </Button>
                                 <span className="text-[11px] text-slate-500 font-medium">
-                                  Renews / Expires on: <strong className="text-slate-800 font-bold">{getRenewalDate()}</strong>
+                                  Renews / Expires on:{" "}
+                                  <strong className="text-slate-800 font-bold">
+                                    {getRenewalDate()}
+                                  </strong>
                                 </span>
                               </>
                             )}
@@ -1330,844 +1375,960 @@ function SettingsPage() {
                         )}
                       </div>
 
-                    {/* Promo Code & Discount Status */}
-                    {profile?.applied_promo === "TSRHELP" && !profile?.promo_discount_redeemed ? (
-                      <div className="bg-emerald-50/90 border border-emerald-200/90 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
-                        <div className="flex items-start gap-3">
-                          <div className="p-2 bg-emerald-100 rounded-xl text-emerald-700 shrink-0 mt-0.5">
-                            <Sparkles className="h-5 w-5" />
-                          </div>
-                          <div>
-                            <div className="font-bold text-emerald-900 text-sm flex items-center gap-2">
-                              Coupon TSRHELP Active!
-                              <span className="text-[10px] bg-emerald-200/80 text-emerald-800 font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
-                                ₹150 OFF Applied
-                              </span>
+                      {/* Promo Code & Discount Status */}
+                      {profile?.applied_promo === "TSRHELP" && !profile?.promo_discount_redeemed ? (
+                        <div className="bg-emerald-50/90 border border-emerald-200/90 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                          <div className="flex items-start gap-3">
+                            <div className="p-2 bg-emerald-100 rounded-xl text-emerald-700 shrink-0 mt-0.5">
+                              <Sparkles className="h-5 w-5" />
                             </div>
-                            <p className="text-xs text-emerald-700 mt-0.5 leading-relaxed">
-                              Your 1st month of Basic is discounted to <strong>₹349</strong> (save ₹150). AutoPay will recur at ₹499/mo starting month 2.
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    ) : !profile?.promo_discount_redeemed && profile?.plan === "trial" ? (
-                      <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div className="flex items-center gap-2.5">
-                          <Tag className="h-4 w-4 text-slate-500 shrink-0" />
-                          <span className="text-xs font-semibold text-slate-700">Have a promo or coupon code?</span>
-                        </div>
-                        <div className="flex items-center gap-2 max-w-sm w-full sm:w-auto">
-                          <Input
-                            value={promoInput}
-                            onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
-                            className="h-8.5 text-xs uppercase font-mono bg-white"
-                          />
-                          <Button
-                            size="sm"
-                            onClick={applyPromoCode}
-                            disabled={applyingPromo || !promoInput.trim()}
-                            className="h-8.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3"
-                          >
-                            {applyingPromo ? "Applying..." : "Apply"}
-                          </Button>
-                        </div>
-                      </div>
-                    ) : null}
-
-                    {/* Razorpay Plans Grid */}
-                    <div className="space-y-4">
-                      <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wider">
-                        Available Subscription Upgrades
-                      </h3>
-                      <div className="grid md:grid-cols-3 gap-5">
-                      {/* Basic Plan card */}
-                      <div
-                        className={`border rounded-2xl p-5 flex flex-col justify-between transition-all relative ${
-                          profile?.plan === "basic"
-                            ? "border-[#0277bd] bg-blue-50/10 shadow-md ring-2 ring-[#0277bd]/20 scale-102"
-                            : profile?.applied_promo === "TSRHELP" && !profile?.promo_discount_redeemed
-                            ? "border-emerald-500 shadow-md bg-emerald-50/5 ring-2 ring-emerald-500/20"
-                            : "hover:border-gray-300"
-                        }`}
-                      >
-                        {profile?.applied_promo === "TSRHELP" && !profile?.promo_discount_redeemed && (
-                          <div className="absolute top-[-11px] right-4 bg-emerald-600 text-white text-[9px] font-black tracking-wider uppercase px-2 py-0.5 rounded-full shadow flex items-center gap-1">
-                            <Sparkles className="h-3 w-3" />
-                            ₹150 OFF APPLIED
-                          </div>
-                        )}
-                        <div className="space-y-2">
-                          <div className="text-base font-extrabold text-gray-800">Basic Tier</div>
-                          <p className="text-[11px] text-gray-400 leading-snug">
-                            Perfect for single agency builders or small virtual tour creators.
-                          </p>
-                          {profile?.applied_promo === "TSRHELP" && !profile?.promo_discount_redeemed ? (
-                            <div className="pt-2">
-                              <div className="flex items-baseline gap-1.5">
-                                <span className="text-2xl font-black text-emerald-600">₹349</span>
-                                <span className="text-sm text-gray-400 line-through">₹499</span>
-                                <span className="text-[10px] text-emerald-800 font-bold bg-emerald-100 px-1.5 py-0.5 rounded">1st mo</span>
-                              </div>
-                              <div className="text-[10px] text-gray-400 font-medium mt-0.5">
-                                Renews at ₹499/mo autopay onwards
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="pt-2 text-2xl font-black text-gray-900 flex items-baseline gap-0.5">
-                              ₹499<span className="text-xs text-gray-400 font-bold">/mo</span>
-                            </div>
-                          )}
-                          <ul className="text-xs text-gray-500 space-y-1.5 pt-2 border-t font-medium">
-                            <li className="flex items-center gap-1.5">
-                              <Check className="h-3.5 w-3.5 text-green-500 shrink-0" /> 1 user
-                            </li>
-                            <li className="flex items-center gap-1.5">
-                              <Check className="h-3.5 w-3.5 text-green-500 shrink-0" /> 5 tours
-                            </li>
-                            <li className="flex items-center gap-1.5">
-                              <Check className="h-3.5 w-3.5 text-green-500 shrink-0" /> 30 photos
-                              per tour
-                            </li>
-                            <li className="flex items-center gap-1.5">
-                              <Check className="h-3.5 w-3.5 text-green-500 shrink-0" /> Direct Street View Publish
-                            </li>
-                            <li className="flex items-center gap-1.5">
-                              <Check className="h-3.5 w-3.5 text-green-500 shrink-0" /> Email
-                              support
-                            </li>
-                          </ul>
-                        </div>
-                        <Button
-                          onClick={() => triggerRazorpaySimulate("Basic")}
-                          disabled={profile?.plan === "basic" && !isSubCancelled}
-                          className={`w-full mt-5 font-bold ${
-                            profile?.plan === "basic" && !isSubCancelled
-                              ? "bg-gray-100 text-gray-400 cursor-default hover:bg-gray-100"
-                              : profile?.applied_promo === "TSRHELP" && !profile?.promo_discount_redeemed
-                              ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-md cursor-pointer"
-                              : "bg-[#0277bd] hover:bg-[#0266a1] text-white shadow-md"
-                          }`}
-                        >
-                          {profile?.plan === "basic" && !isSubCancelled
-                            ? "Current Plan"
-                            : profile?.applied_promo === "TSRHELP" && !profile?.promo_discount_redeemed
-                            ? "Subscribe at ₹349 (1st Month)"
-                            : "Select Basic"}
-                        </Button>
-                      </div>
-
-                      {/* Pro Plan card (Most Popular) */}
-                      <div
-                        className={`border-2 rounded-2xl p-5 flex flex-col justify-between transition-all relative ${
-                          profile?.plan === "pro"
-                            ? "border-[#8bc34a] bg-green-50/10 shadow-md ring-2 ring-[#8bc34a]/20 scale-102"
-                            : "border-blue-500 shadow-sm hover:scale-102 hover:shadow-md"
-                        }`}
-                      >
-                        <div className="absolute top-[-11px] right-4 bg-blue-500 text-white text-[9px] font-black tracking-wider uppercase px-2 py-0.5 rounded-full shadow">
-                          MOST POPULAR
-                        </div>
-                        <div className="space-y-2">
-                          <div className="text-base font-extrabold text-gray-800 flex items-center gap-1">
-                            Pro Tier
-                            {profile?.plan === "pro" && (
-                              <CheckCircle2 className="h-4.5 w-4.5 text-[#8bc34a]" />
-                            )}
-                          </div>
-                          <p className="text-[11px] text-gray-400 leading-snug">
-                            Designed for professional photographers and virtual tour agencies.
-                          </p>
-                          <div className="pt-2 text-2xl font-black text-gray-900 flex items-baseline gap-0.5">
-                            ₹1,499<span className="text-xs text-gray-400 font-bold">/mo</span>
-                          </div>
-                          <ul className="text-xs text-gray-500 space-y-1.5 pt-2 border-t font-medium">
-                            <li className="flex items-center gap-1.5">
-                              <Check className="h-3.5 w-3.5 text-[#8bc34a] shrink-0" /> 3 users
-                            </li>
-                            <li className="flex items-center gap-1.5">
-                              <Check className="h-3.5 w-3.5 text-[#8bc34a] shrink-0" /> 20 tours
-                            </li>
-                            <li className="flex items-center gap-1.5">
-                              <Check className="h-3.5 w-3.5 text-[#8bc34a] shrink-0" /> 200 photos
-                              per tour
-                            </li>
-                            <li className="flex items-center gap-1.5">
-                              <Check className="h-3.5 w-3.5 text-[#8bc34a] shrink-0" /> Custom Tours & 1-Click Convert
-                            </li>
-                            <li className="flex items-center gap-1.5">
-                              <Check className="h-3.5 w-3.5 text-[#8bc34a] shrink-0" /> Nadir Branding & Blurs
-                            </li>
-                            <li className="flex items-center gap-1.5">
-                              <Check className="h-3.5 w-3.5 text-[#8bc34a] shrink-0" /> WhatsApp
-                              support
-                            </li>
-                          </ul>
-                        </div>
-                        <Button
-                          onClick={() => triggerRazorpaySimulate("Pro")}
-                          disabled={profile?.plan === "pro" && !isSubCancelled}
-                          className={`w-full mt-5 font-bold ${
-                            profile?.plan === "pro" && !isSubCancelled
-                              ? "bg-gray-100 text-gray-400 cursor-default hover:bg-gray-100"
-                              : "bg-blue-500 hover:bg-blue-600 text-white shadow-md"
-                          }`}
-                        >
-                          {profile?.plan === "pro" && !isSubCancelled ? "Current Plan" : "Select Pro Upgrade"}
-                        </Button>
-                      </div>
-
-                      {/* Agency Plan card */}
-                      <div
-                        className={`border rounded-2xl p-5 flex flex-col justify-between transition-all relative ${
-                          profile?.plan === "agency"
-                            ? "border-[#0277bd] bg-blue-50/10 shadow-md ring-2 ring-[#0277bd]/20 scale-102"
-                            : "hover:border-gray-300"
-                        }`}
-                      >
-                        <div className="space-y-2">
-                          <div className="text-base font-extrabold text-gray-800">Agency Tier</div>
-                          <p className="text-[11px] text-gray-400 leading-snug">
-                            Enterprise volume publishing. 50 tours, 10 team seats, and white-labeling.
-                          </p>
-                          <div className="pt-2 text-2xl font-black text-gray-900 flex items-baseline gap-0.5">
-                            ₹2,999<span className="text-xs text-gray-400 font-bold">/mo</span>
-                          </div>
-                          <ul className="text-xs text-gray-500 space-y-1.5 pt-2 border-t font-medium">
-                            <li className="flex items-center gap-1.5">
-                              <Check className="h-3.5 w-3.5 text-green-500 shrink-0" /> 10 team
-                              users
-                            </li>
-                            <li className="flex items-center gap-1.5">
-                              <Check className="h-3.5 w-3.5 text-green-500 shrink-0" /> 50 tours
-                            </li>
-                            <li className="flex items-center gap-1.5">
-                              <Check className="h-3.5 w-3.5 text-green-500 shrink-0" /> Unlimited
-                              photos
-                            </li>
-                            <li className="flex items-center gap-1.5">
-                              <Check className="h-3.5 w-3.5 text-green-500 shrink-0" /> All Pro Features + Custom Tours
-                            </li>
-                            <li className="flex items-center gap-1.5">
-                              <Check className="h-3.5 w-3.5 text-green-500 shrink-0" /> White label
-                              option
-                            </li>
-                            <li className="flex items-center gap-1.5">
-                              <Check className="h-3.5 w-3.5 text-green-500 shrink-0" /> Dedicated
-                              support
-                            </li>
-                          </ul>
-                        </div>
-                        <Button
-                          onClick={() => triggerRazorpaySimulate("Agency")}
-                          disabled={profile?.plan === "agency" && !isSubCancelled}
-                          className={`w-full mt-5 font-bold ${
-                            profile?.plan === "agency" && !isSubCancelled
-                              ? "bg-gray-100 text-gray-400 cursor-default hover:bg-gray-100"
-                              : "bg-[#0277bd] hover:bg-[#0266a1] text-white shadow-md"
-                          }`}
-                        >
-                          {profile?.plan === "agency" && !isSubCancelled
-                            ? "Current Plan"
-                            : isSubCancelled && profile?.plan === "agency"
-                              ? "Reactivate Agency"
-                              : "Select Agency"}
-                        </Button>
-                      </div>
-                    </div>
-
-                    {/* Pay As You Go — Extra Tour Credits Section */}
-                    {(() => {
-                      const basePlanLimits: Record<string, number> = { basic: 5, pro: 20, agency: 50 };
-                      const isPaidSubscriber = profile?.plan && profile.plan !== "trial";
-                      const userBaseLimit = isPaidSubscriber ? (basePlanLimits[profile.plan] ?? 5) : 0;
-                      const currentCapacity = Math.max(profile?.credits ?? 0, userBaseLimit);
-                      const currentExtraCredits = Math.max(0, (profile?.credits ?? 0) - userBaseLimit);
-                      const newCapacity = currentCapacity + paygCredits;
-
-                      return (
-                        <div className="pt-6 border-t space-y-4">
-                          <div className="flex flex-wrap items-center justify-between gap-3">
-                            <div className="space-y-0.5">
-                              <div className="flex items-center gap-2">
-                                <span className="inline-flex items-center gap-1 bg-amber-100 text-amber-800 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border border-amber-200">
-                                  <Zap className="h-3 w-3 fill-amber-500 text-amber-500" /> Pay As You Go
+                            <div>
+                              <div className="font-bold text-emerald-900 text-sm flex items-center gap-2">
+                                Coupon TSRHELP Active!
+                                <span className="text-[10px] bg-emerald-200/80 text-emerald-800 font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
+                                  ₹150 OFF Applied
                                 </span>
-                                <h3 className="text-base font-extrabold text-gray-800">
-                                  Buy Extra Tour Credits
-                                </h3>
                               </div>
-                              <p className="text-xs text-gray-500">
-                                Need to publish extra tours this month without upgrading your plan? Top up on-demand at <strong className="text-gray-800 font-bold">₹100 INR</strong> per tour credit.
+                              <p className="text-xs text-emerald-700 mt-0.5 leading-relaxed">
+                                Your 1st month of Basic is discounted to <strong>₹349</strong> (save
+                                ₹150). AutoPay will recur at ₹499/mo starting month 2.
                               </p>
                             </div>
-                            <div className="text-right">
-                              <span className="text-xs font-bold text-gray-400 block">Pricing</span>
-                              <span className="text-lg font-black text-gray-900">₹100</span>
-                              <span className="text-xs text-gray-400 font-bold"> / tour</span>
-                            </div>
                           </div>
-
-                          {!isPaidSubscriber ? (
-                            /* Locked state for trial users */
-                            <div className="rounded-2xl border-2 border-dashed border-amber-200 bg-amber-50/50 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-                              <div className="flex items-center gap-3.5">
-                                <div className="h-10 w-10 rounded-xl bg-amber-100 border border-amber-200 flex items-center justify-center text-amber-700 shrink-0">
-                                  <Lock className="h-5 w-5" />
-                                </div>
-                                <div>
-                                  <h4 className="text-sm font-bold text-gray-800">Exclusive Add-on for Paid Subscribers</h4>
-                                  <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">
-                                    Pay as you go extra credits are available exclusively to active subscribers. Choose a Basic, Pro, or Agency plan above to unlock extra tour credits.
-                                  </p>
-                                </div>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  window.scrollTo({ top: 300, behavior: "smooth" });
-                                }}
-                                className="bg-[#0277bd] hover:bg-[#0266a1] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all shrink-0 cursor-pointer shadow-sm"
-                              >
-                                Select a Plan Above
-                              </button>
-                            </div>
-                          ) : (
-                            /* Active paid user purchase interface */
-                            <div className="rounded-2xl border bg-gradient-to-br from-slate-50 to-blue-50/20 p-6 space-y-5 shadow-xs">
-                              {/* Current status summary pill */}
-                              <div className="grid sm:grid-cols-3 gap-3">
-                                <div className="bg-white border rounded-xl p-3 shadow-xs">
-                                  <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Base Plan Quota</span>
-                                  <span className="text-base font-extrabold text-gray-800 capitalize">{profile.plan} ({userBaseLimit} tours)</span>
-                                </div>
-                                <div className="bg-white border rounded-xl p-3 shadow-xs">
-                                  <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Purchased Extra Credits</span>
-                                  <span className="text-base font-extrabold text-[#0277bd]">+{currentExtraCredits} extra</span>
-                                </div>
-                                <div className="bg-white border rounded-xl p-3 shadow-xs">
-                                  <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Total Publishing Capacity</span>
-                                  <span className="text-base font-extrabold text-emerald-600">{currentCapacity} tours total</span>
-                                </div>
-                              </div>
-
-                              {/* Quantity Selector */}
-                              <div className="space-y-2.5">
-                                <label className="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1.5">
-                                  <Coins className="h-3.5 w-3.5 text-amber-500" /> Select Number of Extra Credits
-                                </label>
-                                <div className="flex flex-wrap items-center gap-2">
-                                  {[1, 2, 5, 10, 20].map((num) => (
-                                    <button
-                                      key={num}
-                                      type="button"
-                                      onClick={() => setPaygCredits(num)}
-                                      className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
-                                        paygCredits === num
-                                          ? "bg-[#0277bd] text-white border-[#0277bd] shadow-sm scale-102"
-                                          : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50 hover:border-gray-300"
-                                      }`}
-                                    >
-                                      +{num} {num === 1 ? "Credit" : "Credits"} (₹{num * 100})
-                                    </button>
-                                  ))}
-
-                                  {/* Custom stepper */}
-                                  <div className="flex items-center border rounded-xl bg-white overflow-hidden ml-auto">
-                                    <button
-                                      type="button"
-                                      onClick={() => setPaygCredits((prev) => Math.max(1, prev - 1))}
-                                      className="px-2.5 py-2 text-gray-500 hover:bg-gray-100 transition-colors"
-                                      title="Decrease"
-                                    >
-                                      <Minus className="h-3.5 w-3.5" />
-                                    </button>
-                                    <input
-                                      type="number"
-                                      min={1}
-                                      max={100}
-                                      value={paygCredits}
-                                      onChange={(e) => {
-                                        const val = parseInt(e.target.value, 10);
-                                        if (!isNaN(val) && val >= 1) setPaygCredits(Math.min(100, val));
-                                        else if (e.target.value === "") setPaygCredits(1);
-                                      }}
-                                      className="w-14 text-center text-xs font-bold border-0 focus:ring-0 py-1.5"
-                                    />
-                                    <button
-                                      type="button"
-                                      onClick={() => setPaygCredits((prev) => Math.min(100, prev + 1))}
-                                      className="px-2.5 py-2 text-gray-500 hover:bg-gray-100 transition-colors"
-                                      title="Increase"
-                                    >
-                                      <Plus className="h-3.5 w-3.5" />
-                                    </button>
-                                  </div>
-                                </div>
-                              </div>
-
-                              {/* Live calculation banner & Checkout Button */}
-                              <div className="bg-white border rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs">
-                                <div className="space-y-1 text-center sm:text-left">
-                                  <div className="text-xs text-gray-500">
-                                    Publish <strong className="text-gray-900 font-bold">+{paygCredits} extra tour{paygCredits > 1 ? "s" : ""}</strong>
-                                    {" • "}New allowance: <span className="font-bold text-emerald-600">{userBaseLimit} base + {currentExtraCredits + paygCredits} extra = {newCapacity} tours</span>
-                                  </div>
-                                  <div className="text-xs text-gray-400">
-                                    One-time payment • Never expires • Immediate activation
-                                  </div>
-                                </div>
-                                <Button
-                                  onClick={() => triggerPayAsYouGo(paygCredits)}
-                                  disabled={buyingCredits}
-                                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 h-11 rounded-xl shadow-md hover:shadow-lg transition-all w-full sm:w-auto text-sm cursor-pointer shrink-0"
-                                >
-                                  <Zap className="h-4 w-4 mr-1.5 fill-white" />
-                                  {buyingCredits
-                                    ? "Opening Checkout..."
-                                    : `Buy ${paygCredits} Credit${paygCredits > 1 ? "s" : ""} • ₹${paygCredits * 100}`}
-                                </Button>
-                              </div>
-                            </div>
-                          )}
                         </div>
-                      );
-                    })()}
-                  </div>
-
-                  {/* Invoicing and Billing History */}
-                  <div className="space-y-3 pt-6 border-t">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wider">
-                        Billing History
-                      </h3>
-                      <span className="text-[11px] text-gray-400 font-medium">
-                        Automated records & order confirmations
-                      </span>
-                    </div>
-                    <div className="rounded-xl border overflow-hidden shadow-sm">
-                      <table className="w-full text-xs text-left border-collapse">
-                        <thead className="bg-slate-50 text-gray-500 font-bold border-b">
-                          <tr>
-                            <th className="p-3">Billing Date</th>
-                            <th className="p-3">Invoice / Ref ID</th>
-                            <th className="p-3">Plan / Description</th>
-                            <th className="p-3">Amount</th>
-                            <th className="p-3 text-right">Status</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-100 font-medium text-gray-600">
-                          {userSubscriptions.length === 0 && (!profile?.plan || profile?.plan === "trial") ? (
-                            <tr>
-                              <td
-                                colSpan={5}
-                                className="p-6 text-center text-gray-400 italic bg-gray-50/50"
-                              >
-                                No billing records found. Your invoices and payments will compile here once you
-                                upgrade to a premium plan.
-                              </td>
-                            </tr>
-                          ) : (
-                            (userSubscriptions.length > 0
-                              ? userSubscriptions
-                              : [
-                                  {
-                                    id: profile?.id || "sub_active",
-                                    created_at: profile?.created_at || new Date().toISOString(),
-                                    plan: profile?.plan || "agency",
-                                    status: "active",
-                                    amount_inr:
-                                      profile?.plan === "agency"
-                                        ? 2999
-                                        : profile?.plan === "pro"
-                                          ? 1499
-                                          : 499,
-                                    razorpay_subscription_id: null,
-                                  },
-                                ]
-                            ).map((sub: any, idx: number) => {
-                              const isPayg = sub.plan === "pay_as_you_go";
-                              const creditsAmount = sub.amount_inr || 0;
-                              const creditsCount = Math.round(creditsAmount / 100);
-
-                              const planLabel = isPayg
-                                ? `${creditsCount > 0 ? `${creditsCount} ` : ""}Extra Tour Credits (Pay As You Go)`
-                                : `${(sub.plan || "active").charAt(0).toUpperCase() + (sub.plan || "active").slice(1)} Tier Monthly Plan`;
-
-                              const invoiceId = sub.razorpay_subscription_id
-                                ? (sub.razorpay_subscription_id.startsWith("sub_") || sub.razorpay_subscription_id.startsWith("pay_")
-                                    ? sub.razorpay_subscription_id
-                                    : `INV-${sub.id ? sub.id.slice(0, 8).toUpperCase() : `2026-00${idx + 1}`}`)
-                                : `INV-${sub.id ? sub.id.slice(0, 8).toUpperCase() : `2026-00${idx + 1}`}`;
-
-                              const amountFormatted = `₹${(
-                                sub.amount_inr ??
-                                (sub.plan === "agency"
-                                  ? 2999
-                                  : sub.plan === "pro"
-                                    ? 1499
-                                    : 499)
-                              ).toLocaleString("en-IN")}`;
-
-                              return (
-                                <tr key={sub.id || idx} className="hover:bg-slate-50/40 transition-colors">
-                                  <td className="p-3 whitespace-nowrap">
-                                    {formatDateIN(sub.created_at || sub.start_date || new Date().toISOString())}
-                                  </td>
-                                  <td className="p-3 font-mono text-[11px] text-slate-700 font-semibold">
-                                    {invoiceId}
-                                  </td>
-                                  <td className="p-3 font-semibold text-gray-800 flex items-center gap-1.5">
-                                    {isPayg ? (
-                                      <Zap className="h-3.5 w-3.5 text-amber-500 fill-amber-500 shrink-0" />
-                                    ) : (
-                                      <CheckCircle2 className="h-3.5 w-3.5 text-blue-500 shrink-0" />
-                                    )}
-                                    <span>{planLabel}</span>
-                                  </td>
-                                  <td className="p-3 font-bold text-gray-900 whitespace-nowrap">
-                                    {amountFormatted}
-                                  </td>
-                                  <td className="p-3 text-right">
-                                    {sub.status === "cancelled" ? (
-                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 uppercase tracking-wider">
-                                        Cancelled
-                                      </span>
-                                    ) : (
-                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase tracking-wider">
-                                        Paid
-                                      </span>
-                                    )}
-                                  </td>
-                                </tr>
-                              );
-                            })
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
-              );
-            })()}
-
-              {/* TABS: REFERRALS TAB (25% Lifetime Recurring Commission - Admin Assigned Only) */}
-              {activeTab === "referrals" && hasReferralAccess && (() => {
-                const totalEarned = referralCommissions
-                  .filter((c) => c.status !== "void")
-                  .reduce((sum, c) => sum + (Number(c.commission_amount_inr) || 0), 0);
-
-                const totalPaid = referralPayouts.reduce(
-                  (sum, p) => sum + (Number(p.amount_inr) || 0),
-                  0,
-                );
-
-                const availableBalance = Math.max(0, totalEarned - totalPaid);
-
-                return (
-                  <div className="space-y-8 max-w-4xl">
-                    {/* Header */}
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h2 className="text-xl font-bold text-gray-800">Referral Program</h2>
-                        <span className="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-200">
-                          25% Lifetime Commission
-                        </span>
-                      </div>
-                      <p className="text-xs text-gray-400 mt-1">
-                        Share your unique referral code with photographers and agencies. Earn 25% recurring commission on every monthly subscription renewal and credit purchase they make.
-                      </p>
-                    </div>
-
-                    {/* Referral Code Hero Box */}
-                    <div className="bg-gradient-to-br from-[#0277bd]/5 via-sky-50/50 to-indigo-50/30 border border-[#0277bd]/20 rounded-2xl p-6 shadow-sm">
-                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                        <div className="space-y-2">
-                          <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
-                            Your Personal Referral Code
-                          </span>
-                          <div className="flex items-center gap-3">
-                            <span className="text-2xl md:text-3xl font-mono font-black text-[#0277bd] tracking-widest bg-white border border-[#0277bd]/30 px-4 py-1.5 rounded-xl shadow-inner">
-                              {referralCode || "LOADING..."}
+                      ) : !profile?.promo_discount_redeemed && profile?.plan === "trial" ? (
+                        <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div className="flex items-center gap-2.5">
+                            <Tag className="h-4 w-4 text-slate-500 shrink-0" />
+                            <span className="text-xs font-semibold text-slate-700">
+                              Have a promo or coupon code?
                             </span>
+                          </div>
+                          <div className="flex items-center gap-2 max-w-sm w-full sm:w-auto">
+                            <Input
+                              value={promoInput}
+                              onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                              className="h-8.5 text-xs uppercase font-mono bg-white"
+                            />
                             <Button
-                              type="button"
-                              onClick={copyReferralCode}
-                              variant="outline"
-                              className="h-10 px-4 gap-2 font-bold text-xs border-gray-300 hover:border-[#0277bd] hover:text-[#0277bd] bg-white cursor-pointer"
+                              size="sm"
+                              onClick={applyPromoCode}
+                              disabled={applyingPromo || !promoInput.trim()}
+                              className="h-8.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3"
                             >
-                              {copiedCode ? (
-                                <>
-                                  <Check className="h-4 w-4 text-emerald-600" />
-                                  <span className="text-emerald-600">Copied!</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Copy className="h-4 w-4" />
-                                  <span>Copy Code</span>
-                                </>
-                              )}
+                              {applyingPromo ? "Applying..." : "Apply"}
                             </Button>
                           </div>
-                          <p className="text-[11px] text-gray-500">
-                            Photographers can enter this code in the &ldquo;Referral Code&rdquo; field on the signup page.
-                          </p>
                         </div>
+                      ) : null}
 
-                        {/* Copy Link Option */}
-                        <div className="flex flex-col gap-2 md:items-end">
-                          <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
-                            Quick Share Link
-                          </span>
-                          <Button
-                            type="button"
-                            onClick={copyReferralLink}
-                            className="bg-[#0277bd] hover:bg-[#0266a1] text-white font-bold h-10 px-5 gap-2 shadow-sm text-xs cursor-pointer"
+                      {/* Razorpay Plans Grid */}
+                      <div className="space-y-4">
+                        <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wider">
+                          Available Subscription Upgrades
+                        </h3>
+                        <div className="grid md:grid-cols-3 gap-5">
+                          {/* Basic Plan card */}
+                          <div
+                            className={`border rounded-2xl p-5 flex flex-col justify-between transition-all relative ${
+                              profile?.plan === "basic"
+                                ? "border-[#0277bd] bg-blue-50/10 shadow-md ring-2 ring-[#0277bd]/20 scale-102"
+                                : profile?.applied_promo === "TSRHELP" &&
+                                    !profile?.promo_discount_redeemed
+                                  ? "border-emerald-500 shadow-md bg-emerald-50/5 ring-2 ring-emerald-500/20"
+                                  : "hover:border-gray-300"
+                            }`}
                           >
-                            {copiedLink ? (
-                              <>
-                                <Check className="h-4 w-4" /> Link Copied!
-                              </>
-                            ) : (
-                              <>
-                                <ExternalLink className="h-4 w-4" /> Copy Direct Signup Link
-                              </>
-                            )}
-                          </Button>
-                          <span className="text-[10px] text-gray-400">
-                            Auto-fills your referral code upon opening signup
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* KPI Cards Grid */}
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                      <div className="bg-slate-50 border border-gray-200/80 rounded-2xl p-4 space-y-1">
-                        <div className="flex items-center justify-between text-gray-400">
-                          <span className="text-xs font-bold uppercase tracking-wider">Referred</span>
-                          <Users className="h-4 w-4 text-[#0277bd]" />
-                        </div>
-                        <div className="text-2xl font-black text-gray-800">
-                          {referralsCount}
-                        </div>
-                        <p className="text-[10px] text-gray-400">Active attributions</p>
-                      </div>
-
-                      <div className="bg-slate-50 border border-gray-200/80 rounded-2xl p-4 space-y-1">
-                        <div className="flex items-center justify-between text-gray-400">
-                          <span className="text-xs font-bold uppercase tracking-wider">Lifetime Earned</span>
-                          <DollarSign className="h-4 w-4 text-emerald-600" />
-                        </div>
-                        <div className="text-2xl font-black text-emerald-600">
-                          ₹{Math.round(totalEarned).toLocaleString("en-IN")}
-                        </div>
-                        <p className="text-[10px] text-gray-400">25% recurring total</p>
-                      </div>
-
-                      <div className="bg-slate-50 border border-gray-200/80 rounded-2xl p-4 space-y-1">
-                        <div className="flex items-center justify-between text-gray-400">
-                          <span className="text-xs font-bold uppercase tracking-wider">Unpaid Balance</span>
-                          <Wallet className="h-4 w-4 text-[#0277bd]" />
-                        </div>
-                        <div className="text-2xl font-black text-[#0277bd]">
-                          ₹{Math.round(availableBalance).toLocaleString("en-IN")}
-                        </div>
-                        <p className="text-[10px] text-gray-400">Ready for next payout</p>
-                      </div>
-
-                      <div className="bg-slate-50 border border-gray-200/80 rounded-2xl p-4 space-y-1">
-                        <div className="flex items-center justify-between text-gray-400">
-                          <span className="text-xs font-bold uppercase tracking-wider">Total Settled</span>
-                          <CheckCircle2 className="h-4 w-4 text-blue-600" />
-                        </div>
-                        <div className="text-2xl font-black text-gray-800">
-                          ₹{Math.round(totalPaid).toLocaleString("en-IN")}
-                        </div>
-                        <p className="text-[10px] text-gray-400">Paid out to date</p>
-                      </div>
-                    </div>
-
-                    {/* Two Column Layout: Payout Settings & Commission Ledger */}
-                    <div className="grid md:grid-cols-5 gap-8 pt-2">
-                      {/* Left: Payout Settings Form (2 cols) */}
-                      <div className="md:col-span-2 space-y-4">
-                        <div>
-                          <h3 className="text-base font-bold text-gray-800">Payout Preferences</h3>
-                          <p className="text-xs text-gray-400 mt-0.5">
-                            Enter your UPI ID or bank details to receive monthly commission settlements.
-                          </p>
-                        </div>
-
-                        <form onSubmit={handleSavePayoutDetails} className="space-y-4 bg-slate-50/50 border rounded-2xl p-5">
-                          <div className="space-y-1.5">
-                            <Label htmlFor="payoutUpi" className="text-xs font-bold text-gray-600">
-                              UPI ID (Instant Payout)
-                            </Label>
-                            <Input
-                              id="payoutUpi"
-                              placeholder="e.g. yourname@okhdfcbank"
-                              value={payoutUpiId}
-                              onChange={(e) => setPayoutUpiId(e.target.value)}
-                              className="bg-white text-sm"
-                            />
-                            <p className="text-[10px] text-gray-400">
-                              Supports GPay, PhonePe, Paytm, or BHIM UPI IDs.
-                            </p>
+                            {profile?.applied_promo === "TSRHELP" &&
+                              !profile?.promo_discount_redeemed && (
+                                <div className="absolute top-[-11px] right-4 bg-emerald-600 text-white text-[9px] font-black tracking-wider uppercase px-2 py-0.5 rounded-full shadow flex items-center gap-1">
+                                  <Sparkles className="h-3 w-3" />
+                                  ₹150 OFF APPLIED
+                                </div>
+                              )}
+                            <div className="space-y-2">
+                              <div className="text-base font-extrabold text-gray-800">
+                                Basic Tier
+                              </div>
+                              <p className="text-[11px] text-gray-400 leading-snug">
+                                Perfect for single agency builders or small virtual tour creators.
+                              </p>
+                              {profile?.applied_promo === "TSRHELP" &&
+                              !profile?.promo_discount_redeemed ? (
+                                <div className="pt-2">
+                                  <div className="flex items-baseline gap-1.5">
+                                    <span className="text-2xl font-black text-emerald-600">
+                                      ₹349
+                                    </span>
+                                    <span className="text-sm text-gray-400 line-through">₹499</span>
+                                    <span className="text-[10px] text-emerald-800 font-bold bg-emerald-100 px-1.5 py-0.5 rounded">
+                                      1st mo
+                                    </span>
+                                  </div>
+                                  <div className="text-[10px] text-gray-400 font-medium mt-0.5">
+                                    Renews at ₹499/mo autopay onwards
+                                  </div>
+                                </div>
+                              ) : (
+                                <div className="pt-2 text-2xl font-black text-gray-900 flex items-baseline gap-0.5">
+                                  ₹499<span className="text-xs text-gray-400 font-bold">/mo</span>
+                                </div>
+                              )}
+                              <ul className="text-xs text-gray-500 space-y-1.5 pt-2 border-t font-medium">
+                                <li className="flex items-center gap-1.5">
+                                  <Check className="h-3.5 w-3.5 text-green-500 shrink-0" /> 1 user
+                                </li>
+                                <li className="flex items-center gap-1.5">
+                                  <Check className="h-3.5 w-3.5 text-green-500 shrink-0" /> 5 tours
+                                </li>
+                                <li className="flex items-center gap-1.5">
+                                  <Check className="h-3.5 w-3.5 text-green-500 shrink-0" /> 30
+                                  photos per tour
+                                </li>
+                                <li className="flex items-center gap-1.5">
+                                  <Check className="h-3.5 w-3.5 text-green-500 shrink-0" /> Direct
+                                  Street View Publish
+                                </li>
+                                <li className="flex items-center gap-1.5">
+                                  <Check className="h-3.5 w-3.5 text-green-500 shrink-0" /> Email
+                                  support
+                                </li>
+                              </ul>
+                            </div>
+                            <Button
+                              onClick={() => triggerRazorpaySimulate("Basic")}
+                              disabled={profile?.plan === "basic" && !isSubCancelled}
+                              className={`w-full mt-5 font-bold ${
+                                profile?.plan === "basic" && !isSubCancelled
+                                  ? "bg-gray-100 text-gray-400 cursor-default hover:bg-gray-100"
+                                  : profile?.applied_promo === "TSRHELP" &&
+                                      !profile?.promo_discount_redeemed
+                                    ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-md cursor-pointer"
+                                    : "bg-[#0277bd] hover:bg-[#0266a1] text-white shadow-md"
+                              }`}
+                            >
+                              {profile?.plan === "basic" && !isSubCancelled
+                                ? "Current Plan"
+                                : profile?.applied_promo === "TSRHELP" &&
+                                    !profile?.promo_discount_redeemed
+                                  ? "Subscribe at ₹349 (1st Month)"
+                                  : "Select Basic"}
+                            </Button>
                           </div>
 
-                          <div className="space-y-1.5">
-                            <Label htmlFor="payoutName" className="text-xs font-bold text-gray-600">
-                              Account Holder Name
-                            </Label>
-                            <Input
-                              id="payoutName"
-                              placeholder="e.g. Prashant Kumar"
-                              value={payoutAccountName}
-                              onChange={(e) => setPayoutAccountName(e.target.value)}
-                              className="bg-white text-sm"
-                            />
-                          </div>
-
-                          <div className="space-y-1.5">
-                            <Label htmlFor="payoutBank" className="text-xs font-bold text-gray-600">
-                              Bank Account Number (Optional)
-                            </Label>
-                            <Input
-                              id="payoutBank"
-                              placeholder="Account number"
-                              value={payoutBankAccount}
-                              onChange={(e) => setPayoutBankAccount(e.target.value)}
-                              className="bg-white text-sm"
-                            />
-                          </div>
-
-                          <div className="space-y-1.5">
-                            <Label htmlFor="payoutIfsc" className="text-xs font-bold text-gray-600">
-                              IFSC Code (Optional)
-                            </Label>
-                            <Input
-                              id="payoutIfsc"
-                              placeholder="e.g. HDFC0001234"
-                              value={payoutIfsc}
-                              onChange={(e) => setPayoutIfsc(e.target.value.toUpperCase())}
-                              className="bg-white text-sm uppercase font-mono"
-                            />
-                          </div>
-
-                          <Button
-                            type="submit"
-                            disabled={savingPayout}
-                            className="w-full bg-[#0277bd] hover:bg-[#0266a1] text-white font-bold h-10 shadow-sm text-xs cursor-pointer mt-2"
+                          {/* Pro Plan card (Most Popular) */}
+                          <div
+                            className={`border-2 rounded-2xl p-5 flex flex-col justify-between transition-all relative ${
+                              profile?.plan === "pro"
+                                ? "border-[#8bc34a] bg-green-50/10 shadow-md ring-2 ring-[#8bc34a]/20 scale-102"
+                                : "border-blue-500 shadow-sm hover:scale-102 hover:shadow-md"
+                            }`}
                           >
-                            {savingPayout ? "Saving Details..." : "Save Payout Details"}
-                          </Button>
-                        </form>
-                      </div>
+                            <div className="absolute top-[-11px] right-4 bg-blue-500 text-white text-[9px] font-black tracking-wider uppercase px-2 py-0.5 rounded-full shadow">
+                              MOST POPULAR
+                            </div>
+                            <div className="space-y-2">
+                              <div className="text-base font-extrabold text-gray-800 flex items-center gap-1">
+                                Pro Tier
+                                {profile?.plan === "pro" && (
+                                  <CheckCircle2 className="h-4.5 w-4.5 text-[#8bc34a]" />
+                                )}
+                              </div>
+                              <p className="text-[11px] text-gray-400 leading-snug">
+                                Designed for professional photographers and virtual tour agencies.
+                              </p>
+                              <div className="pt-2 text-2xl font-black text-gray-900 flex items-baseline gap-0.5">
+                                ₹1,499<span className="text-xs text-gray-400 font-bold">/mo</span>
+                              </div>
+                              <ul className="text-xs text-gray-500 space-y-1.5 pt-2 border-t font-medium">
+                                <li className="flex items-center gap-1.5">
+                                  <Check className="h-3.5 w-3.5 text-[#8bc34a] shrink-0" /> 3 users
+                                </li>
+                                <li className="flex items-center gap-1.5">
+                                  <Check className="h-3.5 w-3.5 text-[#8bc34a] shrink-0" /> 20 tours
+                                </li>
+                                <li className="flex items-center gap-1.5">
+                                  <Check className="h-3.5 w-3.5 text-[#8bc34a] shrink-0" /> 200
+                                  photos per tour
+                                </li>
+                                <li className="flex items-center gap-1.5">
+                                  <Check className="h-3.5 w-3.5 text-[#8bc34a] shrink-0" /> Custom
+                                  Tours & 1-Click Convert
+                                </li>
+                                <li className="flex items-center gap-1.5">
+                                  <Check className="h-3.5 w-3.5 text-[#8bc34a] shrink-0" /> Nadir
+                                  Branding & Blurs
+                                </li>
+                                <li className="flex items-center gap-1.5">
+                                  <Check className="h-3.5 w-3.5 text-[#8bc34a] shrink-0" /> WhatsApp
+                                  support
+                                </li>
+                              </ul>
+                            </div>
+                            <Button
+                              onClick={() => triggerRazorpaySimulate("Pro")}
+                              disabled={profile?.plan === "pro" && !isSubCancelled}
+                              className={`w-full mt-5 font-bold ${
+                                profile?.plan === "pro" && !isSubCancelled
+                                  ? "bg-gray-100 text-gray-400 cursor-default hover:bg-gray-100"
+                                  : "bg-blue-500 hover:bg-blue-600 text-white shadow-md"
+                              }`}
+                            >
+                              {profile?.plan === "pro" && !isSubCancelled
+                                ? "Current Plan"
+                                : "Select Pro Upgrade"}
+                            </Button>
+                          </div>
 
-                      {/* Right: Commission Activity Ledger (3 cols) */}
-                      <div className="md:col-span-3 space-y-4">
-                        <div>
-                          <h3 className="text-base font-bold text-gray-800">Earnings & Commission History</h3>
-                          <p className="text-xs text-gray-400 mt-0.5">
-                            Lifetime 25% commissions logged automatically on each renewal.
-                          </p>
+                          {/* Agency Plan card */}
+                          <div
+                            className={`border rounded-2xl p-5 flex flex-col justify-between transition-all relative ${
+                              profile?.plan === "agency"
+                                ? "border-[#0277bd] bg-blue-50/10 shadow-md ring-2 ring-[#0277bd]/20 scale-102"
+                                : "hover:border-gray-300"
+                            }`}
+                          >
+                            <div className="space-y-2">
+                              <div className="text-base font-extrabold text-gray-800">
+                                Agency Tier
+                              </div>
+                              <p className="text-[11px] text-gray-400 leading-snug">
+                                Enterprise volume publishing. 50 tours, 10 team seats, and
+                                white-labeling.
+                              </p>
+                              <div className="pt-2 text-2xl font-black text-gray-900 flex items-baseline gap-0.5">
+                                ₹2,999<span className="text-xs text-gray-400 font-bold">/mo</span>
+                              </div>
+                              <ul className="text-xs text-gray-500 space-y-1.5 pt-2 border-t font-medium">
+                                <li className="flex items-center gap-1.5">
+                                  <Check className="h-3.5 w-3.5 text-green-500 shrink-0" /> 10 team
+                                  users
+                                </li>
+                                <li className="flex items-center gap-1.5">
+                                  <Check className="h-3.5 w-3.5 text-green-500 shrink-0" /> 50 tours
+                                </li>
+                                <li className="flex items-center gap-1.5">
+                                  <Check className="h-3.5 w-3.5 text-green-500 shrink-0" />{" "}
+                                  Unlimited photos
+                                </li>
+                                <li className="flex items-center gap-1.5">
+                                  <Check className="h-3.5 w-3.5 text-green-500 shrink-0" /> All Pro
+                                  Features + Custom Tours
+                                </li>
+                                <li className="flex items-center gap-1.5">
+                                  <Check className="h-3.5 w-3.5 text-green-500 shrink-0" /> White
+                                  label option
+                                </li>
+                                <li className="flex items-center gap-1.5">
+                                  <Check className="h-3.5 w-3.5 text-green-500 shrink-0" />{" "}
+                                  Dedicated support
+                                </li>
+                              </ul>
+                            </div>
+                            <Button
+                              onClick={() => triggerRazorpaySimulate("Agency")}
+                              disabled={profile?.plan === "agency" && !isSubCancelled}
+                              className={`w-full mt-5 font-bold ${
+                                profile?.plan === "agency" && !isSubCancelled
+                                  ? "bg-gray-100 text-gray-400 cursor-default hover:bg-gray-100"
+                                  : "bg-[#0277bd] hover:bg-[#0266a1] text-white shadow-md"
+                              }`}
+                            >
+                              {profile?.plan === "agency" && !isSubCancelled
+                                ? "Current Plan"
+                                : isSubCancelled && profile?.plan === "agency"
+                                  ? "Reactivate Agency"
+                                  : "Select Agency"}
+                            </Button>
+                          </div>
                         </div>
 
-                        <div className="border rounded-2xl overflow-hidden shadow-sm bg-white">
-                          <div className="overflow-x-auto max-h-[420px]">
-                            <table className="w-full text-left text-xs">
-                              <thead className="bg-slate-50 border-b text-gray-500 uppercase tracking-wider font-bold text-[10px] sticky top-0">
-                                <tr>
-                                  <th className="p-3 pl-4">Date</th>
-                                  <th className="p-3">Plan / Item</th>
-                                  <th className="p-3 text-right">Payment</th>
-                                  <th className="p-3 text-right">Commission (25%)</th>
-                                  <th className="p-3 text-center pr-4">Status</th>
-                                </tr>
-                              </thead>
-                              <tbody className="divide-y divide-gray-100 font-medium text-gray-600">
-                                {referralCommissions.length === 0 ? (
-                                  <tr>
-                                    <td
-                                      colSpan={5}
-                                      className="p-8 text-center text-gray-400 italic bg-gray-50/50"
+                        {/* Pay As You Go — Extra Tour Credits Section */}
+                        {(() => {
+                          const basePlanLimits: Record<string, number> = {
+                            basic: 5,
+                            pro: 20,
+                            agency: 50,
+                          };
+                          const isPaidSubscriber = profile?.plan && profile.plan !== "trial";
+                          const userBaseLimit = isPaidSubscriber
+                            ? (basePlanLimits[profile.plan] ?? 5)
+                            : 0;
+                          const currentCapacity = Math.max(profile?.credits ?? 0, userBaseLimit);
+                          const currentExtraCredits = Math.max(
+                            0,
+                            (profile?.credits ?? 0) - userBaseLimit,
+                          );
+                          const newCapacity = currentCapacity + paygCredits;
+
+                          return (
+                            <div className="pt-6 border-t space-y-4">
+                              <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div className="space-y-0.5">
+                                  <div className="flex items-center gap-2">
+                                    <span className="inline-flex items-center gap-1 bg-amber-100 text-amber-800 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border border-amber-200">
+                                      <Zap className="h-3 w-3 fill-amber-500 text-amber-500" /> Pay
+                                      As You Go
+                                    </span>
+                                    <h3 className="text-base font-extrabold text-gray-800">
+                                      Buy Extra Tour Credits
+                                    </h3>
+                                  </div>
+                                  <p className="text-xs text-gray-500">
+                                    Need to publish extra tours this month without upgrading your
+                                    plan? Top up on-demand at{" "}
+                                    <strong className="text-gray-800 font-bold">₹100 INR</strong>{" "}
+                                    per tour credit.
+                                  </p>
+                                </div>
+                                <div className="text-right">
+                                  <span className="text-xs font-bold text-gray-400 block">
+                                    Pricing
+                                  </span>
+                                  <span className="text-lg font-black text-gray-900">₹100</span>
+                                  <span className="text-xs text-gray-400 font-bold"> / tour</span>
+                                </div>
+                              </div>
+
+                              {!isPaidSubscriber ? (
+                                /* Locked state for trial users */
+                                <div className="rounded-2xl border-2 border-dashed border-amber-200 bg-amber-50/50 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                                  <div className="flex items-center gap-3.5">
+                                    <div className="h-10 w-10 rounded-xl bg-amber-100 border border-amber-200 flex items-center justify-center text-amber-700 shrink-0">
+                                      <Lock className="h-5 w-5" />
+                                    </div>
+                                    <div>
+                                      <h4 className="text-sm font-bold text-gray-800">
+                                        Exclusive Add-on for Paid Subscribers
+                                      </h4>
+                                      <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">
+                                        Pay as you go extra credits are available exclusively to
+                                        active subscribers. Choose a Basic, Pro, or Agency plan
+                                        above to unlock extra tour credits.
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      window.scrollTo({ top: 300, behavior: "smooth" });
+                                    }}
+                                    className="bg-[#0277bd] hover:bg-[#0266a1] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all shrink-0 cursor-pointer shadow-sm"
+                                  >
+                                    Select a Plan Above
+                                  </button>
+                                </div>
+                              ) : (
+                                /* Active paid user purchase interface */
+                                <div className="rounded-2xl border bg-gradient-to-br from-slate-50 to-blue-50/20 p-6 space-y-5 shadow-xs">
+                                  {/* Current status summary pill */}
+                                  <div className="grid sm:grid-cols-3 gap-3">
+                                    <div className="bg-white border rounded-xl p-3 shadow-xs">
+                                      <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">
+                                        Base Plan Quota
+                                      </span>
+                                      <span className="text-base font-extrabold text-gray-800 capitalize">
+                                        {profile.plan} ({userBaseLimit} tours)
+                                      </span>
+                                    </div>
+                                    <div className="bg-white border rounded-xl p-3 shadow-xs">
+                                      <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">
+                                        Purchased Extra Credits
+                                      </span>
+                                      <span className="text-base font-extrabold text-[#0277bd]">
+                                        +{currentExtraCredits} extra
+                                      </span>
+                                    </div>
+                                    <div className="bg-white border rounded-xl p-3 shadow-xs">
+                                      <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">
+                                        Total Publishing Capacity
+                                      </span>
+                                      <span className="text-base font-extrabold text-emerald-600">
+                                        {currentCapacity} tours total
+                                      </span>
+                                    </div>
+                                  </div>
+
+                                  {/* Quantity Selector */}
+                                  <div className="space-y-2.5">
+                                    <label className="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1.5">
+                                      <Coins className="h-3.5 w-3.5 text-amber-500" /> Select Number
+                                      of Extra Credits
+                                    </label>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      {[1, 2, 5, 10, 20].map((num) => (
+                                        <button
+                                          key={num}
+                                          type="button"
+                                          onClick={() => setPaygCredits(num)}
+                                          className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+                                            paygCredits === num
+                                              ? "bg-[#0277bd] text-white border-[#0277bd] shadow-sm scale-102"
+                                              : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50 hover:border-gray-300"
+                                          }`}
+                                        >
+                                          +{num} {num === 1 ? "Credit" : "Credits"} (₹{num * 100})
+                                        </button>
+                                      ))}
+
+                                      {/* Custom stepper */}
+                                      <div className="flex items-center border rounded-xl bg-white overflow-hidden ml-auto">
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setPaygCredits((prev) => Math.max(1, prev - 1))
+                                          }
+                                          className="px-2.5 py-2 text-gray-500 hover:bg-gray-100 transition-colors"
+                                          title="Decrease"
+                                        >
+                                          <Minus className="h-3.5 w-3.5" />
+                                        </button>
+                                        <input
+                                          type="number"
+                                          min={1}
+                                          max={100}
+                                          value={paygCredits}
+                                          onChange={(e) => {
+                                            const val = parseInt(e.target.value, 10);
+                                            if (!isNaN(val) && val >= 1)
+                                              setPaygCredits(Math.min(100, val));
+                                            else if (e.target.value === "") setPaygCredits(1);
+                                          }}
+                                          className="w-14 text-center text-xs font-bold border-0 focus:ring-0 py-1.5"
+                                        />
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setPaygCredits((prev) => Math.min(100, prev + 1))
+                                          }
+                                          className="px-2.5 py-2 text-gray-500 hover:bg-gray-100 transition-colors"
+                                          title="Increase"
+                                        >
+                                          <Plus className="h-3.5 w-3.5" />
+                                        </button>
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  {/* Live calculation banner & Checkout Button */}
+                                  <div className="bg-white border rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs">
+                                    <div className="space-y-1 text-center sm:text-left">
+                                      <div className="text-xs text-gray-500">
+                                        Publish{" "}
+                                        <strong className="text-gray-900 font-bold">
+                                          +{paygCredits} extra tour{paygCredits > 1 ? "s" : ""}
+                                        </strong>
+                                        {" • "}New allowance:{" "}
+                                        <span className="font-bold text-emerald-600">
+                                          {userBaseLimit} base + {currentExtraCredits + paygCredits}{" "}
+                                          extra = {newCapacity} tours
+                                        </span>
+                                      </div>
+                                      <div className="text-xs text-gray-400">
+                                        One-time payment • Never expires • Immediate activation
+                                      </div>
+                                    </div>
+                                    <Button
+                                      onClick={() => triggerPayAsYouGo(paygCredits)}
+                                      disabled={buyingCredits}
+                                      className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 h-11 rounded-xl shadow-md hover:shadow-lg transition-all w-full sm:w-auto text-sm cursor-pointer shrink-0"
                                     >
-                                      No commissions recorded yet. Once users sign up with your code and make a purchase, earnings will appear here instantly.
-                                    </td>
-                                  </tr>
-                                ) : (
-                                  referralCommissions.map((comm: any) => (
-                                    <tr key={comm.id} className="hover:bg-slate-50/50 transition-colors">
-                                      <td className="p-3 pl-4 text-gray-400 whitespace-nowrap">
-                                        {formatDateIN(comm.created_at)}
+                                      <Zap className="h-4 w-4 mr-1.5 fill-white" />
+                                      {buyingCredits
+                                        ? "Opening Checkout..."
+                                        : `Buy ${paygCredits} Credit${paygCredits > 1 ? "s" : ""} • ₹${paygCredits * 100}`}
+                                    </Button>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })()}
+                      </div>
+
+                      {/* Invoicing and Billing History */}
+                      <div className="space-y-3 pt-6 border-t">
+                        <div className="flex items-center justify-between">
+                          <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wider">
+                            Billing History
+                          </h3>
+                          <span className="text-[11px] text-gray-400 font-medium">
+                            Automated records & order confirmations
+                          </span>
+                        </div>
+                        <div className="rounded-xl border overflow-hidden shadow-sm">
+                          <table className="w-full text-xs text-left border-collapse">
+                            <thead className="bg-slate-50 text-gray-500 font-bold border-b">
+                              <tr>
+                                <th className="p-3">Billing Date</th>
+                                <th className="p-3">Invoice / Ref ID</th>
+                                <th className="p-3">Plan / Description</th>
+                                <th className="p-3">Amount</th>
+                                <th className="p-3 text-right">Status</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100 font-medium text-gray-600">
+                              {userSubscriptions.length === 0 &&
+                              (!profile?.plan || profile?.plan === "trial") ? (
+                                <tr>
+                                  <td
+                                    colSpan={5}
+                                    className="p-6 text-center text-gray-400 italic bg-gray-50/50"
+                                  >
+                                    No billing records found. Your invoices and payments will
+                                    compile here once you upgrade to a premium plan.
+                                  </td>
+                                </tr>
+                              ) : (
+                                (userSubscriptions.length > 0
+                                  ? userSubscriptions
+                                  : [
+                                      {
+                                        id: profile?.id || "sub_active",
+                                        created_at: profile?.created_at || new Date().toISOString(),
+                                        plan: profile?.plan || "agency",
+                                        status: "active",
+                                        amount_inr:
+                                          profile?.plan === "agency"
+                                            ? 2999
+                                            : profile?.plan === "pro"
+                                              ? 1499
+                                              : 499,
+                                        razorpay_subscription_id: null,
+                                      },
+                                    ]
+                                ).map((sub: any, idx: number) => {
+                                  const isPayg = sub.plan === "pay_as_you_go";
+                                  const creditsAmount = sub.amount_inr || 0;
+                                  const creditsCount = Math.round(creditsAmount / 100);
+
+                                  const planLabel = isPayg
+                                    ? `${creditsCount > 0 ? `${creditsCount} ` : ""}Extra Tour Credits (Pay As You Go)`
+                                    : `${(sub.plan || "active").charAt(0).toUpperCase() + (sub.plan || "active").slice(1)} Tier Monthly Plan`;
+
+                                  const invoiceId = sub.razorpay_subscription_id
+                                    ? sub.razorpay_subscription_id.startsWith("sub_") ||
+                                      sub.razorpay_subscription_id.startsWith("pay_")
+                                      ? sub.razorpay_subscription_id
+                                      : `INV-${sub.id ? sub.id.slice(0, 8).toUpperCase() : `2026-00${idx + 1}`}`
+                                    : `INV-${sub.id ? sub.id.slice(0, 8).toUpperCase() : `2026-00${idx + 1}`}`;
+
+                                  const amountFormatted = `₹${(
+                                    sub.amount_inr ??
+                                    (sub.plan === "agency" ? 2999 : sub.plan === "pro" ? 1499 : 499)
+                                  ).toLocaleString("en-IN")}`;
+
+                                  return (
+                                    <tr
+                                      key={sub.id || idx}
+                                      className="hover:bg-slate-50/40 transition-colors"
+                                    >
+                                      <td className="p-3 whitespace-nowrap">
+                                        {formatDateIN(
+                                          sub.created_at ||
+                                            sub.start_date ||
+                                            new Date().toISOString(),
+                                        )}
                                       </td>
-                                      <td className="p-3 font-semibold text-gray-700 capitalize whitespace-nowrap">
-                                        {comm.plan_name === "pay_as_you_go"
-                                          ? "Tour Credits"
-                                          : `${comm.plan_name} Plan`}
+                                      <td className="p-3 font-mono text-[11px] text-slate-700 font-semibold">
+                                        {invoiceId}
                                       </td>
-                                      <td className="p-3 text-right font-mono text-gray-500 whitespace-nowrap">
-                                        ₹{Number(comm.payment_amount_inr || 0).toLocaleString("en-IN")}
+                                      <td className="p-3 font-semibold text-gray-800 flex items-center gap-1.5">
+                                        {isPayg ? (
+                                          <Zap className="h-3.5 w-3.5 text-amber-500 fill-amber-500 shrink-0" />
+                                        ) : (
+                                          <CheckCircle2 className="h-3.5 w-3.5 text-blue-500 shrink-0" />
+                                        )}
+                                        <span>{planLabel}</span>
                                       </td>
-                                      <td className="p-3 text-right font-mono font-bold text-emerald-600 whitespace-nowrap">
-                                        ₹{Number(comm.commission_amount_inr || 0).toLocaleString("en-IN")}
+                                      <td className="p-3 font-bold text-gray-900 whitespace-nowrap">
+                                        {amountFormatted}
                                       </td>
-                                      <td className="p-3 text-center pr-4 whitespace-nowrap">
-                                        {comm.status === "paid" ? (
-                                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                                            Paid
-                                          </span>
-                                        ) : comm.status === "void" ? (
-                                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                                            Void
+                                      <td className="p-3 text-right">
+                                        {sub.status === "cancelled" ? (
+                                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 uppercase tracking-wider">
+                                            Cancelled
                                           </span>
                                         ) : (
-                                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                            Approved
+                                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase tracking-wider">
+                                            Paid
                                           </span>
                                         )}
                                       </td>
                                     </tr>
-                                  ))
-                                )}
-                              </tbody>
-                            </table>
-                          </div>
+                                  );
+                                })
+                              )}
+                            </tbody>
+                          </table>
                         </div>
-
-                        {/* Recent Payout Settlements list if any */}
-                        {referralPayouts.length > 0 && (
-                          <div className="space-y-2 pt-2">
-                            <span className="text-xs font-bold text-gray-500 uppercase tracking-wider block">
-                              Settlement Receipts
-                            </span>
-                            <div className="space-y-2">
-                              {referralPayouts.map((pay: any) => (
-                                <div
-                                  key={pay.id}
-                                  className="bg-slate-50 border rounded-xl p-3 flex items-center justify-between text-xs"
-                                >
-                                  <div>
-                                    <span className="font-bold text-gray-800">
-                                      ₹{Number(pay.amount_inr).toLocaleString("en-IN")} settled via {pay.payout_method?.toUpperCase()}
-                                    </span>
-                                    <div className="text-[10px] text-gray-400">
-                                      Ref: {pay.transaction_reference} • {formatDateIN(pay.paid_at)}
-                                    </div>
-                                  </div>
-                                  <span className="text-emerald-600 font-bold text-[11px] flex items-center gap-1">
-                                    <Check className="h-3.5 w-3.5" /> Completed
-                                  </span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
                       </div>
                     </div>
-                  </div>
-                );
-              })()}
+                  );
+                })()}
+
+              {/* TABS: REFERRALS TAB (25% Lifetime Recurring Commission - Admin Assigned Only) */}
+              {activeTab === "referrals" &&
+                hasReferralAccess &&
+                (() => {
+                  const totalEarned = referralCommissions
+                    .filter((c) => c.status !== "void")
+                    .reduce((sum, c) => sum + (Number(c.commission_amount_inr) || 0), 0);
+
+                  const totalPaid = referralPayouts.reduce(
+                    (sum, p) => sum + (Number(p.amount_inr) || 0),
+                    0,
+                  );
+
+                  const availableBalance = Math.max(0, totalEarned - totalPaid);
+
+                  return (
+                    <div className="space-y-8 max-w-4xl">
+                      {/* Header */}
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h2 className="text-xl font-bold text-gray-800">Referral Program</h2>
+                          <span className="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-200">
+                            25% Lifetime Commission
+                          </span>
+                        </div>
+                        <p className="text-xs text-gray-400 mt-1">
+                          Share your unique referral code with photographers and agencies. Earn 25%
+                          recurring commission on every monthly subscription renewal and credit
+                          purchase they make.
+                        </p>
+                      </div>
+
+                      {/* Referral Code Hero Box */}
+                      <div className="bg-gradient-to-br from-[#0277bd]/5 via-sky-50/50 to-indigo-50/30 border border-[#0277bd]/20 rounded-2xl p-6 shadow-sm">
+                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                          <div className="space-y-2">
+                            <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                              Your Personal Referral Code
+                            </span>
+                            <div className="flex items-center gap-3">
+                              <span className="text-2xl md:text-3xl font-mono font-black text-[#0277bd] tracking-widest bg-white border border-[#0277bd]/30 px-4 py-1.5 rounded-xl shadow-inner">
+                                {referralCode || "LOADING..."}
+                              </span>
+                              <Button
+                                type="button"
+                                onClick={copyReferralCode}
+                                variant="outline"
+                                className="h-10 px-4 gap-2 font-bold text-xs border-gray-300 hover:border-[#0277bd] hover:text-[#0277bd] bg-white cursor-pointer"
+                              >
+                                {copiedCode ? (
+                                  <>
+                                    <Check className="h-4 w-4 text-emerald-600" />
+                                    <span className="text-emerald-600">Copied!</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy className="h-4 w-4" />
+                                    <span>Copy Code</span>
+                                  </>
+                                )}
+                              </Button>
+                            </div>
+                            <p className="text-[11px] text-gray-500">
+                              Photographers can enter this code in the &ldquo;Referral Code&rdquo;
+                              field on the signup page.
+                            </p>
+                          </div>
+
+                          {/* Copy Link Option */}
+                          <div className="flex flex-col gap-2 md:items-end">
+                            <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                              Quick Share Link
+                            </span>
+                            <Button
+                              type="button"
+                              onClick={copyReferralLink}
+                              className="bg-[#0277bd] hover:bg-[#0266a1] text-white font-bold h-10 px-5 gap-2 shadow-sm text-xs cursor-pointer"
+                            >
+                              {copiedLink ? (
+                                <>
+                                  <Check className="h-4 w-4" /> Link Copied!
+                                </>
+                              ) : (
+                                <>
+                                  <ExternalLink className="h-4 w-4" /> Copy Direct Signup Link
+                                </>
+                              )}
+                            </Button>
+                            <span className="text-[10px] text-gray-400">
+                              Auto-fills your referral code upon opening signup
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* KPI Cards Grid */}
+                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div className="bg-slate-50 border border-gray-200/80 rounded-2xl p-4 space-y-1">
+                          <div className="flex items-center justify-between text-gray-400">
+                            <span className="text-xs font-bold uppercase tracking-wider">
+                              Referred
+                            </span>
+                            <Users className="h-4 w-4 text-[#0277bd]" />
+                          </div>
+                          <div className="text-2xl font-black text-gray-800">{referralsCount}</div>
+                          <p className="text-[10px] text-gray-400">Active attributions</p>
+                        </div>
+
+                        <div className="bg-slate-50 border border-gray-200/80 rounded-2xl p-4 space-y-1">
+                          <div className="flex items-center justify-between text-gray-400">
+                            <span className="text-xs font-bold uppercase tracking-wider">
+                              Lifetime Earned
+                            </span>
+                            <DollarSign className="h-4 w-4 text-emerald-600" />
+                          </div>
+                          <div className="text-2xl font-black text-emerald-600">
+                            ₹{Math.round(totalEarned).toLocaleString("en-IN")}
+                          </div>
+                          <p className="text-[10px] text-gray-400">25% recurring total</p>
+                        </div>
+
+                        <div className="bg-slate-50 border border-gray-200/80 rounded-2xl p-4 space-y-1">
+                          <div className="flex items-center justify-between text-gray-400">
+                            <span className="text-xs font-bold uppercase tracking-wider">
+                              Unpaid Balance
+                            </span>
+                            <Wallet className="h-4 w-4 text-[#0277bd]" />
+                          </div>
+                          <div className="text-2xl font-black text-[#0277bd]">
+                            ₹{Math.round(availableBalance).toLocaleString("en-IN")}
+                          </div>
+                          <p className="text-[10px] text-gray-400">Ready for next payout</p>
+                        </div>
+
+                        <div className="bg-slate-50 border border-gray-200/80 rounded-2xl p-4 space-y-1">
+                          <div className="flex items-center justify-between text-gray-400">
+                            <span className="text-xs font-bold uppercase tracking-wider">
+                              Total Settled
+                            </span>
+                            <CheckCircle2 className="h-4 w-4 text-blue-600" />
+                          </div>
+                          <div className="text-2xl font-black text-gray-800">
+                            ₹{Math.round(totalPaid).toLocaleString("en-IN")}
+                          </div>
+                          <p className="text-[10px] text-gray-400">Paid out to date</p>
+                        </div>
+                      </div>
+
+                      {/* Two Column Layout: Payout Settings & Commission Ledger */}
+                      <div className="grid md:grid-cols-5 gap-8 pt-2">
+                        {/* Left: Payout Settings Form (2 cols) */}
+                        <div className="md:col-span-2 space-y-4">
+                          <div>
+                            <h3 className="text-base font-bold text-gray-800">
+                              Payout Preferences
+                            </h3>
+                            <p className="text-xs text-gray-400 mt-0.5">
+                              Enter your UPI ID or bank details to receive monthly commission
+                              settlements.
+                            </p>
+                          </div>
+
+                          <form
+                            onSubmit={handleSavePayoutDetails}
+                            className="space-y-4 bg-slate-50/50 border rounded-2xl p-5"
+                          >
+                            <div className="space-y-1.5">
+                              <Label
+                                htmlFor="payoutUpi"
+                                className="text-xs font-bold text-gray-600"
+                              >
+                                UPI ID (Instant Payout)
+                              </Label>
+                              <Input
+                                id="payoutUpi"
+                                placeholder="e.g. yourname@okhdfcbank"
+                                value={payoutUpiId}
+                                onChange={(e) => setPayoutUpiId(e.target.value)}
+                                className="bg-white text-sm"
+                              />
+                              <p className="text-[10px] text-gray-400">
+                                Supports GPay, PhonePe, Paytm, or BHIM UPI IDs.
+                              </p>
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <Label
+                                htmlFor="payoutName"
+                                className="text-xs font-bold text-gray-600"
+                              >
+                                Account Holder Name
+                              </Label>
+                              <Input
+                                id="payoutName"
+                                placeholder="e.g. Prashant Kumar"
+                                value={payoutAccountName}
+                                onChange={(e) => setPayoutAccountName(e.target.value)}
+                                className="bg-white text-sm"
+                              />
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <Label
+                                htmlFor="payoutBank"
+                                className="text-xs font-bold text-gray-600"
+                              >
+                                Bank Account Number (Optional)
+                              </Label>
+                              <Input
+                                id="payoutBank"
+                                placeholder="Account number"
+                                value={payoutBankAccount}
+                                onChange={(e) => setPayoutBankAccount(e.target.value)}
+                                className="bg-white text-sm"
+                              />
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <Label
+                                htmlFor="payoutIfsc"
+                                className="text-xs font-bold text-gray-600"
+                              >
+                                IFSC Code (Optional)
+                              </Label>
+                              <Input
+                                id="payoutIfsc"
+                                placeholder="e.g. HDFC0001234"
+                                value={payoutIfsc}
+                                onChange={(e) => setPayoutIfsc(e.target.value.toUpperCase())}
+                                className="bg-white text-sm uppercase font-mono"
+                              />
+                            </div>
+
+                            <Button
+                              type="submit"
+                              disabled={savingPayout}
+                              className="w-full bg-[#0277bd] hover:bg-[#0266a1] text-white font-bold h-10 shadow-sm text-xs cursor-pointer mt-2"
+                            >
+                              {savingPayout ? "Saving Details..." : "Save Payout Details"}
+                            </Button>
+                          </form>
+                        </div>
+
+                        {/* Right: Commission Activity Ledger (3 cols) */}
+                        <div className="md:col-span-3 space-y-4">
+                          <div>
+                            <h3 className="text-base font-bold text-gray-800">
+                              Earnings & Commission History
+                            </h3>
+                            <p className="text-xs text-gray-400 mt-0.5">
+                              Lifetime 25% commissions logged automatically on each renewal.
+                            </p>
+                          </div>
+
+                          <div className="border rounded-2xl overflow-hidden shadow-sm bg-white">
+                            <div className="overflow-x-auto max-h-[420px]">
+                              <table className="w-full text-left text-xs">
+                                <thead className="bg-slate-50 border-b text-gray-500 uppercase tracking-wider font-bold text-[10px] sticky top-0">
+                                  <tr>
+                                    <th className="p-3 pl-4">Date</th>
+                                    <th className="p-3">Plan / Item</th>
+                                    <th className="p-3 text-right">Payment</th>
+                                    <th className="p-3 text-right">Commission (25%)</th>
+                                    <th className="p-3 text-center pr-4">Status</th>
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100 font-medium text-gray-600">
+                                  {referralCommissions.length === 0 ? (
+                                    <tr>
+                                      <td
+                                        colSpan={5}
+                                        className="p-8 text-center text-gray-400 italic bg-gray-50/50"
+                                      >
+                                        No commissions recorded yet. Once users sign up with your
+                                        code and make a purchase, earnings will appear here
+                                        instantly.
+                                      </td>
+                                    </tr>
+                                  ) : (
+                                    referralCommissions.map((comm: any) => (
+                                      <tr
+                                        key={comm.id}
+                                        className="hover:bg-slate-50/50 transition-colors"
+                                      >
+                                        <td className="p-3 pl-4 text-gray-400 whitespace-nowrap">
+                                          {formatDateIN(comm.created_at)}
+                                        </td>
+                                        <td className="p-3 font-semibold text-gray-700 capitalize whitespace-nowrap">
+                                          {comm.plan_name === "pay_as_you_go"
+                                            ? "Tour Credits"
+                                            : `${comm.plan_name} Plan`}
+                                        </td>
+                                        <td className="p-3 text-right font-mono text-gray-500 whitespace-nowrap">
+                                          ₹
+                                          {Number(comm.payment_amount_inr || 0).toLocaleString(
+                                            "en-IN",
+                                          )}
+                                        </td>
+                                        <td className="p-3 text-right font-mono font-bold text-emerald-600 whitespace-nowrap">
+                                          ₹
+                                          {Number(comm.commission_amount_inr || 0).toLocaleString(
+                                            "en-IN",
+                                          )}
+                                        </td>
+                                        <td className="p-3 text-center pr-4 whitespace-nowrap">
+                                          {comm.status === "paid" ? (
+                                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                              Paid
+                                            </span>
+                                          ) : comm.status === "void" ? (
+                                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                              Void
+                                            </span>
+                                          ) : (
+                                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                              Approved
+                                            </span>
+                                          )}
+                                        </td>
+                                      </tr>
+                                    ))
+                                  )}
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+
+                          {/* Recent Payout Settlements list if any */}
+                          {referralPayouts.length > 0 && (
+                            <div className="space-y-2 pt-2">
+                              <span className="text-xs font-bold text-gray-500 uppercase tracking-wider block">
+                                Settlement Receipts
+                              </span>
+                              <div className="space-y-2">
+                                {referralPayouts.map((pay: any) => (
+                                  <div
+                                    key={pay.id}
+                                    className="bg-slate-50 border rounded-xl p-3 flex items-center justify-between text-xs"
+                                  >
+                                    <div>
+                                      <span className="font-bold text-gray-800">
+                                        ₹{Number(pay.amount_inr).toLocaleString("en-IN")} settled
+                                        via {pay.payout_method?.toUpperCase()}
+                                      </span>
+                                      <div className="text-[10px] text-gray-400">
+                                        Ref: {pay.transaction_reference} •{" "}
+                                        {formatDateIN(pay.paid_at)}
+                                      </div>
+                                    </div>
+                                    <span className="text-emerald-600 font-bold text-[11px] flex items-center gap-1">
+                                      <Check className="h-3.5 w-3.5" /> Completed
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
 
               {/* TABS 4: ACCESS TAB */}
               {activeTab === "access" && (
@@ -2294,7 +2455,11 @@ function SettingsPage() {
                       className="shrink-0 w-full md:w-auto"
                     >
                       <Button className="w-full md:w-auto bg-[#25d366] hover:bg-[#20ba5a] text-white font-bold px-6 shadow flex items-center justify-center gap-2">
-                        <svg className="h-5 w-5 fill-white shrink-0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <svg
+                          className="h-5 w-5 fill-white shrink-0"
+                          viewBox="0 0 24 24"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
                           <path d="M12.012 2c-5.506 0-9.97 4.463-9.97 9.97 0 1.954.563 3.778 1.533 5.326L2 22l4.863-1.277c1.492.812 3.197 1.277 5.013 1.277 5.506 0 9.97-4.462 9.97-9.97 0-5.506-4.464-9.97-9.97-9.97zm5.556 14.133c-.244.688-1.22 1.25-1.676 1.302-.38.043-.876.086-2.457-.544-2.022-.806-3.327-2.868-3.432-3.007-.105-.138-.857-1.14-.857-2.176 0-1.036.541-1.545.733-1.754.192-.209.418-.261.558-.261.14 0 .28 0 .401.006.126.006.297-.047.464.356.172.417.587 1.433.637 1.538.05.105.084.227.013.367-.07.14-.15.304-.253.424-.105.12-.22.268-.314.372-.105.115-.213.24-.092.449.122.209.544.897 1.164 1.448.799.71 1.472.93 1.68.102.209.116.33.105.452.122.122.017.525-.61.666-.818.14-.209.28-.174.47-.105.193.07 1.22.575 1.43.68.209.105.349.157.401.247.052.09.052.525-.192 1.213z" />
                         </svg>
                         Chat on WhatsApp

@@ -23,14 +23,7 @@ import {
 } from "@/components/ui/table";
 import { SEO } from "@/components/SEO";
 import { toast } from "sonner";
-import {
-  Plus,
-  Star,
-  Loader2,
-  Trash2,
-  ShieldCheck,
-  MessageSquareQuote,
-} from "lucide-react";
+import { Plus, Star, Loader2, Trash2, ShieldCheck, MessageSquareQuote } from "lucide-react";
 
 export const Route = createFileRoute("/admin/testimonials")({
   head: () => ({
@@ -187,9 +180,7 @@ function AdminTestimonials() {
       <div className="bg-white border-b px-6 py-4 flex items-center gap-3">
         <ShieldCheck className="h-5 w-5 text-primary" />
         <div>
-          <h1 className="text-base font-bold text-foreground">
-            Testimonials Manager
-          </h1>
+          <h1 className="text-base font-bold text-foreground">Testimonials Manager</h1>
           <p className="text-xs text-muted-foreground">
             Admin only · Add and manage client testimonials
           </p>
@@ -201,9 +192,7 @@ function AdminTestimonials() {
         <div className="bg-white rounded-2xl border shadow-sm p-6 space-y-6">
           <div className="flex items-center gap-2">
             <Plus className="h-4 w-4 text-primary" />
-            <h2 className="text-sm font-bold text-foreground">
-              Add New Testimonial
-            </h2>
+            <h2 className="text-sm font-bold text-foreground">Add New Testimonial</h2>
           </div>
 
           <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -214,9 +203,7 @@ function AdminTestimonials() {
                 id="client_name"
                 placeholder="e.g. Mehul Patel"
                 value={form.client_name}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, client_name: e.target.value }))
-                }
+                onChange={(e) => setForm((f) => ({ ...f, client_name: e.target.value }))}
                 required
               />
             </div>
@@ -228,9 +215,7 @@ function AdminTestimonials() {
                 id="client_company"
                 placeholder="e.g. Hotel Grand, Ahmedabad"
                 value={form.client_company}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, client_company: e.target.value }))
-                }
+                onChange={(e) => setForm((f) => ({ ...f, client_company: e.target.value }))}
               />
             </div>
 
@@ -242,9 +227,7 @@ function AdminTestimonials() {
                 placeholder="The client's exact testimonial quote..."
                 rows={3}
                 value={form.quote}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, quote: e.target.value }))
-                }
+                onChange={(e) => setForm((f) => ({ ...f, quote: e.target.value }))}
                 required
               />
             </div>
@@ -296,9 +279,7 @@ function AdminTestimonials() {
                 id="city"
                 placeholder="e.g. Ahmedabad"
                 value={form.city}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, city: e.target.value }))
-                }
+                onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))}
               />
             </div>
 
@@ -309,9 +290,7 @@ function AdminTestimonials() {
                 id="service_used"
                 placeholder="e.g. Restaurant Virtual Tour"
                 value={form.service_used}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, service_used: e.target.value }))
-                }
+                onChange={(e) => setForm((f) => ({ ...f, service_used: e.target.value }))}
               />
             </div>
 
@@ -321,9 +300,7 @@ function AdminTestimonials() {
                 id="is_featured"
                 type="checkbox"
                 checked={form.is_featured}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, is_featured: e.target.checked }))
-                }
+                onChange={(e) => setForm((f) => ({ ...f, is_featured: e.target.checked }))}
                 className="h-4 w-4 rounded border accent-primary"
               />
               <Label htmlFor="is_featured" className="cursor-pointer">
@@ -379,9 +356,7 @@ function AdminTestimonials() {
                     <TableCell className="font-medium text-sm">
                       <div>{t.client_name}</div>
                       {t.client_company && (
-                        <div className="text-xs text-muted-foreground">
-                          {t.client_company}
-                        </div>
+                        <div className="text-xs text-muted-foreground">{t.client_company}</div>
                       )}
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground max-w-xs">
@@ -390,10 +365,7 @@ function AdminTestimonials() {
                     <TableCell>
                       <div className="flex items-center gap-0.5">
                         {Array.from({ length: t.rating }).map((_, i) => (
-                          <Star
-                            key={i}
-                            className="h-3 w-3 fill-amber-400 text-amber-400"
-                          />
+                          <Star key={i} className="h-3 w-3 fill-amber-400 text-amber-400" />
                         ))}
                       </div>
                     </TableCell>

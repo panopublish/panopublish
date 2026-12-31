@@ -36,16 +36,20 @@ export interface ExportTourParams {
 
 // Inline SVGs matching getSvgForIcon
 const SVG_ICONS: Record<string, string> = {
-  'arrow': '<svg class="hotspot-svg" viewBox="0 0 24 24"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>',
-  'double-arrow': '<svg class="hotspot-svg" viewBox="0 0 24 24"><path d="M12 2L4.5 14l.71.71L12 11.5l6.79 3.21.71-.71zM12 10L4.5 22l.71.71L12 19.5l6.79 3.21.71-.71z"/></svg>',
-  'chevron': '<svg class="hotspot-svg" viewBox="0 0 24 24"><path d="M12 5.86L6.5 11.36l1.42 1.41L12 8.69l4.08 4.08 1.42-1.41zM12 13L6.5 18.5l1.42 1.42L12 15.83l4.08 4.09 1.42-1.42z"/></svg>',
-  'info': '<svg class="hotspot-svg" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>',
-  'help': '<svg class="hotspot-svg" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 16h-2v-2h2v2zm1.07-7.75l-.9.92C12.45 11.9 12 12.5 12 14h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/></svg>',
-  'cart': '<svg class="hotspot-svg" viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>',
-  'pin': '<svg class="hotspot-svg" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>',
-  'door': '<svg class="hotspot-svg" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 10c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/></svg>',
-  'camera': '<svg class="hotspot-svg" viewBox="0 0 24 24"><path d="M12 9c-2.209 0-4 1.791-4 4s1.791 4 4 4 4-1.791 4-4-1.791-4-4-4zm0 6c-1.103 0-2-.897-2-2s.897-2 2-2 2 .897 2 2-.897 2-2 2zm9-11h-3.17l-1.83-2h-8l-1.83 2h-3.17c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2v-12c0-1.1-.9-2-2-2zm0 14h-18v-12h18v12z"/></svg>',
-  'eye': '<svg class="hotspot-svg" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>'
+  arrow:
+    '<svg class="hotspot-svg" viewBox="0 0 24 24"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>',
+  "double-arrow":
+    '<svg class="hotspot-svg" viewBox="0 0 24 24"><path d="M12 2L4.5 14l.71.71L12 11.5l6.79 3.21.71-.71zM12 10L4.5 22l.71.71L12 19.5l6.79 3.21.71-.71z"/></svg>',
+  chevron:
+    '<svg class="hotspot-svg" viewBox="0 0 24 24"><path d="M12 5.86L6.5 11.36l1.42 1.41L12 8.69l4.08 4.08 1.42-1.41zM12 13L6.5 18.5l1.42 1.42L12 15.83l4.08 4.09 1.42-1.42z"/></svg>',
+  info: '<svg class="hotspot-svg" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>',
+  help: '<svg class="hotspot-svg" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 16h-2v-2h2v2zm1.07-7.75l-.9.92C12.45 11.9 12 12.5 12 14h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/></svg>',
+  cart: '<svg class="hotspot-svg" viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>',
+  pin: '<svg class="hotspot-svg" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>',
+  door: '<svg class="hotspot-svg" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 10c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/></svg>',
+  camera:
+    '<svg class="hotspot-svg" viewBox="0 0 24 24"><path d="M12 9c-2.209 0-4 1.791-4 4s1.791 4 4 4 4-1.791 4-4-1.791-4-4-4zm0 6c-1.103 0-2-.897-2-2s.897-2 2-2 2 .897 2 2-.897 2-2 2zm9-11h-3.17l-1.83-2h-8l-1.83 2h-3.17c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2v-12c0-1.1-.9-2-2-2zm0 14h-18v-12h18v12z"/></svg>',
+  eye: '<svg class="hotspot-svg" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>',
 };
 
 // Boilerplate sources
@@ -1119,7 +1123,7 @@ async function optimizePanoramaBlob(blob: Blob, maxWidth = 8192): Promise<Blob> 
     ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
 
     const resizedBlob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob((b) => resolve(b), "image/jpeg", 0.96)
+      canvas.toBlob((b) => resolve(b), "image/jpeg", 0.96),
     );
     return resizedBlob || blob;
   } catch (err) {
@@ -1130,13 +1134,13 @@ async function optimizePanoramaBlob(blob: Blob, maxWidth = 8192): Promise<Blob> 
 
 export async function exportCustomTour(
   params: ExportTourParams,
-  onProgress?: (msg: string, pct: number) => void
+  onProgress?: (msg: string, pct: number) => void,
 ): Promise<Blob> {
   const { tour, photos, connections } = params;
   const JSZipModule = await import("jszip");
   const JSZipClass = (JSZipModule as any).default || JSZipModule;
   const zip = new JSZipClass();
-  
+
   // Parse custom settings
   let settings: any = {};
   try {
@@ -1151,7 +1155,8 @@ export async function exportCustomTour(
   const zoomEnabled = settings.controls?.zoom_in_out !== false;
   const scrollZoom = settings.controls?.scroll_zoom !== false;
   const autorotateEnabled = !!settings.controls?.autorotate;
-  const autorotateSpeed = settings.controls?.autorotate_speed != null ? settings.controls.autorotate_speed / 1000 : 0.01;
+  const autorotateSpeed =
+    settings.controls?.autorotate_speed != null ? settings.controls.autorotate_speed / 1000 : 0.01;
   const themeColor = settings.branding?.theme_color || "#0277bd";
   const showWatermark = settings.branding?.show_watermark !== false;
 
@@ -1173,7 +1178,7 @@ export async function exportCustomTour(
   const musicAutoplay = music.autoplay !== false;
 
   onProgress?.("Downloading custom 360 viewer engine...", 10);
-  
+
   // 1. Fetch Viewer Library from jsDelivr
   let viewerJs = "";
   try {
@@ -1204,11 +1209,14 @@ export async function exportCustomTour(
   // 3. Process scenes & download panoramas
   const scenes: any[] = [];
   const totalPhotos = photos.length;
-  
+
   for (let i = 0; i < totalPhotos; i++) {
     const photo = photos[i];
     const stepPct = 25 + Math.floor((i / totalPhotos) * 65);
-    onProgress?.(`Downloading scene ${i + 1} of ${totalPhotos}: ${photo.filename || photo.id}`, stepPct);
+    onProgress?.(
+      `Downloading scene ${i + 1} of ${totalPhotos}: ${photo.filename || photo.id}`,
+      stepPct,
+    );
 
     try {
       let imgBlob: Blob;
@@ -1222,7 +1230,10 @@ export async function exportCustomTour(
         params.processNadirFn
       ) {
         const arrowHeading = getSceneArrowHeading(photo, photos, connections);
-        onProgress?.(`Applying ${effectiveNadirType} Nadir to scene ${i + 1} of ${totalPhotos}...`, stepPct);
+        onProgress?.(
+          `Applying ${effectiveNadirType} Nadir to scene ${i + 1} of ${totalPhotos}...`,
+          stepPct,
+        );
         imgBlob = await params.processNadirFn(
           photo.file_url,
           effectiveNadirType,
@@ -1257,7 +1268,7 @@ export async function exportCustomTour(
         const yaw = ((c.heading || 0) * Math.PI) / 180;
         const pitchDeg = meta.pitch ?? 0;
         const pitch = (pitchDeg * Math.PI) / 180;
-        
+
         return {
           yaw,
           pitch,
@@ -1265,7 +1276,7 @@ export async function exportCustomTour(
           icon: meta.icon_type || "arrow",
           label: meta.label || "",
           infoContent: meta.info_content || "",
-          url: meta.url || meta.link || ""
+          url: meta.url || meta.link || "",
         };
       });
 
@@ -1277,9 +1288,9 @@ export async function exportCustomTour(
         initialViewParameters: {
           yaw: ((photo.heading || 0) * Math.PI) / 180,
           pitch: 0,
-          fov: Math.PI / 2
+          fov: Math.PI / 2,
         },
-        hotspots
+        hotspots,
       });
     } catch (err: any) {
       console.error(`Failed to download photo ${photo.id}:`, err);
@@ -1296,27 +1307,27 @@ export async function exportCustomTour(
       zoomEnabled,
       scrollZoom,
       themeColor,
-      showWatermark
+      showWatermark,
     },
     branding: {
       name: brandingName,
       logo: logoFileName,
-      link: brandingLink
+      link: brandingLink,
     },
     whatsapp: {
       enabled: whatsappEnabled,
       number: whatsappNumber,
       message: whatsappMessage,
-      position: whatsappPosition
+      position: whatsappPosition,
     },
     music: {
       enabled: musicEnabled,
       url: musicUrl,
       title: musicTitle,
       volume: musicVolume,
-      autoplay: musicAutoplay
+      autoplay: musicAutoplay,
     },
-    scenes
+    scenes,
   };
 
   onProgress?.("Assembling virtual tour files...", 95);
@@ -1328,25 +1339,37 @@ export async function exportCustomTour(
   zip.file("style.css", CSS_SOURCE);
   zip.file("index.js", JS_SOURCE);
   zip.file("data.js", dataJsContent);
-  
+
   if (viewerJs) {
     zip.file("pano-viewer.js", viewerJs);
   } else {
-    zip.file("pano-viewer.js", `/* Viewer engine loader fallback */\n` +
-      `document.write('<script src="https://cdn.jsdelivr.net/npm/marzipano@0.10.2/dist/marzipano.js"></script>');`);
+    zip.file(
+      "pano-viewer.js",
+      `/* Viewer engine loader fallback */\n` +
+        `document.write('<script src="https://cdn.jsdelivr.net/npm/marzipano@0.10.2/dist/marzipano.js"></script>');`,
+    );
   }
 
   onProgress?.("Packaging ZIP archive...", 98);
   const blob = await zip.generateAsync({ type: "blob" });
-  
+
   onProgress?.("Export complete!", 100);
   return blob;
 }
 
 // Generates an iframe previewable standalone build data URL
-export function generateLivePreviewUrl(params: Omit<ExportTourParams, "photos"> & { photos: Array<{ id: string; file_url: string; filename: string | null; heading: number | null }> }): string {
+export function generateLivePreviewUrl(
+  params: Omit<ExportTourParams, "photos"> & {
+    photos: Array<{
+      id: string;
+      file_url: string;
+      filename: string | null;
+      heading: number | null;
+    }>;
+  },
+): string {
   const { tour, photos, connections } = params;
-  
+
   let settings: any = {};
   try {
     if (tour.custom_settings) {
@@ -1358,7 +1381,8 @@ export function generateLivePreviewUrl(params: Omit<ExportTourParams, "photos"> 
   const zoomEnabled = settings.controls?.zoom_in_out !== false;
   const scrollZoom = settings.controls?.scroll_zoom !== false;
   const autorotateEnabled = !!settings.controls?.autorotate;
-  const autorotateSpeed = settings.controls?.autorotate_speed != null ? settings.controls.autorotate_speed / 1000 : 0.01;
+  const autorotateSpeed =
+    settings.controls?.autorotate_speed != null ? settings.controls.autorotate_speed / 1000 : 0.01;
   const themeColor = settings.branding?.theme_color || "#0277bd";
   const showWatermark = settings.branding?.show_watermark !== false;
   const brandingName = settings.branding?.name || tour.name;
@@ -1401,7 +1425,7 @@ export function generateLivePreviewUrl(params: Omit<ExportTourParams, "photos"> 
         icon: meta.icon_type || "arrow",
         label: meta.label || "",
         infoContent: meta.info_content || "",
-        url: meta.url || meta.link || ""
+        url: meta.url || meta.link || "",
       };
     });
 
@@ -1413,9 +1437,9 @@ export function generateLivePreviewUrl(params: Omit<ExportTourParams, "photos"> 
       initialViewParameters: {
         yaw: ((photo.heading || 0) * Math.PI) / 180,
         pitch: 0,
-        fov: Math.PI / 2
+        fov: Math.PI / 2,
       },
-      hotspots
+      hotspots,
     };
   });
 
@@ -1428,27 +1452,27 @@ export function generateLivePreviewUrl(params: Omit<ExportTourParams, "photos"> 
       zoomEnabled,
       scrollZoom,
       themeColor,
-      showWatermark
+      showWatermark,
     },
     branding: {
       name: brandingName,
       logo: logoUrl, // For preview, display R2 url directly
-      link: brandingLink
+      link: brandingLink,
     },
     whatsapp: {
       enabled: whatsappEnabled,
       number: whatsappNumber,
       message: whatsappMessage,
-      position: whatsappPosition
+      position: whatsappPosition,
     },
     music: {
       enabled: musicEnabled,
       url: musicUrl,
       title: musicTitle,
       volume: musicVolume,
-      autoplay: musicAutoplay
+      autoplay: musicAutoplay,
     },
-    scenes
+    scenes,
   };
 
   const iframeContent = `<!DOCTYPE html>

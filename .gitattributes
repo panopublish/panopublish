@@ -1,0 +1,7 @@
+# Keep Prettier inputs consistent on Windows and CI.
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.jsx text eol=lf
+*.cjs text eol=lf
+*.mjs text eol=lf

@@ -207,7 +207,11 @@ export function SceneViewerModal({
               height={1024}
               onLoad={() => setFullLoaded(true)}
               className={`max-h-full max-w-full object-contain transition-opacity duration-300 ${
-                fullLoaded ? "opacity-100" : photo.thumbnail_url ? "opacity-0 absolute inset-0 m-auto" : "opacity-0"
+                fullLoaded
+                  ? "opacity-100"
+                  : photo.thumbnail_url
+                    ? "opacity-0 absolute inset-0 m-auto"
+                    : "opacity-0"
               }`}
             />
           </div>
@@ -240,7 +244,11 @@ export function SceneViewerModal({
               height={1024}
               onLoad={() => setFullLoaded(true)}
               className={`max-h-[80vh] max-w-full object-contain transition-opacity duration-300 ${
-                fullLoaded ? "opacity-100" : photo.thumbnail_url ? "opacity-0 absolute inset-0 m-auto" : "opacity-0"
+                fullLoaded
+                  ? "opacity-100"
+                  : photo.thumbnail_url
+                    ? "opacity-0 absolute inset-0 m-auto"
+                    : "opacity-0"
               }`}
             />
             <div className="absolute bottom-2 left-2 right-2 rounded-lg bg-foreground/80 text-background p-3 text-xs space-y-1">

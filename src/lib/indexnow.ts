@@ -56,13 +56,16 @@ export function validateAndNormalizeUrl(rawUrl: string): { url: string | null; r
 
     // Host check - must strictly match panopublish.com
     if (parsed.hostname !== INDEXNOW_HOST) {
-      return { url: null, reason: `Host must strictly be ${INDEXNOW_HOST} (got ${parsed.hostname})` };
+      return {
+        url: null,
+        reason: `Host must strictly be ${INDEXNOW_HOST} (got ${parsed.hostname})`,
+      };
     }
 
     // Private path check
     const pathname = parsed.pathname;
     const isPrivate = PRIVATE_ROUTE_PREFIXES.some(
-      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
     );
     if (isPrivate) {
       return { url: null, reason: `Matches private route prefix: ${pathname}` };
@@ -116,7 +119,7 @@ export function filterIndexNowUrls(urls: string[]): {
  */
 export async function submitToIndexNow(
   urls: string[],
-  options: IndexNowSubmitOptions = {}
+  options: IndexNowSubmitOptions = {},
 ): Promise<IndexNowResult> {
   const key = options.key || getEnv("INDEXNOW_API_KEY") || DEFAULT_KEY;
   const keyLocation = options.keyLocation || `https://${INDEXNOW_HOST}/${key}.txt`;

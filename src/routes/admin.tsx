@@ -247,32 +247,48 @@ class OverviewBoundary extends Component<{ children: ReactNode; manage: () => vo
       <section className="space-y-4 p-6">
         <p role="alert">Analytics could not load. Account management is still available.</p>
         <Button onClick={this.props.manage}>Manage accounts &amp; tools</Button>
-        <Button variant="outline" onClick={() => window.location.reload()}>Reload overview</Button>
+        <Button variant="outline" onClick={() => window.location.reload()}>
+          Reload overview
+        </Button>
       </section>
     );
   }
 }
 
 function AdminDashboard() {
-  const { session, user, loading: authLoading, startImpersonation, impersonatorSession } = useAuth();
+  const {
+    session,
+    user,
+    loading: authLoading,
+    startImpersonation,
+    impersonatorSession,
+  } = useAuth();
   const navigate = useNavigate();
 
   // Data State
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
-  const [tourStats, setTourStats] = useState<Map<string, { total: number; published: number }> | null>(null);
+  const [tourStats, setTourStats] = useState<Map<
+    string,
+    { total: number; published: number }
+  > | null>(null);
   const [countsFailed, setCountsFailed] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const requestId = useRef(0);
   const [visibleUsers, setVisibleUsers] = useState(40);
   const [manage, setManage] = useState(false);
-  const authorized = !authLoading && !!session?.access_token && (user?.email === "vista360gtp@gmail.com" || user?.email === "er.prashantyadav37@gmail.com");
+  const authorized =
+    !authLoading &&
+    !!session?.access_token &&
+    (user?.email === "vista360gtp@gmail.com" || user?.email === "er.prashantyadav37@gmail.com");
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [referralCodes, setReferralCodes] = useState<ReferralCode[]>([]);
   const [referralAttributions, setReferralAttributions] = useState<ReferralAttribution[]>([]);
   const [referralCommissions, setReferralCommissions] = useState<ReferralCommission[]>([]);
   const [referralPayouts, setReferralPayouts] = useState<ReferralPayout[]>([]);
-  const [googleTokens, setGoogleTokens] = useState<{ user_id: string; google_email?: string }[]>([]);
+  const [googleTokens, setGoogleTokens] = useState<{ user_id: string; google_email?: string }[]>(
+    [],
+  );
   const [loading, setLoading] = useState(true);
 
   // Referral Program Admin Form States
@@ -297,10 +313,14 @@ function AdminDashboard() {
   // Filters & Search
   const [searchTerm, setSearchTerm] = useState("");
   const [planFilter, setPlanFilter] = useState("all");
-  const [activityFilter, setActivityFilter] = useState<"all" | "online" | "idle" | "today" | "offline">("all");
+  const [activityFilter, setActivityFilter] = useState<
+    "all" | "online" | "idle" | "today" | "offline"
+  >("all");
   const [sortBy, setSortBy] = useState<"online_first" | "newest">("online_first");
   const [autoRefresh, setAutoRefresh] = useState(false);
-  const [activeTab, setActiveTab] = useState<"users" | "subscriptions" | "coupons" | "referrals" | "broadcast">("users");
+  const [activeTab, setActiveTab] = useState<
+    "users" | "subscriptions" | "coupons" | "referrals" | "broadcast"
+  >("users");
 
   // Broadcast / Marketing Email State
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
@@ -409,7 +429,7 @@ function AdminDashboard() {
 
   const handleCleanStorage = async () => {
     const confirmed = window.confirm(
-      "Are you sure you want to scan and purge all orphaned storage files from Cloudflare R2? This will delete files from tours or users that no longer exist in the database, freeing up your storage quota."
+      "Are you sure you want to scan and purge all orphaned storage files from Cloudflare R2? This will delete files from tours or users that no longer exist in the database, freeing up your storage quota.",
     );
     if (!confirmed) return;
 
@@ -437,7 +457,7 @@ function AdminDashboard() {
       setStorageCleanResult(res.data);
       toast.success(
         `Cleaned ${res.data.deletedCount} orphaned files (${res.data.deletedMb} MB freed)!`,
-        { id: tid }
+        { id: tid },
       );
       loadData();
     } catch (err: any) {
@@ -492,12 +512,14 @@ function AdminDashboard() {
 
       // Paint accounts before waiting for the photo index.
       setCountsFailed(false);
-      void adminConsoleData({ data: { token, counts: true } }).then((counts) => {
-        if (current !== requestId.current || counts.kind !== "counts") return;
-        setTourStats(new globalThis.Map(counts.rows.map(row => [row.user_id, row])));
-      }).catch(() => {
-        if (current === requestId.current) setCountsFailed(true);
-      });
+      void adminConsoleData({ data: { token, counts: true } })
+        .then((counts) => {
+          if (current !== requestId.current || counts.kind !== "counts") return;
+          setTourStats(new globalThis.Map(counts.rows.map((row) => [row.user_id, row])));
+        })
+        .catch(() => {
+          if (current === requestId.current) setCountsFailed(true);
+        });
     } catch {
       if (current === requestId.current) setLoadFailed(true);
     } finally {
@@ -515,7 +537,9 @@ function AdminDashboard() {
 
   useEffect(() => {
     if (manage && authorized) loadData();
-    return () => { requestId.current++; };
+    return () => {
+      requestId.current++;
+    };
   }, [manage, authorized, user?.id, session?.access_token]);
 
   useEffect(() => {
@@ -532,7 +556,14 @@ function AdminDashboard() {
 
   // Broadcast & Cold Outreach Preset Templates
   const handleApplyPreset = (
-    preset: "features" | "promo" | "tips" | "cold_hotel" | "cold_retail" | "cold_realestate" | "cold_quick"
+    preset:
+      | "features"
+      | "promo"
+      | "tips"
+      | "cold_hotel"
+      | "cold_retail"
+      | "cold_realestate"
+      | "cold_quick",
   ) => {
     if (preset === "features") {
       setBroadcastForm((prev) => ({
@@ -694,7 +725,10 @@ function AdminDashboard() {
         const email = match[0].toLowerCase();
         if (!existingEmails.has(email)) {
           existingEmails.add(email);
-          let name = line.replace(email, "").replace(/[<>()"']/g, "").trim();
+          let name = line
+            .replace(email, "")
+            .replace(/[<>()"']/g, "")
+            .trim();
           if (name.startsWith("-") || name.startsWith(",")) name = name.slice(1).trim();
           newItems.push({
             id: crypto.randomUUID(),
@@ -795,7 +829,9 @@ function AdminDashboard() {
   };
 
   // Rich Text Formatting Helper for Email Body
-  const handleInsertFormatting = (type: "bold" | "italic" | "h2" | "bullet" | "number" | "link" | "name") => {
+  const handleInsertFormatting = (
+    type: "bold" | "italic" | "h2" | "bullet" | "number" | "link" | "name",
+  ) => {
     const textarea = document.getElementById("email-body-textarea") as HTMLTextAreaElement | null;
     const current = broadcastForm.bodyText || "";
     let start = current.length;
@@ -879,7 +915,7 @@ function AdminDashboard() {
           p.email &&
           p.email.includes("@") &&
           p.email !== "vista360gtp@gmail.com" &&
-          p.email !== "er.prashantyadav37@gmail.com"
+          p.email !== "er.prashantyadav37@gmail.com",
       )
       .map((p) => p.id);
     setSelectedUserIds(nonAdminIds);
@@ -888,7 +924,7 @@ function AdminDashboard() {
 
   const handleToggleRecipient = (id: string) => {
     setSelectedUserIds((prev) =>
-      prev.includes(id) ? prev.filter((uid) => uid !== id) : [...prev, id]
+      prev.includes(id) ? prev.filter((uid) => uid !== id) : [...prev, id],
     );
   };
 
@@ -920,7 +956,9 @@ function AdminDashboard() {
       }
 
       const isCold = emailAudienceMode === "cold";
-      const sampleName = isCold ? (coldRecipients[0]?.name || "Grand Palace Hotel") : user.email.split("@")[0];
+      const sampleName = isCold
+        ? coldRecipients[0]?.name || "Grand Palace Hotel"
+        : user.email.split("@")[0];
 
       const res = await adminSendMarketingEmail({
         data: {
@@ -974,14 +1012,14 @@ function AdminDashboard() {
       toast.error(
         isCold
           ? "No cold client emails found. Please type a client email address first."
-          : "No registered users selected"
+          : "No registered users selected",
       );
       return;
     }
 
     setSendingBroadcast(true);
     const tid = toast.loading(
-      `Sending ${isCold ? "cold outreach" : "broadcast"} to ${targetRecipients.length} recipient${targetRecipients.length === 1 ? "" : "s"}...`
+      `Sending ${isCold ? "cold outreach" : "broadcast"} to ${targetRecipients.length} recipient${targetRecipients.length === 1 ? "" : "s"}...`,
     );
 
     try {
@@ -1018,7 +1056,7 @@ function AdminDashboard() {
       if (res.data?.totalSent > 0) {
         toast.success(
           `${isCold ? "Cold outreach campaign" : "Broadcast"} complete! Sent ${res.data.totalSent} of ${targetRecipients.length} emails.`,
-          { id: tid, duration: 6000 }
+          { id: tid, duration: 6000 },
         );
       } else {
         toast.error(`Delivery failed: 0 emails delivered.`, { id: tid });
@@ -1044,7 +1082,7 @@ function AdminDashboard() {
   // Create Coupon Code
   const handleCreateCoupon = async () => {
     if (!couponForm.code.trim()) return toast.error("Coupon code is required");
-    
+
     let targetEmail = couponForm.email.trim().toLowerCase();
     if (couponType === "specific") {
       if (!targetEmail) return toast.error("Target email is required");
@@ -1128,7 +1166,7 @@ function AdminDashboard() {
 
     if (
       !confirm(
-        `Are you sure you want to permanently delete user "${targetUser.name || targetUser.email}"?\n\nThis will cascade delete all their tours, photos, and clients. This action CANNOT be undone.`
+        `Are you sure you want to permanently delete user "${targetUser.name || targetUser.email}"?\n\nThis will cascade delete all their tours, photos, and clients. This action CANNOT be undone.`,
       )
     ) {
       return;
@@ -1209,7 +1247,7 @@ function AdminDashboard() {
       const { deletedFilesCount, deletedMb, toursUpdated } = res.data;
       toast.success(
         `Freed ${deletedMb} MB (${deletedFilesCount} files). Marked ${toursUpdated} tours as archived/cleared.`,
-        { id: tid, duration: 6000 }
+        { id: tid, duration: 6000 },
       );
       setPurgeTarget(null);
       setPurging(false);
@@ -1249,7 +1287,10 @@ function AdminDashboard() {
       if (token) {
         await adminEnsureReferralTables({ data: { token } }).catch(() => {});
       }
-      const cleanCode = refForm.code.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      const cleanCode = refForm.code
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z0-9_-]/g, "");
       const { error } = await supabase.from("referral_codes").insert({
         id: crypto.randomUUID(),
         user_id: refForm.userId,
@@ -1262,10 +1303,7 @@ function AdminDashboard() {
       if (error) throw error;
 
       // Update profile referral_code
-      await supabase
-        .from("profiles")
-        .update({ referral_code: cleanCode })
-        .eq("id", refForm.userId);
+      await supabase.from("profiles").update({ referral_code: cleanCode }).eq("id", refForm.userId);
 
       toast.success(`Referral code "${cleanCode}" created!`);
       setRefForm({ userId: "", code: "", commissionPercent: 25, notes: "" });
@@ -1292,7 +1330,12 @@ function AdminDashboard() {
   };
 
   const handleDeleteReferralCode = async (id: string, code: string) => {
-    if (!confirm(`Delete referral code "${code}"? This will not affect existing historical commissions.`)) return;
+    if (
+      !confirm(
+        `Delete referral code "${code}"? This will not affect existing historical commissions.`,
+      )
+    )
+      return;
     try {
       const { error } = await supabase.from("referral_codes").delete().eq("id", id);
       if (error) throw error;
@@ -1346,7 +1389,7 @@ function AdminDashboard() {
       }
 
       toast.success(
-        `Attributed ${attributeTargetUser.name || attributeTargetUser.email} to partner code "${res.data?.attributedCode || attributeReferrerCode}"!`
+        `Attributed ${attributeTargetUser.name || attributeTargetUser.email} to partner code "${res.data?.attributedCode || attributeReferrerCode}"!`,
       );
       setAttributeModalOpen(false);
       loadData(false);
@@ -1430,7 +1473,9 @@ function AdminDashboard() {
 
       if (commErr) throw commErr;
 
-      toast.success(`Settled ₹${payoutForm.amount} to ${selectedPayoutReferrer.name || selectedPayoutReferrer.email}`);
+      toast.success(
+        `Settled ₹${payoutForm.amount} to ${selectedPayoutReferrer.name || selectedPayoutReferrer.email}`,
+      );
       setPayoutModalOpen(false);
       loadData(false);
     } catch (err: any) {
@@ -1470,9 +1515,7 @@ function AdminDashboard() {
       ((p.trial_ends_at && new Date(p.trial_ends_at).getTime() < Date.now()) ||
         (p.created_at && Date.now() - new Date(p.created_at).getTime() > 7 * 86400000));
     const isPaidPlanExpired =
-      !isTrialUser &&
-      !!p.trial_ends_at &&
-      new Date(p.trial_ends_at).getTime() < Date.now();
+      !isTrialUser && !!p.trial_ends_at && new Date(p.trial_ends_at).getTime() < Date.now();
     const isPlanExpired = isTrialExpired || isPaidPlanExpired;
 
     const basePlanLimit = planLimits[p.plan] ?? 1;
@@ -1529,23 +1572,21 @@ function AdminDashboard() {
         // Record subscription in subscriptions table if plan changed to paid or user has no active subscription
         if (isPaidPlan) {
           const userSubs = subscriptions.filter(
-            (s) => s.user_id === editingProfile.id && s.status === "active"
+            (s) => s.user_id === editingProfile.id && s.status === "active",
           );
           if (profileForm.plan !== editingProfile.plan || userSubs.length === 0) {
             const planPrices: Record<string, number> = { basic: 499, pro: 1499, agency: 2999 };
             try {
-              await supabase
-                .from("subscriptions")
-                .insert({
-                  id: crypto.randomUUID(),
-                  user_id: editingProfile.id,
-                  plan: profileForm.plan,
-                  status: "active",
-                  razorpay_subscription_id: `admin_grant_${editingProfile.id.slice(0, 8)}`,
-                  start_date: nowIso,
-                  end_date: periodEndIso,
-                  amount_inr: planPrices[profileForm.plan] || 0,
-                });
+              await supabase.from("subscriptions").insert({
+                id: crypto.randomUUID(),
+                user_id: editingProfile.id,
+                plan: profileForm.plan,
+                status: "active",
+                razorpay_subscription_id: `admin_grant_${editingProfile.id.slice(0, 8)}`,
+                start_date: nowIso,
+                end_date: periodEndIso,
+                amount_inr: planPrices[profileForm.plan] || 0,
+              });
             } catch (_) {}
           }
         }
@@ -1560,52 +1601,57 @@ function AdminDashboard() {
   };
 
   // Calculations
-  const onlineUsers = profiles.filter(
-    (p) => parseLastSeen(p.last_seen_at).status === "online"
-  );
-  const idleUsers = profiles.filter(
-    (p) => parseLastSeen(p.last_seen_at).status === "idle"
-  );
+  const onlineUsers = profiles.filter((p) => parseLastSeen(p.last_seen_at).status === "online");
+  const idleUsers = profiles.filter((p) => parseLastSeen(p.last_seen_at).status === "idle");
   const onlineUsersCount = onlineUsers.length;
   const idleUsersCount = idleUsers.length;
 
   // Filtered Users List
-  const filteredProfiles = useMemo(() => profiles
-    .filter((p) => {
-      const matchesSearch =
-        (p.email || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (p.name || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (p.username || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (p.company_name || "").toLowerCase().includes(searchTerm.toLowerCase());
+  const filteredProfiles = useMemo(
+    () =>
+      profiles
+        .filter((p) => {
+          const matchesSearch =
+            (p.email || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (p.name || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (p.username || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (p.company_name || "").toLowerCase().includes(searchTerm.toLowerCase());
 
-      const matchesPlan = planFilter === "all" || p.plan === planFilter;
+          const matchesPlan = planFilter === "all" || p.plan === planFilter;
 
-      const act = parseLastSeen(p.last_seen_at);
-      const matchesActivity =
-        activityFilter === "all"
-          ? true
-          : activityFilter === "online"
-          ? act.status === "online"
-          : activityFilter === "idle"
-          ? act.status === "online" || act.status === "idle"
-          : activityFilter === "today"
-          ? act.diffMins < 1440
-          : act.status === "offline";
+          const act = parseLastSeen(p.last_seen_at);
+          const matchesActivity =
+            activityFilter === "all"
+              ? true
+              : activityFilter === "online"
+                ? act.status === "online"
+                : activityFilter === "idle"
+                  ? act.status === "online" || act.status === "idle"
+                  : activityFilter === "today"
+                    ? act.diffMins < 1440
+                    : act.status === "offline";
 
-      return matchesSearch && matchesPlan && matchesActivity;
-    })
-    .sort((a, b) => {
-      if (sortBy === "online_first") {
-        const order: Record<ActivityStatus, number> = { online: 0, idle: 1, recent: 2, offline: 3 };
-        const statA = order[parseLastSeen(a.last_seen_at).status];
-        const statB = order[parseLastSeen(b.last_seen_at).status];
-        if (statA !== statB) return statA - statB;
-        const timeA = a.last_seen_at ? new Date(a.last_seen_at).getTime() : 0;
-        const timeB = b.last_seen_at ? new Date(b.last_seen_at).getTime() : 0;
-        if (timeA !== timeB) return timeB - timeA;
-      }
-      return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
-    }), [profiles, searchTerm, activityFilter, planFilter, sortBy]);
+          return matchesSearch && matchesPlan && matchesActivity;
+        })
+        .sort((a, b) => {
+          if (sortBy === "online_first") {
+            const order: Record<ActivityStatus, number> = {
+              online: 0,
+              idle: 1,
+              recent: 2,
+              offline: 3,
+            };
+            const statA = order[parseLastSeen(a.last_seen_at).status];
+            const statB = order[parseLastSeen(b.last_seen_at).status];
+            if (statA !== statB) return statA - statB;
+            const timeA = a.last_seen_at ? new Date(a.last_seen_at).getTime() : 0;
+            const timeB = b.last_seen_at ? new Date(b.last_seen_at).getTime() : 0;
+            if (timeA !== timeB) return timeB - timeA;
+          }
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+        }),
+    [profiles, searchTerm, activityFilter, planFilter, sortBy],
+  );
 
   const filteredBroadcastProfiles = profiles.filter((p) => {
     if (!p.email) return false;
@@ -1619,16 +1665,34 @@ function AdminDashboard() {
   });
 
   if (!authorized || !user || !session) return null;
-  if (!manage) return (
-    <AppShell title="Admin Dashboard" breadcrumbs={[{ label: "Dashboard", to: "/dashboard/" }, { label: "Admin" }]}>
-      <SEO title="Admin Console" description="Administrative console for PanoPublish." noIndex={true} />
-      <OverviewBoundary key={user.id} manage={() => setManage(true)}>
-        <Suspense fallback={<p role="status" className="p-6">Loading overview…</p>}>
-          <AdminOverview token={session.access_token} id={user.id} manage={() => setManage(true)} />
-        </Suspense>
-      </OverviewBoundary>
-    </AppShell>
-  );
+  if (!manage)
+    return (
+      <AppShell
+        title="Admin Dashboard"
+        breadcrumbs={[{ label: "Dashboard", to: "/dashboard/" }, { label: "Admin" }]}
+      >
+        <SEO
+          title="Admin Console"
+          description="Administrative console for PanoPublish."
+          noIndex={true}
+        />
+        <OverviewBoundary key={user.id} manage={() => setManage(true)}>
+          <Suspense
+            fallback={
+              <p role="status" className="p-6">
+                Loading overview…
+              </p>
+            }
+          >
+            <AdminOverview
+              token={session.access_token}
+              id={user.id}
+              manage={() => setManage(true)}
+            />
+          </Suspense>
+        </OverviewBoundary>
+      </AppShell>
+    );
   return (
     <AppShell
       title="Admin Dashboard"
@@ -1641,9 +1705,13 @@ function AdminDashboard() {
       />
       <div className="bg-[#f8fafc] min-h-[calc(100vh-64px)] pb-12">
         <div className="max-w-6xl mx-auto px-4 pt-6 space-y-8">
-          {loadFailed && <p role="alert">Could not refresh console data. Use Refresh Data to retry.</p>}
+          {loadFailed && (
+            <p role="alert">Could not refresh console data. Use Refresh Data to retry.</p>
+          )}
           {/* Header section */}
-          <Button variant="outline" onClick={() => setManage(false)}>← Overview</Button>
+          <Button variant="outline" onClick={() => setManage(false)}>
+            ← Overview
+          </Button>
           <div className="flex flex-wrap gap-3 items-center justify-between">
             <div>
               <div className="flex items-center gap-2">
@@ -1692,7 +1760,6 @@ function AdminDashboard() {
             </div>
           </div>
 
-
           <div
             className={`grid ${
               activeTab === "broadcast" ? "grid-cols-1" : "lg:grid-cols-3"
@@ -1700,9 +1767,7 @@ function AdminDashboard() {
           >
             {/* Left Columns: Users, Subscriptions, Coupons Tables, or Broadcast Suite */}
             <div
-              className={`${
-                activeTab === "broadcast" ? "col-span-1" : "lg:col-span-2"
-              } space-y-6`}
+              className={`${activeTab === "broadcast" ? "col-span-1" : "lg:col-span-2"} space-y-6`}
             >
               {/* Tab Navigation */}
               <div className="border bg-white rounded-2xl p-1.5 flex flex-wrap gap-2 shadow-sm">
@@ -1763,7 +1828,13 @@ function AdminDashboard() {
                 >
                   <Mail className="h-4 w-4 shrink-0" />
                   <span>
-                    Email Marketing ({emailAudienceMode === "cold" ? `${coldRecipients.length} Cold` : (loading ? "..." : selectedUserIds.length)})
+                    Email Marketing (
+                    {emailAudienceMode === "cold"
+                      ? `${coldRecipients.length} Cold`
+                      : loading
+                        ? "..."
+                        : selectedUserIds.length}
+                    )
                   </span>
                 </button>
               </div>
@@ -1786,7 +1857,9 @@ function AdminDashboard() {
                     <div className="flex flex-wrap items-center gap-2">
                       <Button
                         onClick={async () => {
-                          const tid = toast.loading("Syncing expired subscriptions with Razorpay...");
+                          const tid = toast.loading(
+                            "Syncing expired subscriptions with Razorpay...",
+                          );
                           try {
                             const { data, error } = await supabase.functions.invoke("razorpay", {
                               body: { action: "sync_all_expired" },
@@ -1833,7 +1906,9 @@ function AdminDashboard() {
                         <SelectContent>
                           <SelectItem value="all">All Activity</SelectItem>
                           <SelectItem value="online">🟢 Online Now ({onlineUsersCount})</SelectItem>
-                          <SelectItem value="idle">🟡 Online & Idle ({onlineUsersCount + idleUsersCount})</SelectItem>
+                          <SelectItem value="idle">
+                            🟡 Online & Idle ({onlineUsersCount + idleUsersCount})
+                          </SelectItem>
                           <SelectItem value="today">Active Today</SelectItem>
                           <SelectItem value="offline">Offline</SelectItem>
                         </SelectContent>
@@ -1891,7 +1966,9 @@ function AdminDashboard() {
                           {filteredProfiles.slice(0, visibleUsers).map((p) => {
                             const counts = tourStats?.get(p.id);
                             const missing = countsFailed ? "Unavailable" : tourStats ? 0 : "…";
-                            const userPublishedCount = countsFailed ? missing : counts?.published ?? missing;
+                            const userPublishedCount = countsFailed
+                              ? missing
+                              : (counts?.published ?? missing);
                             const isTrial = p.plan === "trial";
                             const planLabelClass =
                               p.plan === "agency"
@@ -1926,7 +2003,10 @@ function AdminDashboard() {
                                   {(() => {
                                     const gTok = googleTokens.find((g) => g.user_id === p.id);
                                     if (!gTok) return null;
-                                    const isMismatch = gTok.google_email && p.email && gTok.google_email.toLowerCase() !== p.email.toLowerCase();
+                                    const isMismatch =
+                                      gTok.google_email &&
+                                      p.email &&
+                                      gTok.google_email.toLowerCase() !== p.email.toLowerCase();
                                     return (
                                       <div
                                         className={`text-[10px] rounded px-1.5 py-0.5 inline-flex items-center gap-1 font-semibold mt-1 border ${
@@ -1937,8 +2017,14 @@ function AdminDashboard() {
                                         title={`Street View publishing account: ${gTok.google_email || "Connected"}${isMismatch ? " (Differs from signup email)" : ""}`}
                                       >
                                         🌐 <span className="font-bold">Google:</span>
-                                        <span className="font-mono">{gTok.google_email || "Connected"}</span>
-                                        {isMismatch && <span className="text-[9px] bg-amber-200 px-1 rounded text-amber-900 font-bold">mismatch</span>}
+                                        <span className="font-mono">
+                                          {gTok.google_email || "Connected"}
+                                        </span>
+                                        {isMismatch && (
+                                          <span className="text-[9px] bg-amber-200 px-1 rounded text-amber-900 font-bold">
+                                            mismatch
+                                          </span>
+                                        )}
                                       </div>
                                     );
                                   })()}
@@ -1948,7 +2034,9 @@ function AdminDashboard() {
                                     </div>
                                   )}
                                   {(() => {
-                                    const pCode = referralCodes.find((rc) => rc.user_id === p.id && rc.is_active);
+                                    const pCode = referralCodes.find(
+                                      (rc) => rc.user_id === p.id && rc.is_active,
+                                    );
                                     if (!pCode) return null;
                                     return (
                                       <div className="text-[10px] bg-blue-50 text-[#0277bd] border border-blue-200 rounded px-1.5 py-0.5 inline-flex items-center gap-1 font-bold mt-1">
@@ -1957,16 +2045,24 @@ function AdminDashboard() {
                                     );
                                   })()}
                                   {(() => {
-                                    const attr = referralAttributions.find((a) => a.referred_user_id === p.id);
+                                    const attr = referralAttributions.find(
+                                      (a) => a.referred_user_id === p.id,
+                                    );
                                     if (!attr) return null;
-                                    const referrerUser = profiles.find((prof) => prof.id === attr.referrer_user_id);
+                                    const referrerUser = profiles.find(
+                                      (prof) => prof.id === attr.referrer_user_id,
+                                    );
                                     return (
                                       <div
                                         onClick={() => handleOpenAttributeModal(p)}
                                         className="text-[10px] bg-emerald-50 text-emerald-800 border border-emerald-200 rounded px-1.5 py-0.5 inline-flex items-center gap-1 font-bold mt-1 cursor-pointer hover:bg-emerald-100 transition-colors"
                                         title={`Click to edit or reassign referrer. Attributed code: ${attr.attributed_code}`}
                                       >
-                                        🤝 Referred by: <span className="font-semibold underline">{referrerUser?.name || referrerUser?.email || "Partner"}</span> (<span className="font-mono">{attr.attributed_code}</span>)
+                                        🤝 Referred by:{" "}
+                                        <span className="font-semibold underline">
+                                          {referrerUser?.name || referrerUser?.email || "Partner"}
+                                        </span>{" "}
+                                        (<span className="font-mono">{attr.attributed_code}</span>)
                                       </div>
                                     );
                                   })()}
@@ -2058,27 +2154,40 @@ function AdminDashboard() {
                                     const isTrialUser = (p.plan ?? "trial") === "trial";
                                     const isTrialExpired =
                                       isTrialUser &&
-                                      ((p.trial_ends_at && new Date(p.trial_ends_at).getTime() < Date.now()) ||
-                                        (p.created_at && Date.now() - new Date(p.created_at).getTime() > 7 * 86400000));
+                                      ((p.trial_ends_at &&
+                                        new Date(p.trial_ends_at).getTime() < Date.now()) ||
+                                        (p.created_at &&
+                                          Date.now() - new Date(p.created_at).getTime() >
+                                            7 * 86400000));
                                     const isPaidPlanExpired =
                                       !isTrialUser &&
                                       !!p.trial_ends_at &&
                                       new Date(p.trial_ends_at).getTime() < Date.now();
                                     const isPlanExpired = isTrialExpired || isPaidPlanExpired;
 
-                                    const totalLimit = isAdminUser ? 9999 : isPlanExpired ? 0 : (planLimits[p.plan] ?? 1);
-                                    const totalAllowance = isPlanExpired ? 0 : Math.max(p.credits ?? 0, totalLimit);
+                                    const totalLimit = isAdminUser
+                                      ? 9999
+                                      : isPlanExpired
+                                        ? 0
+                                        : (planLimits[p.plan] ?? 1);
+                                    const totalAllowance = isPlanExpired
+                                      ? 0
+                                      : Math.max(p.credits ?? 0, totalLimit);
                                     const cycleUsed = p.billing_cycle_tours_used ?? 0;
-                                    const remainingCredits =
-                                      isAdminUser
-                                        ? 9999
-                                        : Math.max(0, totalAllowance - cycleUsed);
+                                    const remainingCredits = isAdminUser
+                                      ? 9999
+                                      : Math.max(0, totalAllowance - cycleUsed);
                                     return (
                                       <div className="text-[11px] mt-1.5 font-bold">
                                         {isAdminUser ? (
-                                          <span className="text-emerald-600 font-extrabold">Credits: 9999 (Admin)</span>
+                                          <span className="text-emerald-600 font-extrabold">
+                                            Credits: 9999 (Admin)
+                                          </span>
                                         ) : isPlanExpired ? (
-                                          <span className="text-red-500 font-extrabold">Credits: 0 left ({isTrialUser ? "Trial Expired" : "Plan Expired"})</span>
+                                          <span className="text-red-500 font-extrabold">
+                                            Credits: 0 left (
+                                            {isTrialUser ? "Trial Expired" : "Plan Expired"})
+                                          </span>
                                         ) : (
                                           <span className="text-slate-500">
                                             Credits:{" "}
@@ -2106,7 +2215,9 @@ function AdminDashboard() {
                                     </span>
                                   </div>
                                   <div className="text-[10px] text-slate-400 mt-1 font-semibold">
-                                    Total created: {countsFailed ? missing : counts?.total ?? missing} | Cycle limit used: {p.billing_cycle_tours_used}
+                                    Total created:{" "}
+                                    {countsFailed ? missing : (counts?.total ?? missing)} | Cycle
+                                    limit used: {p.billing_cycle_tours_used}
                                   </div>
                                 </td>
 
@@ -2137,9 +2248,10 @@ function AdminDashboard() {
                                     <Button
                                       onClick={() => {
                                         setActiveTab("referrals");
-                                        const autoCode = (p.username || p.name?.split(" ")[0] || "VIP")
-                                          .toUpperCase()
-                                          .replace(/[^A-Z0-9]/g, "") + "25";
+                                        const autoCode =
+                                          (p.username || p.name?.split(" ")[0] || "VIP")
+                                            .toUpperCase()
+                                            .replace(/[^A-Z0-9]/g, "") + "25";
                                         setRefForm({
                                           userId: p.id,
                                           code: p.referral_code || autoCode,
@@ -2191,7 +2303,11 @@ function AdminDashboard() {
                     </div>
                   )}
                   {!loading && visibleUsers < filteredProfiles.length && (
-                    <Button variant="outline" className="m-4" onClick={() => setVisibleUsers(n => n + 40)}>
+                    <Button
+                      variant="outline"
+                      className="m-4"
+                      onClick={() => setVisibleUsers((n) => n + 40)}
+                    >
                       Show more users ({visibleUsers} of {filteredProfiles.length})
                     </Button>
                   )}
@@ -2395,428 +2511,516 @@ function AdminDashboard() {
               )}
 
               {/* Tab Content: Referrals & Lifetime 25% Commissions Suite */}
-              {activeTab === "referrals" && (() => {
-                const totalLifetimeEarned = referralCommissions
-                  .filter((c) => c.status !== "void")
-                  .reduce((sum, c) => sum + (Number(c.commission_amount_inr) || 0), 0);
+              {activeTab === "referrals" &&
+                (() => {
+                  const totalLifetimeEarned = referralCommissions
+                    .filter((c) => c.status !== "void")
+                    .reduce((sum, c) => sum + (Number(c.commission_amount_inr) || 0), 0);
 
-                const totalSettled = referralPayouts.reduce(
-                  (sum, p) => sum + (Number(p.amount_inr) || 0),
-                  0,
-                );
+                  const totalSettled = referralPayouts.reduce(
+                    (sum, p) => sum + (Number(p.amount_inr) || 0),
+                    0,
+                  );
 
-                const totalPendingPayout = Math.max(0, totalLifetimeEarned - totalSettled);
+                  const totalPendingPayout = Math.max(0, totalLifetimeEarned - totalSettled);
 
-                // Group by referrer
-                const referrerSummary = profiles.map((p) => {
-                  const comms = referralCommissions.filter((c) => c.referrer_user_id === p.id && c.status !== "void");
-                  const earned = comms.reduce((sum, c) => sum + (Number(c.commission_amount_inr) || 0), 0);
-                  const paid = referralPayouts.filter((pay) => pay.referrer_user_id === p.id).reduce((sum, pay) => sum + (Number(pay.amount_inr) || 0), 0);
-                  const pending = Math.max(0, earned - paid);
-                  const attrCount = referralAttributions.filter((a) => a.referrer_user_id === p.id).length;
-                  return {
-                    profile: p,
-                    code: p.referral_code || referralCodes.find((rc) => rc.user_id === p.id)?.code || "-",
-                    earned,
-                    paid,
-                    pending,
-                    attrCount,
-                  };
-                }).filter((r) => r.earned > 0 || r.attrCount > 0 || r.code !== "-");
+                  // Group by referrer
+                  const referrerSummary = profiles
+                    .map((p) => {
+                      const comms = referralCommissions.filter(
+                        (c) => c.referrer_user_id === p.id && c.status !== "void",
+                      );
+                      const earned = comms.reduce(
+                        (sum, c) => sum + (Number(c.commission_amount_inr) || 0),
+                        0,
+                      );
+                      const paid = referralPayouts
+                        .filter((pay) => pay.referrer_user_id === p.id)
+                        .reduce((sum, pay) => sum + (Number(pay.amount_inr) || 0), 0);
+                      const pending = Math.max(0, earned - paid);
+                      const attrCount = referralAttributions.filter(
+                        (a) => a.referrer_user_id === p.id,
+                      ).length;
+                      return {
+                        profile: p,
+                        code:
+                          p.referral_code ||
+                          referralCodes.find((rc) => rc.user_id === p.id)?.code ||
+                          "-",
+                        earned,
+                        paid,
+                        pending,
+                        attrCount,
+                      };
+                    })
+                    .filter((r) => r.earned > 0 || r.attrCount > 0 || r.code !== "-");
 
-                return (
-                  <div className="space-y-6">
-                    {/* Referrals Top Summary Cards */}
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                      <div className="bg-white border rounded-2xl p-4 shadow-xs">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                          Total Referral Codes
-                        </span>
-                        <div className="text-2xl font-black text-slate-900 mt-1">
-                          {referralCodes.length}
+                  return (
+                    <div className="space-y-6">
+                      {/* Referrals Top Summary Cards */}
+                      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div className="bg-white border rounded-2xl p-4 shadow-xs">
+                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                            Total Referral Codes
+                          </span>
+                          <div className="text-2xl font-black text-slate-900 mt-1">
+                            {referralCodes.length}
+                          </div>
+                          <span className="text-[10px] text-slate-400">
+                            {referralCodes.filter((c) => c.is_active).length} active
+                          </span>
                         </div>
-                        <span className="text-[10px] text-slate-400">
-                          {referralCodes.filter((c) => c.is_active).length} active
-                        </span>
+
+                        <div className="bg-white border rounded-2xl p-4 shadow-xs">
+                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                            Active Attributions
+                          </span>
+                          <div className="text-2xl font-black text-[#0277bd] mt-1">
+                            {referralAttributions.length}
+                          </div>
+                          <span className="text-[10px] text-slate-400">Referred photographers</span>
+                        </div>
+
+                        <div className="bg-white border rounded-2xl p-4 shadow-xs">
+                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                            Total Lifetime Accrued (25%)
+                          </span>
+                          <div className="text-2xl font-black text-emerald-600 mt-1">
+                            ₹{Math.round(totalLifetimeEarned).toLocaleString("en-IN")}
+                          </div>
+                          <span className="text-[10px] text-slate-400">
+                            Gross commissions earned
+                          </span>
+                        </div>
+
+                        <div className="bg-white border rounded-2xl p-4 shadow-xs border-amber-200 bg-amber-50/20">
+                          <span className="text-[10px] font-bold text-amber-700 uppercase tracking-wider block">
+                            Pending Payouts
+                          </span>
+                          <div className="text-2xl font-black text-amber-700 mt-1">
+                            ₹{Math.round(totalPendingPayout).toLocaleString("en-IN")}
+                          </div>
+                          <span className="text-[10px] text-amber-600">
+                            Awaiting UPI settlement
+                          </span>
+                        </div>
                       </div>
 
-                      <div className="bg-white border rounded-2xl p-4 shadow-xs">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                          Active Attributions
-                        </span>
-                        <div className="text-2xl font-black text-[#0277bd] mt-1">
-                          {referralAttributions.length}
+                      {/* Section 1: Referrers & Pending Settlements */}
+                      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                        <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                          <div>
+                            <h3 className="text-sm font-black text-slate-800">
+                              Referrer Partners & Payout Balances
+                            </h3>
+                            <p className="text-[11px] text-slate-400">
+                              Private Partner Program: Only assigned creators see the Referrals tab
+                              in Settings. Click &ldquo;Settle via UPI&rdquo; to record payment.
+                            </p>
+                          </div>
+                          <span className="text-xs font-bold text-slate-500">
+                            {referrerSummary.length} Partners
+                          </span>
                         </div>
-                        <span className="text-[10px] text-slate-400">Referred photographers</span>
-                      </div>
 
-                      <div className="bg-white border rounded-2xl p-4 shadow-xs">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                          Total Lifetime Accrued (25%)
-                        </span>
-                        <div className="text-2xl font-black text-emerald-600 mt-1">
-                          ₹{Math.round(totalLifetimeEarned).toLocaleString("en-IN")}
-                        </div>
-                        <span className="text-[10px] text-slate-400">Gross commissions earned</span>
-                      </div>
-
-                      <div className="bg-white border rounded-2xl p-4 shadow-xs border-amber-200 bg-amber-50/20">
-                        <span className="text-[10px] font-bold text-amber-700 uppercase tracking-wider block">
-                          Pending Payouts
-                        </span>
-                        <div className="text-2xl font-black text-amber-700 mt-1">
-                          ₹{Math.round(totalPendingPayout).toLocaleString("en-IN")}
-                        </div>
-                        <span className="text-[10px] text-amber-600">Awaiting UPI settlement</span>
-                      </div>
-                    </div>
-
-                    {/* Section 1: Referrers & Pending Settlements */}
-                    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                      <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-                        <div>
-                          <h3 className="text-sm font-black text-slate-800">
-                            Referrer Partners & Payout Balances
-                          </h3>
-                          <p className="text-[11px] text-slate-400">
-                            Private Partner Program: Only assigned creators see the Referrals tab in Settings. Click &ldquo;Settle via UPI&rdquo; to record payment.
-                          </p>
-                        </div>
-                        <span className="text-xs font-bold text-slate-500">
-                          {referrerSummary.length} Partners
-                        </span>
-                      </div>
-
-                      {referrerSummary.length === 0 ? (
-                        <div className="p-12 text-center text-slate-400 text-xs font-semibold">
-                          No referrers with active codes or earnings yet.
-                        </div>
-                      ) : (
-                        <div className="overflow-x-auto">
-                          <table className="w-full text-left text-xs border-collapse">
-                            <thead className="bg-slate-50/70 border-b border-slate-100 text-[10px] font-black uppercase text-slate-400 tracking-wider">
-                              <tr>
-                                <th className="p-3.5 pl-6">Partner</th>
-                                <th className="p-3.5">Code</th>
-                                <th className="p-3.5 text-center">Invited Users</th>
-                                <th className="p-3.5">Saved UPI ID</th>
-                                <th className="p-3.5 text-right">Lifetime Earned</th>
-                                <th className="p-3.5 text-right">Pending Payout</th>
-                                <th className="p-3.5 pr-6 text-right">Actions</th>
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100 font-medium">
-                              {referrerSummary.map((r) => (
-                                <tr key={r.profile.id} className="hover:bg-slate-50/40 transition-colors">
-                                  <td className="p-3.5 pl-6">
-                                    <div className="font-bold text-slate-800">{r.profile.name || "Anonymous Creator"}</div>
-                                    <div className="text-[10px] font-mono text-slate-400">{r.profile.email}</div>
-                                  </td>
-                                  <td className="p-3.5">
-                                    <span className="font-mono font-bold text-[#0277bd] bg-blue-50 border border-blue-100 rounded px-2 py-0.5">
-                                      {r.code}
-                                    </span>
-                                  </td>
-                                  <td className="p-3.5 text-center font-bold text-slate-700">
-                                    {r.attrCount}
-                                  </td>
-                                  <td className="p-3.5">
-                                    {r.profile.payout_upi_id ? (
-                                      <span className="font-mono text-slate-700 bg-slate-100 px-2 py-0.5 rounded text-[11px]">
-                                        {r.profile.payout_upi_id}
-                                      </span>
-                                    ) : (
-                                      <span className="text-slate-400 italic text-[11px]">Not entered</span>
-                                    )}
-                                  </td>
-                                  <td className="p-3.5 text-right font-mono text-slate-600">
-                                    ₹{Math.round(r.earned).toLocaleString("en-IN")}
-                                  </td>
-                                  <td className="p-3.5 text-right font-mono font-bold text-amber-600">
-                                    ₹{Math.round(r.pending).toLocaleString("en-IN")}
-                                  </td>
-                                  <td className="p-3.5 pr-6 text-right">
-                                    <Button
-                                      size="sm"
-                                      disabled={r.pending <= 0}
-                                      onClick={() => openPayoutModal(r.profile, r.pending)}
-                                      className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] h-8 px-3 rounded-xl shadow-xs cursor-pointer disabled:opacity-40"
-                                    >
-                                      Settle via UPI
-                                    </Button>
-                                  </td>
+                        {referrerSummary.length === 0 ? (
+                          <div className="p-12 text-center text-slate-400 text-xs font-semibold">
+                            No referrers with active codes or earnings yet.
+                          </div>
+                        ) : (
+                          <div className="overflow-x-auto">
+                            <table className="w-full text-left text-xs border-collapse">
+                              <thead className="bg-slate-50/70 border-b border-slate-100 text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                                <tr>
+                                  <th className="p-3.5 pl-6">Partner</th>
+                                  <th className="p-3.5">Code</th>
+                                  <th className="p-3.5 text-center">Invited Users</th>
+                                  <th className="p-3.5">Saved UPI ID</th>
+                                  <th className="p-3.5 text-right">Lifetime Earned</th>
+                                  <th className="p-3.5 text-right">Pending Payout</th>
+                                  <th className="p-3.5 pr-6 text-right">Actions</th>
                                 </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Section 2: Active Referral Codes Table */}
-                    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                      <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-                        <div>
-                          <h3 className="text-sm font-black text-slate-800">Referral Codes Registry</h3>
-                          <p className="text-[11px] text-slate-400">All registered referral codes and assigned commission rates.</p>
-                        </div>
-                        <span className="text-xs font-bold text-slate-500">
-                          {referralCodes.length} Codes
-                        </span>
-                      </div>
-
-                      {referralCodes.length === 0 ? (
-                        <div className="p-8 text-center text-slate-400 text-xs">No referral codes registered yet.</div>
-                      ) : (
-                        <div className="overflow-x-auto">
-                          <table className="w-full text-left text-xs border-collapse">
-                            <thead className="bg-slate-50/70 border-b border-slate-100 text-[10px] font-black uppercase text-slate-400 tracking-wider">
-                              <tr>
-                                <th className="p-3 pl-6">Code</th>
-                                <th className="p-3">Assigned Owner</th>
-                                <th className="p-3 text-center">Commission %</th>
-                                <th className="p-3">Created</th>
-                                <th className="p-3">Status</th>
-                                <th className="p-3 pr-6 text-right">Actions</th>
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100 font-medium">
-                              {referralCodes.map((rc) => {
-                                const owner = profiles.find((p) => p.id === rc.user_id);
-                                return (
-                                  <tr key={rc.id} className="hover:bg-slate-50/40">
-                                    <td className="p-3 pl-6 font-mono font-black text-[#0277bd] text-sm">
-                                      {rc.code}
+                              </thead>
+                              <tbody className="divide-y divide-slate-100 font-medium">
+                                {referrerSummary.map((r) => (
+                                  <tr
+                                    key={r.profile.id}
+                                    className="hover:bg-slate-50/40 transition-colors"
+                                  >
+                                    <td className="p-3.5 pl-6">
+                                      <div className="font-bold text-slate-800">
+                                        {r.profile.name || "Anonymous Creator"}
+                                      </div>
+                                      <div className="text-[10px] font-mono text-slate-400">
+                                        {r.profile.email}
+                                      </div>
                                     </td>
-                                    <td className="p-3 text-slate-600">
-                                      <div className="font-semibold">{owner?.name || "User"}</div>
-                                      <div className="text-[10px] font-mono text-slate-400">{owner?.email}</div>
+                                    <td className="p-3.5">
+                                      <span className="font-mono font-bold text-[#0277bd] bg-blue-50 border border-blue-100 rounded px-2 py-0.5">
+                                        {r.code}
+                                      </span>
                                     </td>
-                                    <td className="p-3 text-center font-bold text-emerald-600">
-                                      {rc.commission_percent}%
+                                    <td className="p-3.5 text-center font-bold text-slate-700">
+                                      {r.attrCount}
                                     </td>
-                                    <td className="p-3 text-slate-400 text-[11px]">
-                                      {formatDateIN(rc.created_at)}
+                                    <td className="p-3.5">
+                                      {r.profile.payout_upi_id ? (
+                                        <span className="font-mono text-slate-700 bg-slate-100 px-2 py-0.5 rounded text-[11px]">
+                                          {r.profile.payout_upi_id}
+                                        </span>
+                                      ) : (
+                                        <span className="text-slate-400 italic text-[11px]">
+                                          Not entered
+                                        </span>
+                                      )}
                                     </td>
-                                    <td className="p-3">
-                                      <button
-                                        type="button"
-                                        onClick={() => handleToggleReferralCode(rc.id, rc.is_active)}
-                                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer transition-all ${
-                                          rc.is_active
-                                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                            : "bg-slate-100 text-slate-500 border border-slate-200"
-                                        }`}
-                                      >
-                                        {rc.is_active ? "Active" : "Disabled"}
-                                      </button>
+                                    <td className="p-3.5 text-right font-mono text-slate-600">
+                                      ₹{Math.round(r.earned).toLocaleString("en-IN")}
                                     </td>
-                                    <td className="p-3 pr-6 text-right">
+                                    <td className="p-3.5 text-right font-mono font-bold text-amber-600">
+                                      ₹{Math.round(r.pending).toLocaleString("en-IN")}
+                                    </td>
+                                    <td className="p-3.5 pr-6 text-right">
                                       <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        onClick={() => handleDeleteReferralCode(rc.id, rc.code)}
-                                        className="hover:bg-red-50 text-slate-400 hover:text-red-600 rounded-lg h-7 w-7"
-                                        title="Delete referral code"
+                                        size="sm"
+                                        disabled={r.pending <= 0}
+                                        onClick={() => openPayoutModal(r.profile, r.pending)}
+                                        className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] h-8 px-3 rounded-xl shadow-xs cursor-pointer disabled:opacity-40"
                                       >
-                                        <Trash2 className="h-3.5 w-3.5" />
+                                        Settle via UPI
                                       </Button>
                                     </td>
                                   </tr>
-                                );
-                              })}
-                            </tbody>
-                          </table>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Section 2.5: Attributed Referred Photographers Directory */}
-                    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                      <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-                        <div>
-                          <h3 className="text-sm font-black text-slate-800">Attributed Photographers (Referred Users Directory)</h3>
-                          <p className="text-[11px] text-slate-400">Direct link between registered photographers and their referral partner. Every subscription and credit purchase made by these users earns 25% commission for their partner.</p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-slate-500">
-                            {referralAttributions.length} Attributions
-                          </span>
-                          <Button
-                            size="sm"
-                            onClick={() => {
-                              setAttributeTargetUser(null);
-                              setAttributeReferrerCode("");
-                              setAttributeModalOpen(true);
-                            }}
-                            className="bg-[#0277bd] hover:bg-[#0266a1] text-white text-[11px] font-bold h-7 px-2.5 rounded-lg flex items-center gap-1 cursor-pointer"
-                          >
-                            <Plus className="h-3.5 w-3.5" /> Link Referral
-                          </Button>
-                        </div>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
                       </div>
 
-                      {referralAttributions.length === 0 ? (
-                        <div className="p-8 text-center text-slate-400 text-xs">No photographers currently attributed to referral codes.</div>
-                      ) : (
-                        <div className="overflow-x-auto max-h-[360px]">
-                          <table className="w-full text-left text-xs border-collapse">
-                            <thead className="bg-slate-50/70 border-b border-slate-100 text-[10px] font-black uppercase text-slate-400 tracking-wider sticky top-0">
-                              <tr>
-                                <th className="p-3 pl-6">Referred Photographer</th>
-                                <th className="p-3">Partner (Referrer)</th>
-                                <th className="p-3">Code Used</th>
-                                <th className="p-3">Current Plan</th>
-                                <th className="p-3">Date Linked</th>
-                                <th className="p-3 pr-6 text-right">Actions</th>
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100 font-medium text-slate-600">
-                              {referralAttributions.map((attr) => {
-                                const refUser = profiles.find((p) => p.id === attr.referred_user_id);
-                                const partnerUser = profiles.find((p) => p.id === attr.referrer_user_id);
-                                return (
-                                  <tr key={attr.id} className="hover:bg-slate-50/40">
-                                    <td className="p-3 pl-6">
-                                      <div className="font-bold text-slate-800">{refUser?.name || "Photographer"}</div>
-                                      <div className="text-[10px] font-mono text-slate-400">{refUser?.email || attr.referred_user_id}</div>
-                                    </td>
-                                    <td className="p-3">
-                                      <div className="font-semibold text-slate-800">{partnerUser?.name || "Partner"}</div>
-                                      <div className="text-[10px] font-mono text-slate-400">{partnerUser?.email || attr.referrer_user_id}</div>
-                                    </td>
-                                    <td className="p-3">
-                                      <span className="font-mono font-bold text-[#0277bd] bg-blue-50 border border-blue-100 rounded px-2 py-0.5">
-                                        {attr.attributed_code}
-                                      </span>
-                                    </td>
-                                    <td className="p-3">
-                                      <span className="capitalize text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                                        {refUser?.plan || "trial"}
-                                      </span>
-                                    </td>
-                                    <td className="p-3 text-slate-400 text-[11px] whitespace-nowrap">
-                                      {formatDateIN(attr.created_at)}
-                                    </td>
-                                    <td className="p-3 pr-6 text-right space-x-1">
-                                      {refUser && (
+                      {/* Section 2: Active Referral Codes Table */}
+                      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                        <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                          <div>
+                            <h3 className="text-sm font-black text-slate-800">
+                              Referral Codes Registry
+                            </h3>
+                            <p className="text-[11px] text-slate-400">
+                              All registered referral codes and assigned commission rates.
+                            </p>
+                          </div>
+                          <span className="text-xs font-bold text-slate-500">
+                            {referralCodes.length} Codes
+                          </span>
+                        </div>
+
+                        {referralCodes.length === 0 ? (
+                          <div className="p-8 text-center text-slate-400 text-xs">
+                            No referral codes registered yet.
+                          </div>
+                        ) : (
+                          <div className="overflow-x-auto">
+                            <table className="w-full text-left text-xs border-collapse">
+                              <thead className="bg-slate-50/70 border-b border-slate-100 text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                                <tr>
+                                  <th className="p-3 pl-6">Code</th>
+                                  <th className="p-3">Assigned Owner</th>
+                                  <th className="p-3 text-center">Commission %</th>
+                                  <th className="p-3">Created</th>
+                                  <th className="p-3">Status</th>
+                                  <th className="p-3 pr-6 text-right">Actions</th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-slate-100 font-medium">
+                                {referralCodes.map((rc) => {
+                                  const owner = profiles.find((p) => p.id === rc.user_id);
+                                  return (
+                                    <tr key={rc.id} className="hover:bg-slate-50/40">
+                                      <td className="p-3 pl-6 font-mono font-black text-[#0277bd] text-sm">
+                                        {rc.code}
+                                      </td>
+                                      <td className="p-3 text-slate-600">
+                                        <div className="font-semibold">{owner?.name || "User"}</div>
+                                        <div className="text-[10px] font-mono text-slate-400">
+                                          {owner?.email}
+                                        </div>
+                                      </td>
+                                      <td className="p-3 text-center font-bold text-emerald-600">
+                                        {rc.commission_percent}%
+                                      </td>
+                                      <td className="p-3 text-slate-400 text-[11px]">
+                                        {formatDateIN(rc.created_at)}
+                                      </td>
+                                      <td className="p-3">
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            handleToggleReferralCode(rc.id, rc.is_active)
+                                          }
+                                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer transition-all ${
+                                            rc.is_active
+                                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                              : "bg-slate-100 text-slate-500 border border-slate-200"
+                                          }`}
+                                        >
+                                          {rc.is_active ? "Active" : "Disabled"}
+                                        </button>
+                                      </td>
+                                      <td className="p-3 pr-6 text-right">
                                         <Button
                                           variant="ghost"
                                           size="icon"
-                                          onClick={() => handleOpenAttributeModal(refUser)}
-                                          className="hover:bg-blue-50 text-slate-400 hover:text-[#0277bd] rounded-lg h-7 w-7"
-                                          title="Change partner attribution"
+                                          onClick={() => handleDeleteReferralCode(rc.id, rc.code)}
+                                          className="hover:bg-red-50 text-slate-400 hover:text-red-600 rounded-lg h-7 w-7"
+                                          title="Delete referral code"
                                         >
-                                          <Pencil className="h-3.5 w-3.5" />
+                                          <Trash2 className="h-3.5 w-3.5" />
                                         </Button>
-                                      )}
-                                      <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        onClick={() => handleRemoveAttribution(attr.referred_user_id, refUser?.name || refUser?.email || undefined)}
-                                        className="hover:bg-red-50 text-slate-400 hover:text-red-600 rounded-lg h-7 w-7"
-                                        title="Remove referral attribution"
-                                      >
-                                        <Trash2 className="h-3.5 w-3.5" />
-                                      </Button>
-                                    </td>
-                                  </tr>
-                                );
-                              })}
-                            </tbody>
-                          </table>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Section 3: Lifetime Commissions Ledger */}
-                    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                      <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-                        <div>
-                          <h3 className="text-sm font-black text-slate-800">Commissions Transaction Ledger</h3>
-                          <p className="text-[11px] text-slate-400">All recurring 25% commission entries created on initial orders & automatic renewals.</p>
-                        </div>
-                        <span className="text-xs font-bold text-slate-500">
-                          {referralCommissions.length} Entries
-                        </span>
+                                      </td>
+                                    </tr>
+                                  );
+                                })}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
                       </div>
 
-                      {referralCommissions.length === 0 ? (
-                        <div className="p-8 text-center text-slate-400 text-xs">No commission transactions logged yet.</div>
-                      ) : (
-                        <div className="overflow-x-auto max-h-[400px]">
-                          <table className="w-full text-left text-xs border-collapse">
-                            <thead className="bg-slate-50/70 border-b border-slate-100 text-[10px] font-black uppercase text-slate-400 tracking-wider sticky top-0">
-                              <tr>
-                                <th className="p-3 pl-6">Date</th>
-                                <th className="p-3">Referrer</th>
-                                <th className="p-3">Subscriber</th>
-                                <th className="p-3">Plan / Source</th>
-                                <th className="p-3 text-right">Charge</th>
-                                <th className="p-3 text-right">25% Comm.</th>
-                                <th className="p-3 text-center">Status</th>
-                                <th className="p-3 pr-6 text-right">Actions</th>
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100 font-medium text-slate-600">
-                              {referralCommissions.map((comm) => {
-                                const refUser = profiles.find((p) => p.id === comm.referrer_user_id);
-                                const subUser = profiles.find((p) => p.id === comm.referred_user_id);
-                                return (
-                                  <tr key={comm.id} className="hover:bg-slate-50/40">
-                                    <td className="p-3 pl-6 text-slate-400 whitespace-nowrap">
-                                      {formatDateIN(comm.created_at)}
-                                    </td>
-                                    <td className="p-3">
-                                      <div className="font-semibold text-slate-800">{refUser?.name || "Referrer"}</div>
-                                      <div className="text-[10px] font-mono text-slate-400">{refUser?.email}</div>
-                                    </td>
-                                    <td className="p-3">
-                                      <div className="font-semibold text-slate-800">{subUser?.name || "Subscriber"}</div>
-                                      <div className="text-[10px] font-mono text-slate-400">{subUser?.email}</div>
-                                    </td>
-                                    <td className="p-3 capitalize font-medium text-slate-700">
-                                      {comm.plan_name === "pay_as_you_go" ? "Credits Order" : `${comm.plan_name} Plan`}
-                                    </td>
-                                    <td className="p-3 text-right font-mono text-slate-500">
-                                      ₹{Number(comm.payment_amount_inr).toLocaleString("en-IN")}
-                                    </td>
-                                    <td className="p-3 text-right font-mono font-bold text-emerald-600">
-                                      ₹{Number(comm.commission_amount_inr).toLocaleString("en-IN")}
-                                    </td>
-                                    <td className="p-3 text-center">
-                                      <span className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                                        comm.status === "paid"
-                                          ? "bg-blue-50 text-blue-700 border border-blue-200"
-                                          : comm.status === "void"
-                                            ? "bg-rose-50 text-rose-700 border border-rose-200"
-                                            : "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                      }`}>
-                                        {comm.status}
-                                      </span>
-                                    </td>
-                                    <td className="p-3 pr-6 text-right">
-                                      {comm.status === "approved" && (
-                                        <button
-                                          type="button"
-                                          onClick={() => handleVoidCommission(comm.id)}
-                                          className="text-[10px] text-rose-500 hover:text-rose-700 font-bold underline cursor-pointer"
-                                        >
-                                          Void
-                                        </button>
-                                      )}
-                                    </td>
-                                  </tr>
-                                );
-                              })}
-                            </tbody>
-                          </table>
+                      {/* Section 2.5: Attributed Referred Photographers Directory */}
+                      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                        <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                          <div>
+                            <h3 className="text-sm font-black text-slate-800">
+                              Attributed Photographers (Referred Users Directory)
+                            </h3>
+                            <p className="text-[11px] text-slate-400">
+                              Direct link between registered photographers and their referral
+                              partner. Every subscription and credit purchase made by these users
+                              earns 25% commission for their partner.
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-bold text-slate-500">
+                              {referralAttributions.length} Attributions
+                            </span>
+                            <Button
+                              size="sm"
+                              onClick={() => {
+                                setAttributeTargetUser(null);
+                                setAttributeReferrerCode("");
+                                setAttributeModalOpen(true);
+                              }}
+                              className="bg-[#0277bd] hover:bg-[#0266a1] text-white text-[11px] font-bold h-7 px-2.5 rounded-lg flex items-center gap-1 cursor-pointer"
+                            >
+                              <Plus className="h-3.5 w-3.5" /> Link Referral
+                            </Button>
+                          </div>
                         </div>
-                      )}
+
+                        {referralAttributions.length === 0 ? (
+                          <div className="p-8 text-center text-slate-400 text-xs">
+                            No photographers currently attributed to referral codes.
+                          </div>
+                        ) : (
+                          <div className="overflow-x-auto max-h-[360px]">
+                            <table className="w-full text-left text-xs border-collapse">
+                              <thead className="bg-slate-50/70 border-b border-slate-100 text-[10px] font-black uppercase text-slate-400 tracking-wider sticky top-0">
+                                <tr>
+                                  <th className="p-3 pl-6">Referred Photographer</th>
+                                  <th className="p-3">Partner (Referrer)</th>
+                                  <th className="p-3">Code Used</th>
+                                  <th className="p-3">Current Plan</th>
+                                  <th className="p-3">Date Linked</th>
+                                  <th className="p-3 pr-6 text-right">Actions</th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-slate-100 font-medium text-slate-600">
+                                {referralAttributions.map((attr) => {
+                                  const refUser = profiles.find(
+                                    (p) => p.id === attr.referred_user_id,
+                                  );
+                                  const partnerUser = profiles.find(
+                                    (p) => p.id === attr.referrer_user_id,
+                                  );
+                                  return (
+                                    <tr key={attr.id} className="hover:bg-slate-50/40">
+                                      <td className="p-3 pl-6">
+                                        <div className="font-bold text-slate-800">
+                                          {refUser?.name || "Photographer"}
+                                        </div>
+                                        <div className="text-[10px] font-mono text-slate-400">
+                                          {refUser?.email || attr.referred_user_id}
+                                        </div>
+                                      </td>
+                                      <td className="p-3">
+                                        <div className="font-semibold text-slate-800">
+                                          {partnerUser?.name || "Partner"}
+                                        </div>
+                                        <div className="text-[10px] font-mono text-slate-400">
+                                          {partnerUser?.email || attr.referrer_user_id}
+                                        </div>
+                                      </td>
+                                      <td className="p-3">
+                                        <span className="font-mono font-bold text-[#0277bd] bg-blue-50 border border-blue-100 rounded px-2 py-0.5">
+                                          {attr.attributed_code}
+                                        </span>
+                                      </td>
+                                      <td className="p-3">
+                                        <span className="capitalize text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                                          {refUser?.plan || "trial"}
+                                        </span>
+                                      </td>
+                                      <td className="p-3 text-slate-400 text-[11px] whitespace-nowrap">
+                                        {formatDateIN(attr.created_at)}
+                                      </td>
+                                      <td className="p-3 pr-6 text-right space-x-1">
+                                        {refUser && (
+                                          <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            onClick={() => handleOpenAttributeModal(refUser)}
+                                            className="hover:bg-blue-50 text-slate-400 hover:text-[#0277bd] rounded-lg h-7 w-7"
+                                            title="Change partner attribution"
+                                          >
+                                            <Pencil className="h-3.5 w-3.5" />
+                                          </Button>
+                                        )}
+                                        <Button
+                                          variant="ghost"
+                                          size="icon"
+                                          onClick={() =>
+                                            handleRemoveAttribution(
+                                              attr.referred_user_id,
+                                              refUser?.name || refUser?.email || undefined,
+                                            )
+                                          }
+                                          className="hover:bg-red-50 text-slate-400 hover:text-red-600 rounded-lg h-7 w-7"
+                                          title="Remove referral attribution"
+                                        >
+                                          <Trash2 className="h-3.5 w-3.5" />
+                                        </Button>
+                                      </td>
+                                    </tr>
+                                  );
+                                })}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Section 3: Lifetime Commissions Ledger */}
+                      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                        <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                          <div>
+                            <h3 className="text-sm font-black text-slate-800">
+                              Commissions Transaction Ledger
+                            </h3>
+                            <p className="text-[11px] text-slate-400">
+                              All recurring 25% commission entries created on initial orders &
+                              automatic renewals.
+                            </p>
+                          </div>
+                          <span className="text-xs font-bold text-slate-500">
+                            {referralCommissions.length} Entries
+                          </span>
+                        </div>
+
+                        {referralCommissions.length === 0 ? (
+                          <div className="p-8 text-center text-slate-400 text-xs">
+                            No commission transactions logged yet.
+                          </div>
+                        ) : (
+                          <div className="overflow-x-auto max-h-[400px]">
+                            <table className="w-full text-left text-xs border-collapse">
+                              <thead className="bg-slate-50/70 border-b border-slate-100 text-[10px] font-black uppercase text-slate-400 tracking-wider sticky top-0">
+                                <tr>
+                                  <th className="p-3 pl-6">Date</th>
+                                  <th className="p-3">Referrer</th>
+                                  <th className="p-3">Subscriber</th>
+                                  <th className="p-3">Plan / Source</th>
+                                  <th className="p-3 text-right">Charge</th>
+                                  <th className="p-3 text-right">25% Comm.</th>
+                                  <th className="p-3 text-center">Status</th>
+                                  <th className="p-3 pr-6 text-right">Actions</th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-slate-100 font-medium text-slate-600">
+                                {referralCommissions.map((comm) => {
+                                  const refUser = profiles.find(
+                                    (p) => p.id === comm.referrer_user_id,
+                                  );
+                                  const subUser = profiles.find(
+                                    (p) => p.id === comm.referred_user_id,
+                                  );
+                                  return (
+                                    <tr key={comm.id} className="hover:bg-slate-50/40">
+                                      <td className="p-3 pl-6 text-slate-400 whitespace-nowrap">
+                                        {formatDateIN(comm.created_at)}
+                                      </td>
+                                      <td className="p-3">
+                                        <div className="font-semibold text-slate-800">
+                                          {refUser?.name || "Referrer"}
+                                        </div>
+                                        <div className="text-[10px] font-mono text-slate-400">
+                                          {refUser?.email}
+                                        </div>
+                                      </td>
+                                      <td className="p-3">
+                                        <div className="font-semibold text-slate-800">
+                                          {subUser?.name || "Subscriber"}
+                                        </div>
+                                        <div className="text-[10px] font-mono text-slate-400">
+                                          {subUser?.email}
+                                        </div>
+                                      </td>
+                                      <td className="p-3 capitalize font-medium text-slate-700">
+                                        {comm.plan_name === "pay_as_you_go"
+                                          ? "Credits Order"
+                                          : `${comm.plan_name} Plan`}
+                                      </td>
+                                      <td className="p-3 text-right font-mono text-slate-500">
+                                        ₹{Number(comm.payment_amount_inr).toLocaleString("en-IN")}
+                                      </td>
+                                      <td className="p-3 text-right font-mono font-bold text-emerald-600">
+                                        ₹
+                                        {Number(comm.commission_amount_inr).toLocaleString("en-IN")}
+                                      </td>
+                                      <td className="p-3 text-center">
+                                        <span
+                                          className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                            comm.status === "paid"
+                                              ? "bg-blue-50 text-blue-700 border border-blue-200"
+                                              : comm.status === "void"
+                                                ? "bg-rose-50 text-rose-700 border border-rose-200"
+                                                : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                          }`}
+                                        >
+                                          {comm.status}
+                                        </span>
+                                      </td>
+                                      <td className="p-3 pr-6 text-right">
+                                        {comm.status === "approved" && (
+                                          <button
+                                            type="button"
+                                            onClick={() => handleVoidCommission(comm.id)}
+                                            className="text-[10px] text-rose-500 hover:text-rose-700 font-bold underline cursor-pointer"
+                                          >
+                                            Void
+                                          </button>
+                                        )}
+                                      </td>
+                                    </tr>
+                                  );
+                                })}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                );
-              })()}
+                  );
+                })()}
 
               {/* Tab Content: Marketing Broadcast */}
               {activeTab === "broadcast" && (
@@ -2891,7 +3095,9 @@ function AdminDashboard() {
                             {emailAudienceMode === "cold" ? "Cold Leads" : "Recipients"}
                           </div>
                           <div className="text-xl font-black text-white">
-                            {emailAudienceMode === "cold" ? coldRecipients.length : selectedUserIds.length}
+                            {emailAudienceMode === "cold"
+                              ? coldRecipients.length
+                              : selectedUserIds.length}
                             {emailAudienceMode === "users" && (
                               <span className="text-xs text-slate-400 font-medium">
                                 {" "}
@@ -2919,7 +3125,10 @@ function AdminDashboard() {
                             <>
                               <Send className="h-4 w-4" />
                               <span>
-                                Send to {emailAudienceMode === "cold" ? coldRecipients.length : selectedUserIds.length}{" "}
+                                Send to{" "}
+                                {emailAudienceMode === "cold"
+                                  ? coldRecipients.length
+                                  : selectedUserIds.length}{" "}
                                 {emailAudienceMode === "cold" ? "Cold Clients" : "Users"}
                               </span>
                             </>
@@ -2946,13 +3155,19 @@ function AdminDashboard() {
                         )}
                         <div>
                           <div className="font-bold">
-                            {broadcastResult.totalSent > 0 ? "Broadcast Successfully Delivered!" : "Broadcast Delivery Failed"}
+                            {broadcastResult.totalSent > 0
+                              ? "Broadcast Successfully Delivered!"
+                              : "Broadcast Delivery Failed"}
                           </div>
                           <p className="text-xs mt-0.5 opacity-90">
-                            Delivered: <strong>{broadcastResult.totalSent}</strong> &bull; Failed: <strong>{broadcastResult.totalFailed}</strong>
+                            Delivered: <strong>{broadcastResult.totalSent}</strong> &bull; Failed:{" "}
+                            <strong>{broadcastResult.totalFailed}</strong>
                             {broadcastResult.failedEmails.length > 0 && (
                               <span className="block mt-1 font-mono text-[11px] text-red-700">
-                                Errors: {broadcastResult.failedEmails.map((f) => `${f.email} (${f.reason})`).join(", ")}
+                                Errors:{" "}
+                                {broadcastResult.failedEmails
+                                  .map((f) => `${f.email} (${f.reason})`)
+                                  .join(", ")}
                               </span>
                             )}
                           </p>
@@ -3038,7 +3253,9 @@ function AdminDashboard() {
                                   <span>
                                     Client Email Address <span className="text-red-500">*</span>
                                   </span>
-                                  <span className="text-[10px] text-slate-400 font-normal">Press Enter to add</span>
+                                  <span className="text-[10px] text-slate-400 font-normal">
+                                    Press Enter to add
+                                  </span>
                                 </Label>
                                 <div className="relative">
                                   <AtSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -3179,9 +3396,13 @@ function AdminDashboard() {
                                   <div className="h-10 w-10 mx-auto rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
                                     <Target className="h-5 w-5" />
                                   </div>
-                                  <div className="text-xs font-bold text-slate-700">No cold clients queued yet</div>
+                                  <div className="text-xs font-bold text-slate-700">
+                                    No cold clients queued yet
+                                  </div>
                                   <p className="text-[11px] text-slate-400 max-w-xs mx-auto">
-                                    Type an email address above and click <strong>Add to Cold List</strong>, or click <strong>Load Demo Leads</strong> to try.
+                                    Type an email address above and click{" "}
+                                    <strong>Add to Cold List</strong>, or click{" "}
+                                    <strong>Load Demo Leads</strong> to try.
                                   </p>
                                 </div>
                               ) : (
@@ -3205,7 +3426,10 @@ function AdminDashboard() {
                                             </span>
                                           )}
                                         </div>
-                                        <div className="text-[11px] text-slate-500 font-mono truncate" title={c.email}>
+                                        <div
+                                          className="text-[11px] text-slate-500 font-mono truncate"
+                                          title={c.email}
+                                        >
                                           {c.email}
                                         </div>
                                       </div>
@@ -3233,10 +3457,13 @@ function AdminDashboard() {
                             <div>
                               <div className="flex items-center gap-1.5">
                                 <Users className="h-4 w-4 text-[#0277bd]" />
-                                <h3 className="font-bold text-slate-800 text-sm">Select Recipients</h3>
+                                <h3 className="font-bold text-slate-800 text-sm">
+                                  Select Recipients
+                                </h3>
                               </div>
                               <p className="text-[11px] text-slate-400">
-                                {selectedUserIds.length} of {profiles.filter((p) => p.email).length} users selected
+                                {selectedUserIds.length} of {profiles.filter((p) => p.email).length}{" "}
+                                users selected
                               </p>
                             </div>
                             <div className="flex gap-1">
@@ -3278,7 +3505,10 @@ function AdminDashboard() {
                                 className="pl-8 h-8 text-xs bg-slate-50 border-slate-200 rounded-lg"
                               />
                             </div>
-                            <Select value={broadcastPlanFilter} onValueChange={setBroadcastPlanFilter}>
+                            <Select
+                              value={broadcastPlanFilter}
+                              onValueChange={setBroadcastPlanFilter}
+                            >
                               <SelectTrigger className="w-[100px] h-8 text-xs bg-slate-50 border-slate-200 rounded-lg">
                                 <SelectValue placeholder="Plan" />
                               </SelectTrigger>
@@ -3336,7 +3566,10 @@ function AdminDashboard() {
                                             {p.plan}
                                           </span>
                                         </div>
-                                        <div className="text-[11px] text-slate-400 truncate" title={p.email || ""}>
+                                        <div
+                                          className="text-[11px] text-slate-400 truncate"
+                                          title={p.email || ""}
+                                        >
                                           {p.email}
                                         </div>
                                       </div>
@@ -3346,7 +3579,9 @@ function AdminDashboard() {
                                       {isSelected ? (
                                         <button
                                           type="button"
-                                          onClick={() => handleRemoveRecipient(p.id, p.name || p.email || "user")}
+                                          onClick={() =>
+                                            handleRemoveRecipient(p.id, p.name || p.email || "user")
+                                          }
                                           className="h-6 w-6 rounded-md hover:bg-red-50 text-slate-300 hover:text-red-500 flex items-center justify-center cursor-pointer transition-colors"
                                           title="Remove from this email"
                                         >
@@ -3387,7 +3622,9 @@ function AdminDashboard() {
 
                           {/* Template presets */}
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[11px] font-bold text-slate-400 mr-1">Presets:</span>
+                            <span className="text-[11px] font-bold text-slate-400 mr-1">
+                              Presets:
+                            </span>
                             {emailAudienceMode === "cold" ? (
                               <>
                                 <button
@@ -3458,21 +3695,31 @@ function AdminDashboard() {
                           {/* Sender details */}
                           <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1">
-                              <Label className="text-xs font-bold text-slate-500">Sender Name</Label>
+                              <Label className="text-xs font-bold text-slate-500">
+                                Sender Name
+                              </Label>
                               <Input
                                 value={broadcastForm.fromName}
                                 onChange={(e) =>
-                                  setBroadcastForm((prev) => ({ ...prev, fromName: e.target.value }))
+                                  setBroadcastForm((prev) => ({
+                                    ...prev,
+                                    fromName: e.target.value,
+                                  }))
                                 }
                                 className="bg-slate-50 border-slate-200 rounded-xl text-xs"
                               />
                             </div>
                             <div className="space-y-1">
-                              <Label className="text-xs font-bold text-slate-500">Sender Email</Label>
+                              <Label className="text-xs font-bold text-slate-500">
+                                Sender Email
+                              </Label>
                               <Input
                                 value={broadcastForm.fromEmail}
                                 onChange={(e) =>
-                                  setBroadcastForm((prev) => ({ ...prev, fromEmail: e.target.value }))
+                                  setBroadcastForm((prev) => ({
+                                    ...prev,
+                                    fromEmail: e.target.value,
+                                  }))
                                 }
                                 className="bg-slate-50 border-slate-200 rounded-xl text-xs"
                               />
@@ -3494,7 +3741,9 @@ function AdminDashboard() {
 
                           {/* Headline */}
                           <div className="space-y-1">
-                            <Label className="text-xs font-bold text-slate-500">Headline Banner (Optional)</Label>
+                            <Label className="text-xs font-bold text-slate-500">
+                              Headline Banner (Optional)
+                            </Label>
                             <Input
                               placeholder="e.g. Supercharge Your 360° Tours on Google Street View"
                               value={broadcastForm.headline}
@@ -3508,7 +3757,9 @@ function AdminDashboard() {
                           {/* Body */}
                           <div className="space-y-1.5">
                             <div className="flex items-center justify-between">
-                              <Label className="text-xs font-bold text-slate-500">Message Content</Label>
+                              <Label className="text-xs font-bold text-slate-500">
+                                Message Content
+                              </Label>
                               <span className="text-[10px] bg-blue-50 text-[#0277bd] font-bold px-2 py-0.5 rounded-full">
                                 Markdown &amp; HTML supported
                               </span>
@@ -3596,7 +3847,9 @@ function AdminDashboard() {
                           {/* CTA Button */}
                           <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1">
-                              <Label className="text-xs font-bold text-slate-500">CTA Button Text (Optional)</Label>
+                              <Label className="text-xs font-bold text-slate-500">
+                                CTA Button Text (Optional)
+                              </Label>
                               <Input
                                 placeholder="e.g. Open My Dashboard"
                                 value={broadcastForm.ctaText}
@@ -3607,7 +3860,9 @@ function AdminDashboard() {
                               />
                             </div>
                             <div className="space-y-1">
-                              <Label className="text-xs font-bold text-slate-500">CTA Button URL</Label>
+                              <Label className="text-xs font-bold text-slate-500">
+                                CTA Button URL
+                              </Label>
                               <Input
                                 placeholder="e.g. https://panopublish.com/dashboard"
                                 value={broadcastForm.ctaUrl}
@@ -3665,7 +3920,10 @@ function AdminDashboard() {
                             className="bg-[#0277bd] hover:bg-[#01579b] text-white font-black text-xs px-5 py-2.5 rounded-xl shadow-md cursor-pointer flex items-center gap-2 transition-all hover:shadow-lg"
                           >
                             <Send className="h-3.5 w-3.5" />
-                            Send to {emailAudienceMode === "cold" ? coldRecipients.length : selectedUserIds.length}{" "}
+                            Send to{" "}
+                            {emailAudienceMode === "cold"
+                              ? coldRecipients.length
+                              : selectedUserIds.length}{" "}
                             {emailAudienceMode === "cold" ? "Cold Clients" : "Recipients"} (1-Click)
                           </Button>
                         </div>
@@ -3685,7 +3943,9 @@ function AdminDashboard() {
                     <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
                       <Gift className="h-5 w-5 text-[#0277bd]" />
                       <div>
-                        <h2 className="text-base font-black text-slate-800">Assign Referral Code</h2>
+                        <h2 className="text-base font-black text-slate-800">
+                          Assign Referral Code
+                        </h2>
                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">
                           Private Partner Program (Grants Referrals Tab Access)
                         </p>
@@ -3695,7 +3955,9 @@ function AdminDashboard() {
                     <div className="space-y-4">
                       {/* Select User */}
                       <div className="space-y-1.5">
-                        <Label className="text-xs font-bold text-slate-500">Select Creator / User</Label>
+                        <Label className="text-xs font-bold text-slate-500">
+                          Select Creator / User
+                        </Label>
                         <Select
                           value={refForm.userId}
                           onValueChange={(val) => {
@@ -3743,7 +4005,9 @@ function AdminDashboard() {
 
                       {/* Commission % */}
                       <div className="space-y-1.5">
-                        <Label className="text-xs font-bold text-slate-500">Commission Rate (%)</Label>
+                        <Label className="text-xs font-bold text-slate-500">
+                          Commission Rate (%)
+                        </Label>
                         <Input
                           type="number"
                           value={refForm.commissionPercent}
@@ -3759,7 +4023,9 @@ function AdminDashboard() {
 
                       {/* Notes */}
                       <div className="space-y-1.5">
-                        <Label className="text-xs font-bold text-slate-500">Partner Notes (Optional)</Label>
+                        <Label className="text-xs font-bold text-slate-500">
+                          Partner Notes (Optional)
+                        </Label>
                         <Input
                           placeholder="e.g. Top photographer partner"
                           value={refForm.notes}
@@ -3794,130 +4060,139 @@ function AdminDashboard() {
                     <div className="space-y-4">
                       {/* Coupon Code Input */}
                       <div className="space-y-1.5">
-                        <Label className="text-xs font-bold text-slate-500">Coupon / Promo Code</Label>
-                      <div className="flex gap-2">
-                        <Input
-                          placeholder="e.g. WELCOME50"
-                          value={couponForm.code}
-                          onChange={(e) =>
-                            setCouponForm((prev) => ({ ...prev, code: e.target.value.toUpperCase() }))
-                          }
-                          className="font-mono bg-slate-50 border-slate-200 rounded-xl"
-                        />
-                        <Button
-                          onClick={handleAutoGenerateCode}
-                          className="bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs px-4 cursor-pointer"
-                        >
-                          Auto
-                        </Button>
+                        <Label className="text-xs font-bold text-slate-500">
+                          Coupon / Promo Code
+                        </Label>
+                        <div className="flex gap-2">
+                          <Input
+                            placeholder="e.g. WELCOME50"
+                            value={couponForm.code}
+                            onChange={(e) =>
+                              setCouponForm((prev) => ({
+                                ...prev,
+                                code: e.target.value.toUpperCase(),
+                              }))
+                            }
+                            className="font-mono bg-slate-50 border-slate-200 rounded-xl"
+                          />
+                          <Button
+                            onClick={handleAutoGenerateCode}
+                            className="bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs px-4 cursor-pointer"
+                          >
+                            Auto
+                          </Button>
+                        </div>
                       </div>
-                    </div>
 
-                    {/* Coupon Type Selector */}
-                    <div className="space-y-1.5">
-                      <Label className="text-xs font-bold text-slate-500">Coupon Type</Label>
-                      <Select
-                        value={couponType}
-                        onValueChange={(val: "specific" | "generic") => setCouponType(val)}
-                      >
-                        <SelectTrigger className="bg-slate-50 border-slate-200 rounded-xl">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="specific">User Specific</SelectItem>
-                          <SelectItem value="generic">Generic (Any User)</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    {/* Targeted Email */}
-                    {couponType === "specific" && (
-                      <div className="space-y-1.5 animate-in fade-in duration-200">
-                        <Label className="text-xs font-bold text-slate-500">Target User Email</Label>
-                        <Input
-                          placeholder="e.g. user@gmail.com"
-                          value={couponForm.email}
-                          type="email"
-                          onChange={(e) =>
-                            setCouponForm((prev) => ({ ...prev, email: e.target.value }))
-                          }
-                          className="bg-slate-50 border-slate-200 rounded-xl"
-                        />
-                      </div>
-                    )}
-
-                    {/* Discount percentage */}
-                    <div className="grid grid-cols-2 gap-4">
+                      {/* Coupon Type Selector */}
                       <div className="space-y-1.5">
-                        <Label className="text-xs font-bold text-slate-500">Discount (%)</Label>
+                        <Label className="text-xs font-bold text-slate-500">Coupon Type</Label>
                         <Select
-                          value={String(couponForm.discountPercent)}
+                          value={couponType}
+                          onValueChange={(val: "specific" | "generic") => setCouponType(val)}
+                        >
+                          <SelectTrigger className="bg-slate-50 border-slate-200 rounded-xl">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="specific">User Specific</SelectItem>
+                            <SelectItem value="generic">Generic (Any User)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Targeted Email */}
+                      {couponType === "specific" && (
+                        <div className="space-y-1.5 animate-in fade-in duration-200">
+                          <Label className="text-xs font-bold text-slate-500">
+                            Target User Email
+                          </Label>
+                          <Input
+                            placeholder="e.g. user@gmail.com"
+                            value={couponForm.email}
+                            type="email"
+                            onChange={(e) =>
+                              setCouponForm((prev) => ({ ...prev, email: e.target.value }))
+                            }
+                            className="bg-slate-50 border-slate-200 rounded-xl"
+                          />
+                        </div>
+                      )}
+
+                      {/* Discount percentage */}
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-1.5">
+                          <Label className="text-xs font-bold text-slate-500">Discount (%)</Label>
+                          <Select
+                            value={String(couponForm.discountPercent)}
+                            onValueChange={(val) =>
+                              setCouponForm((prev) => ({ ...prev, discountPercent: Number(val) }))
+                            }
+                          >
+                            <SelectTrigger className="bg-slate-50 border-slate-200 rounded-xl">
+                              <SelectValue placeholder="Discount" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="10">10% OFF</SelectItem>
+                              <SelectItem value="20">20% OFF</SelectItem>
+                              <SelectItem value="30">30% OFF</SelectItem>
+                              <SelectItem value="50">50% OFF</SelectItem>
+                              <SelectItem value="100">100% FREE</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <Label className="text-xs font-bold text-slate-500">Valid For Plan</Label>
+                          <Select
+                            value={couponForm.plan}
+                            onValueChange={(val) =>
+                              setCouponForm((prev) => ({ ...prev, plan: val }))
+                            }
+                          >
+                            <SelectTrigger className="bg-slate-50 border-slate-200 rounded-xl">
+                              <SelectValue placeholder="Plan selection" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="all">Any Plan</SelectItem>
+                              <SelectItem value="basic">Basic Only</SelectItem>
+                              <SelectItem value="pro">Pro Only</SelectItem>
+                              <SelectItem value="agency">Agency Only</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+
+                      {/* Expiration length */}
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-bold text-slate-500">Expires In</Label>
+                        <Select
+                          value={String(couponForm.expiresInDays)}
                           onValueChange={(val) =>
-                            setCouponForm((prev) => ({ ...prev, discountPercent: Number(val) }))
+                            setCouponForm((prev) => ({ ...prev, expiresInDays: Number(val) }))
                           }
                         >
                           <SelectTrigger className="bg-slate-50 border-slate-200 rounded-xl">
-                            <SelectValue placeholder="Discount" />
+                            <SelectValue placeholder="Expiry length" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="10">10% OFF</SelectItem>
-                            <SelectItem value="20">20% OFF</SelectItem>
-                            <SelectItem value="30">30% OFF</SelectItem>
-                            <SelectItem value="50">50% OFF</SelectItem>
-                            <SelectItem value="100">100% FREE</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <Label className="text-xs font-bold text-slate-500">Valid For Plan</Label>
-                        <Select
-                          value={couponForm.plan}
-                          onValueChange={(val) => setCouponForm((prev) => ({ ...prev, plan: val }))}
-                        >
-                          <SelectTrigger className="bg-slate-50 border-slate-200 rounded-xl">
-                            <SelectValue placeholder="Plan selection" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="all">Any Plan</SelectItem>
-                            <SelectItem value="basic">Basic Only</SelectItem>
-                            <SelectItem value="pro">Pro Only</SelectItem>
-                            <SelectItem value="agency">Agency Only</SelectItem>
+                            <SelectItem value="7">7 Days</SelectItem>
+                            <SelectItem value="14">14 Days</SelectItem>
+                            <SelectItem value="30">30 Days</SelectItem>
+                            <SelectItem value="90">90 Days</SelectItem>
+                            <SelectItem value="365">1 Year</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
                     </div>
 
-                    {/* Expiration length */}
-                    <div className="space-y-1.5">
-                      <Label className="text-xs font-bold text-slate-500">Expires In</Label>
-                      <Select
-                        value={String(couponForm.expiresInDays)}
-                        onValueChange={(val) =>
-                          setCouponForm((prev) => ({ ...prev, expiresInDays: Number(val) }))
-                        }
-                      >
-                        <SelectTrigger className="bg-slate-50 border-slate-200 rounded-xl">
-                          <SelectValue placeholder="Expiry length" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="7">7 Days</SelectItem>
-                          <SelectItem value="14">14 Days</SelectItem>
-                          <SelectItem value="30">30 Days</SelectItem>
-                          <SelectItem value="90">90 Days</SelectItem>
-                          <SelectItem value="365">1 Year</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
+                    <Button
+                      onClick={handleCreateCoupon}
+                      className="w-full bg-[#0277bd] hover:bg-[#01579b] text-white font-bold rounded-xl shadow-md py-3 transition-all mt-4 cursor-pointer"
+                    >
+                      Create Targeted Offer
+                    </Button>
                   </div>
-
-                  <Button
-                    onClick={handleCreateCoupon}
-                    className="w-full bg-[#0277bd] hover:bg-[#01579b] text-white font-bold rounded-xl shadow-md py-3 transition-all mt-4 cursor-pointer"
-                  >
-                    Create Targeted Offer
-                  </Button>
-                </div>
                 )}
 
                 {/* Cloudflare R2 Storage Management Box */}
@@ -3938,22 +4213,29 @@ function AdminDashboard() {
                   </div>
 
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    Scan Cloudflare R2 storage and automatically purge orphaned image files left behind from previously deleted tours or removed users.
+                    Scan Cloudflare R2 storage and automatically purge orphaned image files left
+                    behind from previously deleted tours or removed users.
                   </p>
 
                   {storageCleanResult && (
                     <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1">
                       <div className="flex justify-between font-medium text-slate-600">
                         <span>Objects Scanned:</span>
-                        <span className="font-bold text-slate-800">{storageCleanResult.scannedCount}</span>
+                        <span className="font-bold text-slate-800">
+                          {storageCleanResult.scannedCount}
+                        </span>
                       </div>
                       <div className="flex justify-between font-medium text-slate-600">
                         <span>Orphaned Purged:</span>
-                        <span className="font-bold text-amber-600">{storageCleanResult.deletedCount} files</span>
+                        <span className="font-bold text-amber-600">
+                          {storageCleanResult.deletedCount} files
+                        </span>
                       </div>
                       <div className="flex justify-between font-medium text-slate-600">
                         <span>Space Reclaimed:</span>
-                        <span className="font-bold text-emerald-600">{storageCleanResult.deletedMb} MB</span>
+                        <span className="font-bold text-emerald-600">
+                          {storageCleanResult.deletedMb} MB
+                        </span>
                       </div>
                     </div>
                   )}
@@ -4013,7 +4295,9 @@ function AdminDashboard() {
             <div className="space-y-4 py-3">
               <div className="bg-slate-50 rounded-xl p-3 border border-slate-100 flex items-center justify-between">
                 <div>
-                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Target Account</div>
+                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                    Target Account
+                  </div>
                   <div className="text-sm font-bold text-slate-800 mt-0.5">
                     {editingProfile.name || "Unnamed"}
                   </div>
@@ -4027,13 +4311,20 @@ function AdminDashboard() {
                         </div>
                       );
                     }
-                    const isMismatch = gTok.google_email && editingProfile.email && gTok.google_email.toLowerCase() !== editingProfile.email.toLowerCase();
+                    const isMismatch =
+                      gTok.google_email &&
+                      editingProfile.email &&
+                      gTok.google_email.toLowerCase() !== editingProfile.email.toLowerCase();
                     return (
                       <div className="text-[11px] mt-1 font-medium">
-                        Google Street View: <span className="font-mono font-bold text-slate-700">{gTok.google_email || "Connected (legacy token)"}</span>
+                        Google Street View:{" "}
+                        <span className="font-mono font-bold text-slate-700">
+                          {gTok.google_email || "Connected (legacy token)"}
+                        </span>
                         {isMismatch && (
                           <div className="text-[10px] text-amber-700 font-semibold mt-0.5">
-                            ⚠️ Note: Connected Google account differs from login email ({editingProfile.email})
+                            ⚠️ Note: Connected Google account differs from login email (
+                            {editingProfile.email})
                           </div>
                         )}
                       </div>
@@ -4041,7 +4332,9 @@ function AdminDashboard() {
                   })()}
                 </div>
                 <div className="text-right">
-                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Current</div>
+                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                    Current
+                  </div>
                   <span className="text-xs font-black uppercase text-[#0277bd] bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100 mt-1 inline-block">
                     {editingProfile.plan}
                   </span>
@@ -4081,7 +4374,9 @@ function AdminDashboard() {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <Label className="text-xs font-bold text-slate-600">Extra Credits</Label>
-                  <span className="text-[11px] text-slate-400 font-medium">Bonus / Pay As You Go</span>
+                  <span className="text-[11px] text-slate-400 font-medium">
+                    Bonus / Pay As You Go
+                  </span>
                 </div>
                 <Input
                   type="number"
@@ -4102,7 +4397,9 @@ function AdminDashboard() {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <Label className="text-xs font-bold text-slate-600">Cycle Tours Used</Label>
-                  <span className="text-[11px] text-slate-400 font-medium">Quota consumed in current billing cycle</span>
+                  <span className="text-[11px] text-slate-400 font-medium">
+                    Quota consumed in current billing cycle
+                  </span>
                 </div>
                 <Input
                   type="number"
@@ -4123,9 +4420,18 @@ function AdminDashboard() {
               <div className="p-3 rounded-xl bg-blue-50/50 border border-blue-100 text-xs flex items-center justify-between">
                 <span className="text-slate-600 font-medium">Allowance and remaining credits</span>
                 <span className="font-extrabold text-[#0277bd]">
-                  {(planLimits[profileForm.plan] ?? 1)} base + {Number(profileForm.extraCredits) || 0} extra = {(planLimits[profileForm.plan] ?? 1) + (Number(profileForm.extraCredits) || 0)} tours
+                  {planLimits[profileForm.plan] ?? 1} base + {Number(profileForm.extraCredits) || 0}{" "}
+                  extra ={" "}
+                  {(planLimits[profileForm.plan] ?? 1) + (Number(profileForm.extraCredits) || 0)}{" "}
+                  tours
                   <br />
-                  {Math.max(0, (planLimits[profileForm.plan] ?? 1) + profileForm.extraCredits - profileForm.billingCycleToursUsed)} remaining
+                  {Math.max(
+                    0,
+                    (planLimits[profileForm.plan] ?? 1) +
+                      profileForm.extraCredits -
+                      profileForm.billingCycleToursUsed,
+                  )}{" "}
+                  remaining
                 </span>
               </div>
             </div>
@@ -4150,10 +4456,7 @@ function AdminDashboard() {
       </Dialog>
 
       {/* Add User Dialog */}
-      <Dialog
-        open={addUserOpen}
-        onOpenChange={(open) => !open && setAddUserOpen(false)}
-      >
+      <Dialog open={addUserOpen} onOpenChange={(open) => !open && setAddUserOpen(false)}>
         <DialogContent className="rounded-2xl max-w-md bg-white">
           <DialogHeader>
             <DialogTitle className="text-lg font-black text-slate-800">
@@ -4168,9 +4471,7 @@ function AdminDashboard() {
               <Input
                 placeholder="e.g. John Doe"
                 value={addUserForm.name}
-                onChange={(e) =>
-                  setAddUserForm((prev) => ({ ...prev, name: e.target.value }))
-                }
+                onChange={(e) => setAddUserForm((prev) => ({ ...prev, name: e.target.value }))}
                 className="rounded-xl border-slate-200"
               />
             </div>
@@ -4182,9 +4483,7 @@ function AdminDashboard() {
                 type="email"
                 placeholder="e.g. user@gmail.com"
                 value={addUserForm.email}
-                onChange={(e) =>
-                  setAddUserForm((prev) => ({ ...prev, email: e.target.value }))
-                }
+                onChange={(e) => setAddUserForm((prev) => ({ ...prev, email: e.target.value }))}
                 className="rounded-xl border-slate-200"
               />
             </div>
@@ -4196,9 +4495,7 @@ function AdminDashboard() {
                 type="password"
                 placeholder="Secure password"
                 value={addUserForm.password}
-                onChange={(e) =>
-                  setAddUserForm((prev) => ({ ...prev, password: e.target.value }))
-                }
+                onChange={(e) => setAddUserForm((prev) => ({ ...prev, password: e.target.value }))}
                 className="rounded-xl border-slate-200"
               />
             </div>
@@ -4273,7 +4570,10 @@ function AdminDashboard() {
             <div className="py-3 space-y-3 text-sm">
               <p className="text-slate-600">
                 You are about to sign into PanoPublish as{" "}
-                <strong className="text-slate-900 font-bold">{impersonateTarget.name || impersonateTarget.email}</strong>.
+                <strong className="text-slate-900 font-bold">
+                  {impersonateTarget.name || impersonateTarget.email}
+                </strong>
+                .
               </p>
 
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5 text-xs text-slate-700">
@@ -4283,18 +4583,24 @@ function AdminDashboard() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-400 font-medium">Account Plan:</span>
-                  <span className="font-bold uppercase text-slate-800">{impersonateTarget.plan}</span>
+                  <span className="font-bold uppercase text-slate-800">
+                    {impersonateTarget.plan}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-400 font-medium">User ID:</span>
-                  <span className="font-mono text-[11px] text-slate-500">{impersonateTarget.id}</span>
+                  <span className="font-mono text-[11px] text-slate-500">
+                    {impersonateTarget.id}
+                  </span>
                 </div>
               </div>
 
               <div className="rounded-xl bg-amber-50 border border-amber-200/60 p-3 text-xs text-amber-800 flex items-start gap-2">
                 <span className="text-sm">⚠️</span>
                 <span>
-                  You will be able to create and edit tours, manage clients, and configure settings directly in their account. You can return to the Admin Panel anytime using the top banner button.
+                  You will be able to create and edit tours, manage clients, and configure settings
+                  directly in their account. You can return to the Admin Panel anytime using the top
+                  banner button.
                 </span>
               </div>
             </div>
@@ -4321,7 +4627,10 @@ function AdminDashboard() {
                 ) : (
                   <>
                     <LogIn className="h-4 w-4" />
-                    <span>Log in as {impersonateTarget.name ? impersonateTarget.name.split(" ")[0] : "User"}</span>
+                    <span>
+                      Log in as{" "}
+                      {impersonateTarget.name ? impersonateTarget.name.split(" ")[0] : "User"}
+                    </span>
                   </>
                 )}
               </Button>
@@ -4349,7 +4658,10 @@ function AdminDashboard() {
             <div className="py-3 space-y-3 text-sm">
               <p className="text-slate-600">
                 You are about to purge all stored 360° images and database photos for{" "}
-                <strong className="text-slate-900 font-bold">{purgeTarget.name || purgeTarget.email}</strong>.
+                <strong className="text-slate-900 font-bold">
+                  {purgeTarget.name || purgeTarget.email}
+                </strong>
+                .
               </p>
 
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5 text-xs text-slate-700">
@@ -4372,11 +4684,25 @@ function AdminDashboard() {
                   <span>ℹ️</span> What this action does:
                 </div>
                 <ul className="list-disc list-inside space-y-1 text-[11px] text-purple-800">
-                  <li><strong>Frees 100% of R2 Storage:</strong> Deletes raw equirectangular panoramas and thumbnails.</li>
-                  <li><strong>Cleans Database Photos:</strong> Reclaims rows from the <code>photos</code> & <code>connections</code> tables.</li>
-                  <li><strong>Preserves Tour Names & Stats:</strong> All tours remain visible as greyed-out read-only records.</li>
-                  <li><strong>Maintains Client Counts:</strong> All client records remain intact.</li>
-                  <li><strong>Live on Street View:</strong> Published Google Street View tours remain active on Google Maps.</li>
+                  <li>
+                    <strong>Frees 100% of R2 Storage:</strong> Deletes raw equirectangular panoramas
+                    and thumbnails.
+                  </li>
+                  <li>
+                    <strong>Cleans Database Photos:</strong> Reclaims rows from the{" "}
+                    <code>photos</code> & <code>connections</code> tables.
+                  </li>
+                  <li>
+                    <strong>Preserves Tour Names & Stats:</strong> All tours remain visible as
+                    greyed-out read-only records.
+                  </li>
+                  <li>
+                    <strong>Maintains Client Counts:</strong> All client records remain intact.
+                  </li>
+                  <li>
+                    <strong>Live on Street View:</strong> Published Google Street View tours remain
+                    active on Google Maps.
+                  </li>
                 </ul>
               </div>
             </div>
@@ -4459,14 +4785,25 @@ function AdminDashboard() {
               <div className="flex justify-between">
                 <span className="text-slate-400 font-medium">Estimated Time:</span>
                 <span className="font-bold text-emerald-600">
-                  ~{Math.max(1, Math.round((emailAudienceMode === "cold" ? coldRecipients.length : selectedUserIds.length) * 0.5))}s (500ms safety throttle)
+                  ~
+                  {Math.max(
+                    1,
+                    Math.round(
+                      (emailAudienceMode === "cold"
+                        ? coldRecipients.length
+                        : selectedUserIds.length) * 0.5,
+                    ),
+                  )}
+                  s (500ms safety throttle)
                 </span>
               </div>
             </div>
 
             <div>
               <div className="font-bold text-slate-600 mb-1.5">
-                {emailAudienceMode === "cold" ? "Cold Recipients Included:" : "Sample Recipients Included:"}
+                {emailAudienceMode === "cold"
+                  ? "Cold Recipients Included:"
+                  : "Sample Recipients Included:"}
               </div>
               <div className="flex flex-wrap gap-1 max-h-24 overflow-y-auto">
                 {emailAudienceMode === "cold" ? (
@@ -4510,7 +4847,8 @@ function AdminDashboard() {
             </div>
 
             <div className="bg-blue-50 border border-blue-200/60 rounded-xl p-3 text-blue-900 leading-relaxed">
-              💡 <strong>Delivery Safety:</strong> Emails will be delivered sequentially with 500ms intervals to guarantee 100% compliance with email delivery rate limits.
+              💡 <strong>Delivery Safety:</strong> Emails will be delivered sequentially with 500ms
+              intervals to guarantee 100% compliance with email delivery rate limits.
             </div>
           </div>
 
@@ -4536,7 +4874,9 @@ function AdminDashboard() {
               ) : (
                 <>
                   <Send className="h-4 w-4" />
-                  <span>Send {emailAudienceMode === "cold" ? "Cold Outreach" : "Broadcast"} Now</span>
+                  <span>
+                    Send {emailAudienceMode === "cold" ? "Cold Outreach" : "Broadcast"} Now
+                  </span>
                 </>
               )}
             </Button>
@@ -4556,7 +4896,8 @@ function AdminDashboard() {
 
           <div className="py-2 space-y-3 text-xs">
             <p className="text-slate-500">
-              Paste email addresses separated by commas, newlines, or semicolons. You can also include client names:
+              Paste email addresses separated by commas, newlines, or semicolons. You can also
+              include client names:
             </p>
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] font-mono text-slate-600 space-y-1">
               <div>contact@grandhotel.com, Grand Palace Hotel</div>
@@ -4655,8 +4996,10 @@ function AdminDashboard() {
                       __html: parseInlineMarkdown(
                         broadcastForm.headline.replace(
                           /\{\{name\}\}/gi,
-                          emailAudienceMode === "cold" ? (coldRecipients[0]?.name || "Grand Palace Hotel") : "Alex"
-                        )
+                          emailAudienceMode === "cold"
+                            ? coldRecipients[0]?.name || "Grand Palace Hotel"
+                            : "Alex",
+                        ),
                       ),
                     }}
                   />
@@ -4668,8 +5011,10 @@ function AdminDashboard() {
                     __html: formatEmailMarkdownToHtml(
                       broadcastForm.bodyText.replace(
                         /\{\{name\}\}/gi,
-                        emailAudienceMode === "cold" ? (coldRecipients[0]?.name || "Grand Palace Hotel") : "Alex"
-                      )
+                        emailAudienceMode === "cold"
+                          ? coldRecipients[0]?.name || "Grand Palace Hotel"
+                          : "Alex",
+                      ),
                     ),
                   }}
                 />
@@ -4683,8 +5028,10 @@ function AdminDashboard() {
                 )}
 
                 <div className="pt-4 border-t border-slate-100 text-[11px] text-slate-400">
-                  Best regards,<br />
-                  <strong className="text-slate-800">The PanoPublish Team</strong><br />
+                  Best regards,
+                  <br />
+                  <strong className="text-slate-800">The PanoPublish Team</strong>
+                  <br />
                   panopublish.com
                 </div>
               </div>
@@ -4693,12 +5040,15 @@ function AdminDashboard() {
               <div className="bg-slate-50 p-4 border-t border-slate-100 text-[10px] text-slate-400 text-center leading-normal">
                 {emailAudienceMode === "cold" ? (
                   <>
-                    You received this email regarding Google Street View & 360° virtual tour solutions for your business.<br />
+                    You received this email regarding Google Street View & 360° virtual tour
+                    solutions for your business.
+                    <br />
                     To opt out, reply with "Unsubscribe".
                   </>
                 ) : (
                   <>
-                    You received this update because you are a registered user of PanoPublish.<br />
+                    You received this update because you are a registered user of PanoPublish.
+                    <br />
                     To unsubscribe, reply with "Unsubscribe".
                   </>
                 )}
@@ -4764,9 +5114,7 @@ function AdminDashboard() {
                 <Label className="text-xs font-bold text-slate-600">Recipient UPI ID / Bank</Label>
                 <Input
                   value={payoutForm.address}
-                  onChange={(e) =>
-                    setPayoutForm((prev) => ({ ...prev, address: e.target.value }))
-                  }
+                  onChange={(e) => setPayoutForm((prev) => ({ ...prev, address: e.target.value }))}
                   placeholder="e.g. user@okhdfcbank"
                   className="font-mono text-xs"
                 />
@@ -4787,12 +5135,12 @@ function AdminDashboard() {
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-slate-600">Internal Notes (Optional)</Label>
+                <Label className="text-xs font-bold text-slate-600">
+                  Internal Notes (Optional)
+                </Label>
                 <Input
                   value={payoutForm.notes}
-                  onChange={(e) =>
-                    setPayoutForm((prev) => ({ ...prev, notes: e.target.value }))
-                  }
+                  onChange={(e) => setPayoutForm((prev) => ({ ...prev, notes: e.target.value }))}
                   placeholder="e.g. Settled via PhonePe UPI"
                   className="text-xs"
                 />
@@ -4825,7 +5173,11 @@ function AdminDashboard() {
           <DialogHeader>
             <DialogTitle className="text-lg font-black text-slate-900 flex items-center gap-2">
               <Link2 className="h-5 w-5 text-emerald-600" />
-              <span>{attributeTargetUser ? "Link Photographer to Partner" : "Manually Attribute Referral"}</span>
+              <span>
+                {attributeTargetUser
+                  ? "Link Photographer to Partner"
+                  : "Manually Attribute Referral"}
+              </span>
             </DialogTitle>
           </DialogHeader>
 
@@ -4844,7 +5196,9 @@ function AdminDashboard() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-400 font-semibold">Current Plan:</span>
-                  <span className="font-bold uppercase text-slate-600">{attributeTargetUser.plan || "trial"}</span>
+                  <span className="font-bold uppercase text-slate-600">
+                    {attributeTargetUser.plan || "trial"}
+                  </span>
                 </div>
               </div>
             ) : (
@@ -4856,7 +5210,9 @@ function AdminDashboard() {
                     const u = profiles.find((p) => p.id === val);
                     if (u) {
                       setAttributeTargetUser(u);
-                      const existing = referralAttributions.find((a) => a.referred_user_id === u.id);
+                      const existing = referralAttributions.find(
+                        (a) => a.referred_user_id === u.id,
+                      );
                       setAttributeReferrerCode(existing?.attributed_code || "");
                     }
                   }}
@@ -4890,7 +5246,8 @@ function AdminDashboard() {
                     const owner = profiles.find((p) => p.id === rc.user_id);
                     return (
                       <SelectItem key={rc.id} value={rc.code} className="text-xs">
-                        {owner?.name || owner?.email || "Partner"} — Code: {rc.code} ({rc.commission_percent}% Comm.)
+                        {owner?.name || owner?.email || "Partner"} — Code: {rc.code} (
+                        {rc.commission_percent}% Comm.)
                       </SelectItem>
                     );
                   })}
@@ -4910,25 +5267,32 @@ function AdminDashboard() {
                 className="font-mono uppercase font-bold text-xs"
               />
               <p className="text-[10px] text-slate-400">
-                Spaces and hyphens are automatically handled. The partner will earn 25% recurring commission whenever this photographer renews or buys credits.
+                Spaces and hyphens are automatically handled. The partner will earn 25% recurring
+                commission whenever this photographer renews or buys credits.
               </p>
             </div>
           </div>
 
           <DialogFooter className="gap-2 sm:gap-0 justify-between">
-            {attributeTargetUser && referralAttributions.some((a) => a.referred_user_id === attributeTargetUser.id) ? (
+            {attributeTargetUser &&
+            referralAttributions.some((a) => a.referred_user_id === attributeTargetUser.id) ? (
               <Button
                 variant="ghost"
                 type="button"
                 onClick={() => {
-                  handleRemoveAttribution(attributeTargetUser.id, attributeTargetUser.name || attributeTargetUser.email || undefined);
+                  handleRemoveAttribution(
+                    attributeTargetUser.id,
+                    attributeTargetUser.name || attributeTargetUser.email || undefined,
+                  );
                   setAttributeModalOpen(false);
                 }}
                 className="text-rose-600 hover:bg-rose-50 text-xs font-bold mr-auto"
               >
                 Unlink Attribution
               </Button>
-            ) : <div />}
+            ) : (
+              <div />
+            )}
 
             <div className="flex items-center gap-2">
               <Button
@@ -4941,7 +5305,9 @@ function AdminDashboard() {
               </Button>
               <Button
                 onClick={handleSaveAttribution}
-                disabled={savingAttribution || !attributeReferrerCode.trim() || !attributeTargetUser}
+                disabled={
+                  savingAttribution || !attributeReferrerCode.trim() || !attributeTargetUser
+                }
                 className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold"
               >
                 {savingAttribution ? "Linking..." : "Save Attribution"}

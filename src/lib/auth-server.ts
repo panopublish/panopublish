@@ -10,12 +10,12 @@ export async function hashPassword(password: string, salt: string): Promise<stri
     encoder.encode(password),
     "PBKDF2",
     false,
-    ["deriveBits"]
+    ["deriveBits"],
   );
   const derivedBits = await crypto.subtle.deriveBits(
     { name: "PBKDF2", salt: encoder.encode(salt), iterations: 10000, hash: "SHA-256" },
     passwordKey,
-    256
+    256,
   );
   const bytes = new Uint8Array(derivedBits);
   let binary = "";
@@ -43,7 +43,11 @@ export async function signJWT(payload: any, secret: string): Promise<string> {
   const encodedPayload = strToBase64Url(JSON.stringify(payload));
   const tokenData = `${encodedHeader}.${encodedPayload}`;
   const key = await crypto.subtle.importKey(
-    "raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+    "raw",
+    encoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
   );
   const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(tokenData));
   return `${tokenData}.${uint8ToBase64Url(new Uint8Array(signature))}`;
@@ -57,7 +61,11 @@ export async function verifyJWT(token: string, secret: string): Promise<any> {
     const tokenData = `${header}.${payload}`;
     const encoder = new TextEncoder();
     const key = await crypto.subtle.importKey(
-      "raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]
+      "raw",
+      encoder.encode(secret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["verify"],
     );
     let b64sig = signature.replace(/-/g, "+").replace(/_/g, "/");
     const padSig = b64sig.length % 4;
@@ -96,9 +104,8 @@ async function sendOtpEmail(
   toEmail: string,
   subject: string,
   code: string,
-  bodyHtml: string
+  bodyHtml: string,
 ): Promise<void> {
-
   // ── 1. Resend (primary — works immediately, free tier 3k emails/month) ────
   const resendKey = getEnv("RESEND_API_KEY");
   if (resendKey) {
@@ -106,7 +113,7 @@ async function sendOtpEmail(
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
-          "Authorization": `Bearer ${resendKey}`,
+          Authorization: `Bearer ${resendKey}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -175,7 +182,10 @@ export const customSignUp = createServerFn({ method: "POST" })
       const db = getBinding("DB");
       if (!db) throw new Error("Database binding missing");
 
-      const existing = await db.prepare("SELECT id FROM users WHERE email = ?").bind(email.toLowerCase()).first();
+      const existing = await db
+        .prepare("SELECT id FROM users WHERE email = ?")
+        .bind(email.toLowerCase())
+        .first();
       if (existing) return { error: { message: "An account with this email already exists" } };
 
       const id = crypto.randomUUID();
@@ -187,11 +197,16 @@ export const customSignUp = createServerFn({ method: "POST" })
       const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
 
       // Clean up metadata to construct pending info
-      const baseUsername = email.split("@")[0].toLowerCase().replace(/[^a-z0-9]/g, "");
+      const baseUsername = email
+        .split("@")[0]
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
       const username = metadata?.username || `${baseUsername}_${id.slice(0, 4)}`;
       const name = metadata?.name || email.split("@")[0];
 
-      const rawRef = String(metadata?.referral_code || "").trim().toUpperCase();
+      const rawRef = String(metadata?.referral_code || "")
+        .trim()
+        .toUpperCase();
       const rawPromo = metadata?.applied_promo || (rawRef === "TSRHELP" ? "TSRHELP" : "");
       const appliedPromo = String(rawPromo).trim().toUpperCase();
 
@@ -207,14 +222,23 @@ export const customSignUp = createServerFn({ method: "POST" })
 
       // Insert or update in pending_users table
       await db.prepare("DELETE FROM pending_users WHERE email = ?").bind(email.toLowerCase()).run();
-      await db.prepare(`
+      await db
+        .prepare(
+          `
         INSERT INTO pending_users (id, email, password_hash, salt, code, metadata, expires_at)
         VALUES (?, ?, ?, ?, ?, ?, ?)
-      `).bind(id, email.toLowerCase(), password_hash, salt, code, pendingMetadata, expiresAt)
+      `,
+        )
+        .bind(id, email.toLowerCase(), password_hash, salt, code, pendingMetadata, expiresAt)
         .run();
 
       // Send the OTP
-      await sendOtpEmail(email, "Verify your PanoPublish account", code, verificationEmailBody(code));
+      await sendOtpEmail(
+        email,
+        "Verify your PanoPublish account",
+        code,
+        verificationEmailBody(code),
+      );
 
       return { data: { verificationRequired: true, userId: id, email }, error: null };
     } catch (err: any) {
@@ -234,9 +258,12 @@ export const customVerifyEmail = createServerFn({ method: "POST" })
       if (!db) throw new Error("Database binding missing");
 
       // Check pending registration
-      const pending = await db.prepare(
-        "SELECT * FROM pending_users WHERE id = ? AND code = ? ORDER BY created_at DESC LIMIT 1"
-      ).bind(userId, code).first();
+      const pending = await db
+        .prepare(
+          "SELECT * FROM pending_users WHERE id = ? AND code = ? ORDER BY created_at DESC LIMIT 1",
+        )
+        .bind(userId, code)
+        .first();
 
       if (!pending) return { error: { message: "Invalid verification code" } };
       if (new Date(pending.expires_at as string) < new Date()) {
@@ -244,54 +271,72 @@ export const customVerifyEmail = createServerFn({ method: "POST" })
       }
 
       // 1. Move to users table
-      await db.prepare("INSERT INTO users (id, email, password_hash, salt, email_verified) VALUES (?, ?, ?, ?, 1)")
+      await db
+        .prepare(
+          "INSERT INTO users (id, email, password_hash, salt, email_verified) VALUES (?, ?, ?, ?, 1)",
+        )
         .bind(pending.id, pending.email, pending.password_hash, pending.salt)
         .run();
 
       // 2. Parse metadata and create profile
       const meta = JSON.parse(pending.metadata as string);
-      const refCodeMeta = String(meta.referral_code || "").trim().toUpperCase();
-      const appliedPromo = (meta.applied_promo || (refCodeMeta === "TSRHELP" ? "TSRHELP" : "")).trim().toUpperCase() || null;
+      const refCodeMeta = String(meta.referral_code || "")
+        .trim()
+        .toUpperCase();
+      const appliedPromo =
+        (meta.applied_promo || (refCodeMeta === "TSRHELP" ? "TSRHELP" : "")).trim().toUpperCase() ||
+        null;
       try {
-        await db.prepare(`
+        await db
+          .prepare(
+            `
           INSERT INTO profiles (id, email, name, username, company_name, first_name, last_name, plan, trial_ends_at, applied_promo, promo_discount_redeemed)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
-        `).bind(
-          pending.id,
-          pending.email,
-          meta.name,
-          meta.username,
-          meta.company_name,
-          meta.first_name,
-          meta.last_name,
-          "trial",
-          new Date(Date.now() + 7 * 86400000).toISOString(),
-          appliedPromo
-        ).run();
+        `,
+          )
+          .bind(
+            pending.id,
+            pending.email,
+            meta.name,
+            meta.username,
+            meta.company_name,
+            meta.first_name,
+            meta.last_name,
+            "trial",
+            new Date(Date.now() + 7 * 86400000).toISOString(),
+            appliedPromo,
+          )
+          .run();
       } catch (insertErr) {
         // Fallback in case columns are still being migrated
-        await db.prepare(`
+        await db
+          .prepare(
+            `
           INSERT INTO profiles (id, email, name, username, company_name, first_name, last_name, plan, trial_ends_at)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `).bind(
-          pending.id,
-          pending.email,
-          meta.name,
-          meta.username,
-          meta.company_name,
-          meta.first_name,
-          meta.last_name,
-          "trial",
-          new Date(Date.now() + 7 * 86400000).toISOString()
-        ).run();
+        `,
+          )
+          .bind(
+            pending.id,
+            pending.email,
+            meta.name,
+            meta.username,
+            meta.company_name,
+            meta.first_name,
+            meta.last_name,
+            "trial",
+            new Date(Date.now() + 7 * 86400000).toISOString(),
+          )
+          .run();
         if (appliedPromo) {
           try {
-            await db.prepare("UPDATE profiles SET applied_promo = ? WHERE id = ?").bind(appliedPromo, pending.id).run();
+            await db
+              .prepare("UPDATE profiles SET applied_promo = ? WHERE id = ?")
+              .bind(appliedPromo, pending.id)
+              .run();
           } catch (_) {}
         }
       }
-
-
 
       // 2c. Bind referral attribution if referred by another user
       if (meta.referral_code) {
@@ -300,7 +345,9 @@ export const customVerifyEmail = createServerFn({ method: "POST" })
           const cleanCode = rawCode.toUpperCase().replace(/[\s\-_]/g, "");
 
           // 1. Flexible match in referral_codes (matching raw uppercase OR cleaned normalized code)
-          let refRow: any = await db.prepare(`
+          let refRow: any = await db
+            .prepare(
+              `
             SELECT id, user_id, code, commission_percent, is_active
             FROM referral_codes
             WHERE (
@@ -309,11 +356,16 @@ export const customVerifyEmail = createServerFn({ method: "POST" })
             )
             AND (is_active = 1 OR is_active = '1' OR is_active = true OR is_active = 'true')
             LIMIT 1
-          `).bind(rawCode.toUpperCase(), cleanCode).first();
+          `,
+            )
+            .bind(rawCode.toUpperCase(), cleanCode)
+            .first();
 
           // 2. Fallback: Check if entered code matches partner's referral_code, company_name, username, or name
           if (!refRow && cleanCode) {
-            const partnerProfile: any = await db.prepare(`
+            const partnerProfile: any = await db
+              .prepare(
+                `
               SELECT p.id as user_id, rc.id as ref_code_id, rc.code as ref_code
               FROM profiles p
               JOIN referral_codes rc ON rc.user_id = p.id AND (rc.is_active = 1 OR rc.is_active = '1' OR rc.is_active = true OR rc.is_active = 'true')
@@ -324,7 +376,10 @@ export const customVerifyEmail = createServerFn({ method: "POST" })
                 OR REPLACE(REPLACE(REPLACE(UPPER(p.name), ' ', ''), '-', ''), '_', '') = ?
               )
               LIMIT 1
-            `).bind(cleanCode, cleanCode, cleanCode, cleanCode).first();
+            `,
+              )
+              .bind(cleanCode, cleanCode, cleanCode, cleanCode)
+              .first();
 
             if (partnerProfile) {
               refRow = {
@@ -336,15 +391,29 @@ export const customVerifyEmail = createServerFn({ method: "POST" })
           }
 
           if (refRow && refRow.user_id !== pending.id) {
-            await db.prepare(`
+            await db
+              .prepare(
+                `
               INSERT OR IGNORE INTO referral_attributions (id, referred_user_id, referrer_user_id, referral_code_id, attributed_code)
               VALUES (?, ?, ?, ?, ?)
-            `).bind(crypto.randomUUID(), pending.id, refRow.user_id, refRow.id, refRow.code || cleanCode).run();
+            `,
+              )
+              .bind(
+                crypto.randomUUID(),
+                pending.id,
+                refRow.user_id,
+                refRow.id,
+                refRow.code || cleanCode,
+              )
+              .run();
 
             // If referred by TSRHELP, guarantee applied_promo is set on profile
             if ((refRow.code || "").toUpperCase() === "TSRHELP" || cleanCode === "TSRHELP") {
               try {
-                await db.prepare("UPDATE profiles SET applied_promo = 'TSRHELP' WHERE id = ?").bind(pending.id).run();
+                await db
+                  .prepare("UPDATE profiles SET applied_promo = 'TSRHELP' WHERE id = ?")
+                  .bind(pending.id)
+                  .run();
               } catch (_) {}
             }
           }
@@ -362,8 +431,14 @@ export const customVerifyEmail = createServerFn({ method: "POST" })
       const accessToken = await signJWT({ sub: pending.id, email: pending.email, exp }, jwtSecret);
 
       return {
-        data: { session: { access_token: accessToken, expires_at: exp, user: { id: pending.id, email: pending.email } } },
-        error: null
+        data: {
+          session: {
+            access_token: accessToken,
+            expires_at: exp,
+            user: { id: pending.id, email: pending.email },
+          },
+        },
+        error: null,
       };
     } catch (err: any) {
       console.error("VerifyEmail error:", err);
@@ -381,14 +456,26 @@ export const customResendVerification = createServerFn({ method: "POST" })
       const db = getBinding("DB");
       if (!db) throw new Error("Database binding missing");
 
-      const pending = await db.prepare("SELECT email FROM pending_users WHERE id = ?").bind(userId).first();
-      if (!pending) return { error: { message: "Pending registration not found. Please sign up again." } };
+      const pending = await db
+        .prepare("SELECT email FROM pending_users WHERE id = ?")
+        .bind(userId)
+        .first();
+      if (!pending)
+        return { error: { message: "Pending registration not found. Please sign up again." } };
 
       const code = generateOtp();
       const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
-      await db.prepare("UPDATE pending_users SET code = ?, expires_at = ? WHERE id = ?").bind(code, expiresAt, userId).run();
+      await db
+        .prepare("UPDATE pending_users SET code = ?, expires_at = ? WHERE id = ?")
+        .bind(code, expiresAt, userId)
+        .run();
 
-      await sendOtpEmail(pending.email as string, "Your new PanoPublish verification code", code, verificationEmailBody(code));
+      await sendOtpEmail(
+        pending.email as string,
+        "Your new PanoPublish verification code",
+        code,
+        verificationEmailBody(code),
+      );
       return { data: { success: true }, error: null };
     } catch (err: any) {
       console.error("ResendVerification error:", err);
@@ -410,9 +497,15 @@ export const customSignIn = createServerFn({ method: "POST" })
       let user: any;
 
       if (isEmail) {
-        user = await db.prepare("SELECT * FROM users WHERE email = ?").bind(identifier.trim().toLowerCase()).first();
+        user = await db
+          .prepare("SELECT * FROM users WHERE email = ?")
+          .bind(identifier.trim().toLowerCase())
+          .first();
       } else {
-        const profile = await db.prepare("SELECT id FROM profiles WHERE username = ?").bind(identifier.trim().toLowerCase()).first();
+        const profile = await db
+          .prepare("SELECT id FROM profiles WHERE username = ?")
+          .bind(identifier.trim().toLowerCase())
+          .first();
         if (profile) {
           user = await db.prepare("SELECT * FROM users WHERE id = ?").bind(profile.id).first();
         }
@@ -421,7 +514,8 @@ export const customSignIn = createServerFn({ method: "POST" })
       if (!user) return { error: { message: "Invalid email/username or password" } };
 
       const hash = await hashPassword(password, user.salt as string);
-      if (hash !== user.password_hash) return { error: { message: "Invalid email/username or password" } };
+      if (hash !== user.password_hash)
+        return { error: { message: "Invalid email/username or password" } };
 
       // Sign in is allowed regardless of email_verified — OTP verification is a signup-only step.
 
@@ -430,8 +524,14 @@ export const customSignIn = createServerFn({ method: "POST" })
       const token = await signJWT({ sub: user.id, email: user.email, exp }, jwtSecret);
 
       return {
-        data: { session: { access_token: token, expires_at: exp, user: { id: user.id, email: user.email } } },
-        error: null
+        data: {
+          session: {
+            access_token: token,
+            expires_at: exp,
+            user: { id: user.id, email: user.email },
+          },
+        },
+        error: null,
       };
     } catch (err: any) {
       console.error("SignIn error:", err);
@@ -449,20 +549,34 @@ export const customResetPasswordRequest = createServerFn({ method: "POST" })
       const db = getBinding("DB");
       if (!db) throw new Error("Database binding missing");
 
-      let user: any = await db.prepare("SELECT id, email FROM users WHERE email = ?").bind(email.trim().toLowerCase()).first();
+      let user: any = await db
+        .prepare("SELECT id, email FROM users WHERE email = ?")
+        .bind(email.trim().toLowerCase())
+        .first();
       if (!user) {
-        user = await db.prepare("SELECT id, email FROM profiles WHERE email = ?").bind(email.trim().toLowerCase()).first();
+        user = await db
+          .prepare("SELECT id, email FROM profiles WHERE email = ?")
+          .bind(email.trim().toLowerCase())
+          .first();
       }
       if (!user) return { data: { success: true }, error: null }; // silent success
 
       const code = generateOtp();
       const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
       await db.prepare("DELETE FROM password_reset_tokens WHERE user_id = ?").bind(user.id).run();
-      await db.prepare("INSERT INTO password_reset_tokens (id, user_id, code, expires_at) VALUES (?, ?, ?, ?)")
+      await db
+        .prepare(
+          "INSERT INTO password_reset_tokens (id, user_id, code, expires_at) VALUES (?, ?, ?, ?)",
+        )
         .bind(crypto.randomUUID(), user.id as string, code, expiresAt)
         .run();
 
-      await sendOtpEmail(user.email as string, "Reset your PanoPublish password", code, passwordResetEmailBody(code));
+      await sendOtpEmail(
+        user.email as string,
+        "Reset your PanoPublish password",
+        code,
+        passwordResetEmailBody(code),
+      );
       return { data: { success: true, userId: user.id }, error: null };
     } catch (err: any) {
       console.error("ResetPasswordRequest error:", err);
@@ -480,9 +594,12 @@ export const customVerifyResetCode = createServerFn({ method: "POST" })
       const db = getBinding("DB");
       if (!db) throw new Error("Database binding missing");
 
-      const token = await db.prepare(
-        "SELECT * FROM password_reset_tokens WHERE user_id = ? AND code = ? ORDER BY created_at DESC LIMIT 1"
-      ).bind(userId, code).first();
+      const token = await db
+        .prepare(
+          "SELECT * FROM password_reset_tokens WHERE user_id = ? AND code = ? ORDER BY created_at DESC LIMIT 1",
+        )
+        .bind(userId, code)
+        .first();
 
       if (!token) return { error: { message: "Invalid reset code" } };
       if (new Date(token.expires_at as string) < new Date()) {
@@ -519,21 +636,29 @@ export const customUpdatePassword = createServerFn({ method: "POST" })
       const hash = await hashPassword(password, salt);
 
       // Check if user exists in users table (e.g. email-password account vs Google OAuth account)
-      const existingUser: any = await db.prepare("SELECT id FROM users WHERE id = ?").bind(claims.sub).first();
+      const existingUser: any = await db
+        .prepare("SELECT id FROM users WHERE id = ?")
+        .bind(claims.sub)
+        .first();
       if (existingUser) {
-        await db.prepare("UPDATE users SET password_hash = ?, salt = ? WHERE id = ?")
+        await db
+          .prepare("UPDATE users SET password_hash = ?, salt = ? WHERE id = ?")
           .bind(hash, salt, claims.sub)
           .run();
       } else {
         // User originally created via Google OAuth; create user credential record
         let userEmail = claims.email;
         if (!userEmail) {
-          const profile: any = await db.prepare("SELECT email FROM profiles WHERE id = ?").bind(claims.sub).first();
+          const profile: any = await db
+            .prepare("SELECT email FROM profiles WHERE id = ?")
+            .bind(claims.sub)
+            .first();
           userEmail = profile?.email || "";
         }
-        await db.prepare(
-          "INSERT INTO users (id, email, password_hash, salt, email_verified) VALUES (?, ?, ?, ?, 1)"
-        )
+        await db
+          .prepare(
+            "INSERT INTO users (id, email, password_hash, salt, email_verified) VALUES (?, ?, ?, ?, 1)",
+          )
           .bind(claims.sub, userEmail ? userEmail.toLowerCase() : "", hash, salt)
           .run();
       }

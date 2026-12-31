@@ -1,4 +1,4 @@
-/// <reference path="../deno-types.d.ts" />
+import type {} from "../deno-types.d.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -95,8 +95,7 @@ async function recordReferralCommission(
       }
     }
 
-    const commissionAmount =
-      Math.round(paymentAmountInr * (commissionPercent / 100) * 100) / 100;
+    const commissionAmount = Math.round(paymentAmountInr * (commissionPercent / 100) * 100) / 100;
 
     // 3. Avoid duplicate logging for the exact same payment reference
     const { data: existing } = await supabaseClient
@@ -267,7 +266,7 @@ serve(async (req) => {
           const paymentId = paymentEntity?.id || `${subscriptionId}_${Date.now()}`;
           const planAmount = paymentEntity?.amount
             ? paymentEntity.amount / 100
-            : (subRow.amount_inr || planPrices[subRow.plan] || 499);
+            : subRow.amount_inr || planPrices[subRow.plan] || 499;
 
           await recordReferralCommission(
             supabaseClient,
@@ -457,7 +456,9 @@ serve(async (req) => {
       }
 
       if (userProfile.plan === "trial") {
-        throw new Error("Pay as you go extra credits are exclusive to active paid subscribers. Please upgrade your plan first.");
+        throw new Error(
+          "Pay as you go extra credits are exclusive to active paid subscribers. Please upgrade your plan first.",
+        );
       }
 
       const pricePerCredit = 100; // ₹100 INR per credit
@@ -499,13 +500,8 @@ serve(async (req) => {
     }
 
     if (action === "verify_order_payment") {
-      const {
-        razorpay_order_id,
-        razorpay_payment_id,
-        razorpay_signature,
-        credits_count,
-        user_id,
-      } = payload;
+      const { razorpay_order_id, razorpay_payment_id, razorpay_signature, credits_count, user_id } =
+        payload;
 
       const count = Number(credits_count);
       if (!count || count <= 0) throw new Error("Invalid credits count");
@@ -608,11 +604,11 @@ serve(async (req) => {
         if (!cancelRes.ok) {
           const desc = (cancelData?.error?.description || "").toLowerCase();
           const isAlreadyCancelled =
-            desc.includes("cancelled") ||
-            desc.includes("completed") ||
-            desc.includes("not found");
+            desc.includes("cancelled") || desc.includes("completed") || desc.includes("not found");
           if (!isAlreadyCancelled) {
-            throw new Error(cancelData?.error?.description || "Failed to cancel Razorpay subscription");
+            throw new Error(
+              cancelData?.error?.description || "Failed to cancel Razorpay subscription",
+            );
           }
         }
       }
@@ -624,10 +620,7 @@ serve(async (req) => {
         .eq("user_id", user_id);
 
       if (!cancel_at_cycle_end) {
-        await supabaseClient
-          .from("profiles")
-          .update({ plan: "trial" })
-          .eq("id", user_id);
+        await supabaseClient.from("profiles").update({ plan: "trial" }).eq("id", user_id);
       }
 
       return new Response(

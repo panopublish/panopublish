@@ -4,12 +4,15 @@ export const hyderabadTourData: SeoPageData = {
   slug: "google-maps-360-tour-hyderabad",
   type: "city",
   title: "Google Maps 360° Virtual Tour in Hyderabad | PanoPublish",
-  description: "Create and publish immersive 360° virtual tours to Google Maps in Hyderabad. Learn pricing, requirements, photography and publishing with PanoPublish.",
+  description:
+    "Create and publish immersive 360° virtual tours to Google Maps in Hyderabad. Learn pricing, requirements, photography and publishing with PanoPublish.",
   primaryKeyword: "Google Maps 360 tour Hyderabad",
   category: "Local Guides",
   heading: "Google Maps 360° Virtual Tour in Hyderabad",
-  subheading: "Let customers explore your business before they visit with connected 360° Google Maps photo spheres.",
-  introText: "From bustling retail corridors in Banjara Hills and Jubilee Hills to corporate hubs in HITEC City and Gachibowli, connected 360° virtual tours on Google Maps give potential customers an interactive way to explore your physical space before stepping through the door.",
+  subheading:
+    "Let customers explore your business before they visit with connected 360° Google Maps photo spheres.",
+  introText:
+    "From bustling retail corridors in Banjara Hills and Jubilee Hills to corporate hubs in HITEC City and Gachibowli, connected 360° virtual tours on Google Maps give potential customers an interactive way to explore your physical space before stepping through the door.",
   cityName: "Hyderabad",
   image: "/google-maps-360-tour-hyderabad.webp",
   imageMobile: "/google-maps-360-tour-hyderabad-mobile.webp",
@@ -38,8 +41,8 @@ For local businesses across Hyderabad—such as restaurants in Jubilee Hills, di
       listItems: [
         "Connects directly to your verified Google Business Profile and Google Maps pin.",
         "Allows viewers to drag 360 degrees and click navigational arrows to move between viewpoints.",
-        "Accessible 24/7 on mobile devices, tablets, desktop browsers, and Google Street View."
-      ]
+        "Accessible 24/7 on mobile devices, tablets, desktop browsers, and Google Street View.",
+      ],
     },
     {
       title: "Why Hyderabad Businesses Use Google Maps 360° Tours",
@@ -59,8 +62,8 @@ Physical businesses across Hyderabad invest in Google Maps 360° photography for
         "Retail Showrooms & Boutiques: Guide shoppers through product displays, jewelry counters, and flagship stores.",
         "Corporate Offices & Coworking Spaces: Attract talent and corporate tenants with interactive workspace walkthroughs.",
         "Schools, Colleges & Universities: Let parents and students explore classrooms, science labs, libraries, and sports facilities.",
-        "Event, Wedding & Banquet Venues: Give event planners a realistic perspective on hall capacity, stage layout, and decor potential."
-      ]
+        "Event, Wedding & Banquet Venues: Give event planners a realistic perspective on hall capacity, stage layout, and decor potential.",
+      ],
     },
     {
       title: "Hyderabad Commercial Context: Serving Prime Business Hubs",
@@ -76,8 +79,8 @@ PanoPublish provides local photographers and agencies with a professional, India
       listItems: [
         "Local support operating in Indian Standard Time (IST).",
         "Supports multi-branch businesses with distinct Google Place ID coordinates.",
-        "Eliminates USD foreign exchange card charges and international transaction markups."
-      ]
+        "Eliminates USD foreign exchange card charges and international transaction markups.",
+      ],
     },
     {
       title: "Standard Photos vs. Connected 360° Virtual Tour",
@@ -96,8 +99,8 @@ Rather than replacing your existing still photography, a Google Maps 360° virtu
       listItems: [
         "Standard photos capture curated details; 360° tours capture the true spatial context.",
         "Connected tours provide an honest representation that builds trust with prospective customers.",
-        "Both media types work together inside your Google Business Profile."
-      ]
+        "Both media types work together inside your Google Business Profile.",
+      ],
     },
     {
       title: "How the Process Works: From Capture to Google Maps",
@@ -123,8 +126,8 @@ Click Publish. PanoPublish injects official Google Photo Sphere (GPano) XMP head
       listItems: [
         "Consistent eye-level lens positioning ensures smooth transitions between viewpoints.",
         "Line-of-sight node spacing (3–5 meters) ensures reliable Google blue-line path alignment.",
-        "Automated rate-limit pacing prevents upload timeouts during large 80+ scene commercial tours."
-      ]
+        "Automated rate-limit pacing prevents upload timeouts during large 80+ scene commercial tours.",
+      ],
     },
     {
       title: "Official Google 360° Image Requirements",
@@ -150,8 +153,8 @@ Click Publish. PanoPublish injects official Google Photo Sphere (GPano) XMP head
       listItems: [
         "Always keep the horizon level during capture to prevent tilted perspective on Google Maps.",
         "Ensure all faces and private vehicle license plates are blurred prior to submission.",
-        "Maintain direct line of sight between sequential panorama locations."
-      ]
+        "Maintain direct line of sight between sequential panorama locations.",
+      ],
     },
     {
       title: "Google Maps 360 Tour Cost in Hyderabad: What Factors Influence Price?",
@@ -173,8 +176,8 @@ For 360° photographers and agencies serving Hyderabad businesses, PanoPublish s
       listItems: [
         "Request itemized quotes that specify the exact number of viewpoints and included Google publishing.",
         "Ensure the photographer includes nadir tripod concealment and line-of-sight connection linking.",
-        "Check whether you also receive an offline WebGL tour or website embed code for your own domain."
-      ]
+        "Check whether you also receive an offline WebGL tour or website embed code for your own domain.",
+      ],
     },
     {
       title: "Publish Google Maps 360° Tours with PanoPublish",
@@ -196,8 +199,8 @@ For 360° photographers and agencies serving Hyderabad businesses, PanoPublish s
       listItems: [
         "100% compliant with Google Street View Publish API specifications.",
         "Eliminates Matterport's $14.99 per-export fees and international credit card forex charges.",
-        "Includes both Google Street View publishing and standalone website tour exports."
-      ]
+        "Includes both Google Street View publishing and standalone website tour exports.",
+      ],
     },
     {
       title: "Built for 360° Photographers Serving Hyderabad Businesses",
@@ -221,8 +224,8 @@ For 360° photographers and agencies serving Hyderabad businesses, PanoPublish s
       listItems: [
         "Manage unlimited client brands and generate client-ready preview links before publishing.",
         "Deliver both Google Maps publishing and standalone custom website tours to increase contract value.",
-        "Benefit from fast local processing speeds and dedicated Indian Standard Time support."
-      ]
+        "Benefit from fast local processing speeds and dedicated Indian Standard Time support.",
+      ],
     },
     {
       title: "Multi-Floor Properties: Organizing Levels & Islands",
@@ -237,8 +240,8 @@ PanoPublish features a dedicated **Levels and Islands Manager** engineered speci
       listItems: [
         "Ideal for shopping malls, multi-department clinics, corporate tech centers, and hotel towers.",
         "Prevents viewer disorientation when navigating multi-story commercial facilities.",
-        "Compatible with both Google Street View blue-line links and custom WebGL tours."
-      ]
+        "Compatible with both Google Street View blue-line links and custom WebGL tours.",
+      ],
     },
     {
       title: "Custom Virtual Tours: Beyond Google Maps",
@@ -260,58 +263,70 @@ With PanoPublish, you do not have to choose between Google Street View and a cus
       listItems: [
         "Includes 8 custom hotspot icons: Forward, Chevron, Door, Room, Lift, Stairs, Info, and Website.",
         "Exported tours require zero external database dependencies and run on any standard web host.",
-        "Deep zoom controls allow smooth inspection from 5° close-up to 140° wide-angle views."
-      ]
-    }
+        "Deep zoom controls allow smooth inspection from 5° close-up to 140° wide-angle views.",
+      ],
+    },
   ],
   faqs: [
     {
       question: "What is a Google Maps 360° virtual tour?",
-      answer: "A Google Maps 360° virtual tour is an interactive digital walkthrough created by capturing multiple equirectangular panoramic photo spheres and connecting them with navigational arrows (blue lines) on Google Maps and Google Street View. When prospective customers find your business listing on Google Search or Google Maps, they can click into the imagery and virtually navigate through your space."
+      answer:
+        "A Google Maps 360° virtual tour is an interactive digital walkthrough created by capturing multiple equirectangular panoramic photo spheres and connecting them with navigational arrows (blue lines) on Google Maps and Google Street View. When prospective customers find your business listing on Google Search or Google Maps, they can click into the imagery and virtually navigate through your space.",
     },
     {
       question: "Can a business in Hyderabad add 360° imagery to Google Maps?",
-      answer: "Yes. Any verified Google Business Profile in Hyderabad can have 360° panoramic imagery and connected Street View tours added to its listing. Businesses can hire a local photographer or capture and upload the imagery themselves using specialized 360° cameras and publishing software like PanoPublish."
+      answer:
+        "Yes. Any verified Google Business Profile in Hyderabad can have 360° panoramic imagery and connected Street View tours added to its listing. Businesses can hire a local photographer or capture and upload the imagery themselves using specialized 360° cameras and publishing software like PanoPublish.",
     },
     {
       question: "Do I need a Google Trusted Photographer certification?",
-      answer: "No. Google officially retired the legacy Street View Trusted Photographer enrollment program and badge in December 2024. Today, there is no active or required Google Trusted Photographer certification. Anyone can publish high-quality 360° panoramas to Google Maps using software integrated with the official Google Street View Publish API, such as PanoPublish."
+      answer:
+        "No. Google officially retired the legacy Street View Trusted Photographer enrollment program and badge in December 2024. Today, there is no active or required Google Trusted Photographer certification. Anyone can publish high-quality 360° panoramas to Google Maps using software integrated with the official Google Street View Publish API, such as PanoPublish.",
     },
     {
       question: "How many 360° photos are needed?",
-      answer: "The number of 360° panoramas depends on the layout and square footage of the property. Panoramas should be captured in a direct line of sight every 3 to 5 meters (10 to 15 feet). A compact clinic or cafe may require 6 to 10 panoramas, a mid-sized restaurant or retail showroom typically needs 12 to 25, while multi-level hotels or corporate offices may require 40 to 80+ connected scenes."
+      answer:
+        "The number of 360° panoramas depends on the layout and square footage of the property. Panoramas should be captured in a direct line of sight every 3 to 5 meters (10 to 15 feet). A compact clinic or cafe may require 6 to 10 panoramas, a mid-sized restaurant or retail showroom typically needs 12 to 25, while multi-level hotels or corporate offices may require 40 to 80+ connected scenes.",
     },
     {
       question: "What camera do I need?",
-      answer: "You need a camera that produces equirectangular JPEG images with a 2:1 aspect ratio. Dedicated one-shot 360° cameras like the Ricoh Theta Z1, Ricoh Theta X, or Insta360 X4 are popular and efficient. Professional photographers often use high-resolution DSLR or mirrorless cameras with a fisheye lens on a panoramic tripod head, stitched in software like PTGui."
+      answer:
+        "You need a camera that produces equirectangular JPEG images with a 2:1 aspect ratio. Dedicated one-shot 360° cameras like the Ricoh Theta Z1, Ricoh Theta X, or Insta360 X4 are popular and efficient. Professional photographers often use high-resolution DSLR or mirrorless cameras with a fisheye lens on a panoramic tripod head, stitched in software like PTGui.",
     },
     {
       question: "How much does a 360° tour cost in Hyderabad?",
-      answer: "Project cost varies based on property size, number of viewpoints, multi-floor requirements, image stitching, custom nadir tripod branding, and turnaround time. Independent photographers and agencies quote based on the number of captured scenes or property area. For photographers managing multiple clients, PanoPublish provides predictable domestic subscriptions starting at ₹499/month with zero per-export fees."
+      answer:
+        "Project cost varies based on property size, number of viewpoints, multi-floor requirements, image stitching, custom nadir tripod branding, and turnaround time. Independent photographers and agencies quote based on the number of captured scenes or property area. For photographers managing multiple clients, PanoPublish provides predictable domestic subscriptions starting at ₹499/month with zero per-export fees.",
     },
     {
       question: "Can I publish 360° photos myself?",
-      answer: "Yes. If you have captured 360° equirectangular panoramas of your business, you can use PanoPublish to verify image dimensions, embed mandatory Google Photo Sphere (GPano) XMP metadata, add custom nadir tripod covers or privacy blurs, position nodes on Google Maps, and publish the connected walkthrough directly to your Google Business Profile via the Google Street View Publish API."
+      answer:
+        "Yes. If you have captured 360° equirectangular panoramas of your business, you can use PanoPublish to verify image dimensions, embed mandatory Google Photo Sphere (GPano) XMP metadata, add custom nadir tripod covers or privacy blurs, position nodes on Google Maps, and publish the connected walkthrough directly to your Google Business Profile via the Google Street View Publish API.",
     },
     {
       question: "How long can Google take to process connected imagery?",
-      answer: "Once submitted through the Google Street View Publish API, Google's automated ingestion pipeline generally processes photo spheres within 24 to 48 hours. Connected blue-line navigation links between adjacent scenes may take an additional 24 to 72 hours to calibrate, render, and appear seamlessly on Google Maps."
+      answer:
+        "Once submitted through the Google Street View Publish API, Google's automated ingestion pipeline generally processes photo spheres within 24 to 48 hours. Connected blue-line navigation links between adjacent scenes may take an additional 24 to 72 hours to calibrate, render, and appear seamlessly on Google Maps.",
     },
     {
       question: "Can photographers manage multiple client tours?",
-      answer: "Yes. PanoPublish is specifically engineered for commercial photographers and agencies managing multiple client projects. The platform includes dedicated client folders, multi-tour dashboards, custom nadir branding per client, and private staging preview links to share with clients for review and approval prior to publishing to Google Maps."
+      answer:
+        "Yes. PanoPublish is specifically engineered for commercial photographers and agencies managing multiple client projects. The platform includes dedicated client folders, multi-tour dashboards, custom nadir branding per client, and private staging preview links to share with clients for review and approval prior to publishing to Google Maps.",
     },
     {
       question: "Can PanoPublish handle multi-floor properties?",
-      answer: "Yes. PanoPublish includes a specialized Multi-Level / Island Manager that allows creators to organize panoramas into distinct floors (such as Ground Floor L0, First Floor L1, Second Floor L2) or separate outdoor and indoor zones. This keeps complex commercial spaces organized with clean vertical transitions."
+      answer:
+        "Yes. PanoPublish includes a specialized Multi-Level / Island Manager that allows creators to organize panoramas into distinct floors (such as Ground Floor L0, First Floor L1, Second Floor L2) or separate outdoor and indoor zones. This keeps complex commercial spaces organized with clean vertical transitions.",
     },
     {
       question: "Can I create a custom website tour as well?",
-      answer: "Yes. In addition to direct Google Street View publishing, PanoPublish features a 1-Click Push to Custom Tour converter and standalone WebGL export engine powered by Marzipano. You can add interactive multimedia hotspots, clickable URL links, scene navigation tags, and ambient background music, and download an offline, self-hosted ZIP bundle for your own website."
+      answer:
+        "Yes. In addition to direct Google Street View publishing, PanoPublish features a 1-Click Push to Custom Tour converter and standalone WebGL export engine powered by Marzipano. You can add interactive multimedia hotspots, clickable URL links, scene navigation tags, and ambient background music, and download an offline, self-hosted ZIP bundle for your own website.",
     },
     {
       question: "Does PanoPublish use Google’s Street View publishing API?",
-      answer: "Yes. PanoPublish integrates directly with the official Google Street View Publish API. Panoramas are streamed securely from the browser to Google's endpoints, with automated GPano XMP metadata injection, compass heading calibration, and rate-limit pacing to ensure 100% reliable publishing."
-    }
-  ]
+      answer:
+        "Yes. PanoPublish integrates directly with the official Google Street View Publish API. Panoramas are streamed securely from the browser to Google's endpoints, with automated GPano XMP metadata injection, compass heading calibration, and rate-limit pacing to ensure 100% reliable publishing.",
+    },
+  ],
 };

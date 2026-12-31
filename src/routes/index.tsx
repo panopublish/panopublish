@@ -131,9 +131,7 @@ export const Route = createFileRoute("/")({
           "PanoPublish is a 360° virtual tour and Google Street View publishing platform for photographers, agencies, and businesses. Publish 360° tours to Google Maps with simple INR pricing.",
       },
     ],
-    links: [
-      { rel: "preconnect", href: "https://www.youtube-nocookie.com" },
-    ],
+    links: [{ rel: "preconnect", href: "https://www.youtube-nocookie.com" }],
   }),
   component: Landing,
 });
@@ -252,7 +250,14 @@ function Landing() {
         {/* Demo / Video Tutorial Section */}
         <section id="demo" className="container mx-auto px-4 py-16 max-w-5xl scroll-mt-20">
           <p className="mb-5 text-center">
-            <a className="underline" href="/blog/how-to-publish-360-photos-to-google-street-view/">Follow the step-by-step publishing guide</a> or <Link className="underline" to="/pricing/">compare plan limits and INR pricing</Link>.
+            <a className="underline" href="/blog/how-to-publish-360-photos-to-google-street-view/">
+              Follow the step-by-step publishing guide
+            </a>{" "}
+            or{" "}
+            <Link className="underline" to="/pricing/">
+              compare plan limits and INR pricing
+            </Link>
+            .
           </p>
           <div className="relative rounded-2xl border bg-card/60 backdrop-blur-sm p-2 md:p-3 shadow-2xl overflow-hidden">
             <div className="aspect-video w-full rounded-xl bg-slate-950 overflow-hidden relative shadow-inner">

@@ -121,7 +121,9 @@ function ensurePannellumLoaded(): Promise<void> {
         resolve();
       } else {
         existingScript.addEventListener("load", () => resolve());
-        existingScript.addEventListener("error", () => reject(new Error("Failed to load Pannellum JS")));
+        existingScript.addEventListener("error", () =>
+          reject(new Error("Failed to load Pannellum JS")),
+        );
       }
       return;
     }
@@ -695,7 +697,11 @@ export function BlurEditorModal({
           <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl flex flex-col items-center justify-center border text-center border-slate-100 animate-fade-in">
             <div className="relative w-24 h-12 bg-slate-100 rounded-lg overflow-hidden border flex items-center justify-center mb-6">
               {photo.file_url ? (
-                <img src={photo.file_url} alt="" className="w-full h-full object-cover opacity-60" />
+                <img
+                  src={photo.file_url}
+                  alt=""
+                  className="w-full h-full object-cover opacity-60"
+                />
               ) : (
                 <div className="w-full h-full bg-slate-200" />
               )}
@@ -707,7 +713,9 @@ export function BlurEditorModal({
             <h3 className="text-xl font-black text-slate-800 tracking-tight leading-snug mb-2">
               Sit back and relax for a moment.
             </h3>
-            <p className="text-sm font-semibold text-slate-500 mb-6">Your image is uploading now!</p>
+            <p className="text-sm font-semibold text-slate-500 mb-6">
+              Your image is uploading now!
+            </p>
 
             <div className="w-full max-w-[280px] aspect-[4/3] rounded-2xl overflow-hidden relative flex items-center justify-center bg-slate-50 border border-slate-100 shadow-inner">
               <img
@@ -731,7 +739,9 @@ export function BlurEditorModal({
             <button
               onClick={() => setMode("pan")}
               className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
-                mode === "pan" ? "bg-white text-[#01579b] shadow" : "text-white/80 hover:bg-white/10 hover:text-white"
+                mode === "pan"
+                  ? "bg-white text-[#01579b] shadow"
+                  : "text-white/80 hover:bg-white/10 hover:text-white"
               }`}
             >
               <Hand className="h-4 w-4" /> Pan
@@ -739,7 +749,9 @@ export function BlurEditorModal({
             <button
               onClick={() => setMode("blur")}
               className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
-                mode === "blur" ? "bg-white text-[#01579b] shadow" : "text-white/80 hover:bg-white/10 hover:text-white"
+                mode === "blur"
+                  ? "bg-white text-[#01579b] shadow"
+                  : "text-white/80 hover:bg-white/10 hover:text-white"
               }`}
             >
               <Droplets className="h-4 w-4" /> Blur
@@ -747,7 +759,9 @@ export function BlurEditorModal({
             <button
               onClick={() => setMode("erase")}
               className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
-                mode === "erase" ? "bg-white text-[#01579b] shadow" : "text-white/80 hover:bg-white/10 hover:text-white"
+                mode === "erase"
+                  ? "bg-white text-[#01579b] shadow"
+                  : "text-white/80 hover:bg-white/10 hover:text-white"
               }`}
             >
               <Eraser className="h-4 w-4" /> Erase
@@ -871,7 +885,9 @@ export function BlurEditorModal({
             </div>
           )}
 
-          <div className="text-white/60 font-medium font-mono text-[10px] hidden sm:block">{photo.filename}</div>
+          <div className="text-white/60 font-medium font-mono text-[10px] hidden sm:block">
+            {photo.filename}
+          </div>
         </div>
       </div>
     </div>

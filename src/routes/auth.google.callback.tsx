@@ -40,7 +40,8 @@ function GoogleAuthCallback() {
         const connectedEmailMsg = data?.google_email ? ` (${data.google_email})` : "";
         toast.success(`Google Account connected successfully${connectedEmailMsg} ✓`);
         localStorage.setItem("google_connected", "true");
-        const returnTo = sessionStorage.getItem("google_oauth_return_to") || "/dashboard?onboarding=success";
+        const returnTo =
+          sessionStorage.getItem("google_oauth_return_to") || "/dashboard?onboarding=success";
         sessionStorage.removeItem("google_oauth_return_to");
         window.location.href = returnTo;
       } catch (err: any) {

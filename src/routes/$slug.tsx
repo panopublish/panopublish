@@ -19,7 +19,7 @@ import {
   MessageCircle,
   ShieldCheck,
   BadgeAlert,
-  ArrowLeft
+  ArrowLeft,
 } from "lucide-react";
 import { useState } from "react";
 import { waLink } from "@/lib/format";
@@ -44,14 +44,13 @@ export const Route = createFileRoute("/$slug")({
     const cities = Object.values(seoPages)
       .filter((p) => p.type === "city")
       .map((c) => ({ slug: c.slug, cityName: (c as any).cityName || c.title }));
-    return Object.assign({}, page, { cities }) as SeoPageData & { cities: { slug: string; cityName: string }[] };
+    return Object.assign({}, page, { cities }) as SeoPageData & {
+      cities: { slug: string; cityName: string }[];
+    };
   },
   head: ({ loaderData }) => ({
     meta: loaderData
-      ? [
-          { title: loaderData.title },
-          { name: "description", content: loaderData.description },
-        ]
+      ? [{ title: loaderData.title }, { name: "description", content: loaderData.description }]
       : [],
   }),
   component: SeoPage,
@@ -81,37 +80,38 @@ function SeoPage() {
       return {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
-        "name": "PanoPublish",
-        "operatingSystem": "Web Browser",
-        "applicationCategory": "BusinessApplication",
-        "applicationSubCategory": "Google Street View & 360 Virtual Tour Software",
-        "url": "https://panopublish.com/",
-        "description": "PanoPublish is a professional 360° virtual tour and Google Street View publishing platform for photographers, agencies, and Google 360 tour businesses.",
-        "inLanguage": "en-IN",
-        "offers": [
+        name: "PanoPublish",
+        operatingSystem: "Web Browser",
+        applicationCategory: "BusinessApplication",
+        applicationSubCategory: "Google Street View & 360 Virtual Tour Software",
+        url: "https://panopublish.com/",
+        description:
+          "PanoPublish is a professional 360° virtual tour and Google Street View publishing platform for photographers, agencies, and Google 360 tour businesses.",
+        inLanguage: "en-IN",
+        offers: [
           {
             "@type": "Offer",
-            "name": "Basic Plan",
-            "price": "499.00",
-            "priceCurrency": "INR",
-            "priceSpecification": { "@type": "UnitPriceSpecification", "billingDuration": "P1M" },
-            "url": "https://panopublish.com/pricing/"
+            name: "Basic Plan",
+            price: "499.00",
+            priceCurrency: "INR",
+            priceSpecification: { "@type": "UnitPriceSpecification", billingDuration: "P1M" },
+            url: "https://panopublish.com/pricing/",
           },
           {
             "@type": "Offer",
-            "name": "Pro Plan",
-            "price": "1499.00",
-            "priceCurrency": "INR",
-            "priceSpecification": { "@type": "UnitPriceSpecification", "billingDuration": "P1M" },
-            "url": "https://panopublish.com/pricing/"
-          }
+            name: "Pro Plan",
+            price: "1499.00",
+            priceCurrency: "INR",
+            priceSpecification: { "@type": "UnitPriceSpecification", billingDuration: "P1M" },
+            url: "https://panopublish.com/pricing/",
+          },
         ],
-        "featureList": [
+        featureList: [
           "Direct Google Street View API Publishing",
           "Automated EXIF GPS & Compass Yaw Ingestion",
           "Browser Nadir Tripod Blur & Custom PNG Logo Disk",
-          "Multi-floor Level & Island Virtual Walkthroughs"
-        ]
+          "Multi-floor Level & Island Virtual Walkthroughs",
+        ],
       };
     }
     return undefined;
@@ -130,10 +130,10 @@ function SeoPage() {
       schemas.push({
         "@context": "https://schema.org",
         "@type": "ImageObject",
-        "url": `https://panopublish.com${page.image}`,
-        "width": "800",
-        "height": "450",
-        "caption": page.imageAlt || page.heading,
+        url: `https://panopublish.com${page.image}`,
+        width: "800",
+        height: "450",
+        caption: page.imageAlt || page.heading,
       });
     }
 
@@ -142,12 +142,12 @@ function SeoPage() {
       schemas.push({
         "@context": "https://schema.org",
         "@type": "FAQPage",
-        "mainEntity": page.faqs.map((faq) => ({
+        mainEntity: page.faqs.map((faq) => ({
           "@type": "Question",
-          "name": faq.question,
-          "acceptedAnswer": {
+          name: faq.question,
+          acceptedAnswer: {
             "@type": "Answer",
-            "text": faq.answer,
+            text: faq.answer,
           },
         })),
       });
@@ -190,13 +190,20 @@ function SeoPage() {
 
             <div className="mt-8 flex flex-wrap gap-4">
               <Link to="/signup/">
-                <Button size="lg" className="bg-primary hover:bg-primary/95 text-white font-bold px-8 shadow-lg shadow-primary/25 transition-all hover:translate-y-[-1px]">
+                <Button
+                  size="lg"
+                  className="bg-primary hover:bg-primary/95 text-white font-bold px-8 shadow-lg shadow-primary/25 transition-all hover:translate-y-[-1px]"
+                >
                   Start Free 7-Day Trial
                 </Button>
               </Link>
               {page.type === "comparison" ? (
                 <Link to="/pricing/">
-                  <Button variant="outline" size="lg" className="border-slate-800 text-white hover:bg-slate-900 font-semibold px-6">
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    className="border-slate-800 text-white hover:bg-slate-900 font-semibold px-6"
+                  >
                     See PanoPublish Pricing
                   </Button>
                 </Link>
@@ -206,8 +213,16 @@ function SeoPage() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <Button variant="outline" size="lg" className="border-slate-800 text-white hover:bg-slate-900 font-semibold px-6 flex items-center gap-2">
-                    <svg className="h-5 w-5 fill-[#25D366] shrink-0" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    className="border-slate-800 text-white hover:bg-slate-900 font-semibold px-6 flex items-center gap-2"
+                  >
+                    <svg
+                      className="h-5 w-5 fill-[#25D366] shrink-0"
+                      viewBox="0 0 24 24"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
                       <path d="M12.012 2c-5.506 0-9.97 4.463-9.97 9.97 0 1.954.563 3.778 1.533 5.326L2 22l4.863-1.277c1.492.812 3.197 1.277 5.013 1.277 5.506 0 9.97-4.462 9.97-9.97 0-5.506-4.464-9.97-9.97-9.97zm5.556 14.133c-.244.688-1.22 1.25-1.676 1.302-.38.043-.876.086-2.457-.544-2.022-.806-3.327-2.868-3.432-3.007-.105-.138-.857-1.14-.857-2.176 0-1.036.541-1.545.733-1.754.192-.209.418-.261.558-.261.14 0 .28 0 .401.006.126.006.297-.047.464.356.172.417.587 1.433.637 1.538.05.105.084.227.013.367-.07.14-.15.304-.253.424-.105.12-.22.268-.314.372-.105.115-.213.24-.092.449.122.209.544.897 1.164 1.448.799.71 1.472.93 1.68.102.209.116.33.105.452.122.122.017.525-.61.666-.818.14-.209.28-.174.47-.105.193.07 1.22.575 1.43.68.209.105.349.157.401.247.052.09.052.525-.192 1.213z" />
                     </svg>
                     Book WhatsApp Demo
@@ -249,7 +264,10 @@ function SeoPage() {
           <div className="container mx-auto px-4 max-w-5xl">
             <div className="grid grid-cols-1 gap-16">
               {page.sections.map((section, idx) => (
-                <div key={idx} className="grid grid-cols-1 [overflow-wrap:anywhere] md:grid-cols-[1fr_1.5fr] gap-8 items-start border-b pb-12 last:border-0 last:pb-0">
+                <div
+                  key={idx}
+                  className="grid grid-cols-1 [overflow-wrap:anywhere] md:grid-cols-[1fr_1.5fr] gap-8 items-start border-b pb-12 last:border-0 last:pb-0"
+                >
                   <div className="space-y-3">
                     <h2 className="text-xl md:text-2xl font-bold font-serif text-foreground">
                       {section.title}
@@ -261,7 +279,10 @@ function SeoPage() {
                     {section.listItems && (
                       <ul className="grid gap-3 pt-2">
                         {section.listItems.map((item, itemIdx) => (
-                          <li key={itemIdx} className="flex items-start gap-2.5 text-xs md:text-sm text-foreground">
+                          <li
+                            key={itemIdx}
+                            className="flex items-start gap-2.5 text-xs md:text-sm text-foreground"
+                          >
                             <span className="h-5 w-5 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
                               <Check className="h-3 w-3" />
                             </span>
@@ -295,7 +316,10 @@ function SeoPage() {
                   <thead>
                     <tr className="border-b bg-slate-100/50">
                       {page.comparisonTable.headers.map((h, i) => (
-                        <th key={i} className={`p-4 text-xs md:text-sm font-bold text-foreground ${i === 1 ? "text-primary" : ""}`}>
+                        <th
+                          key={i}
+                          className={`p-4 text-xs md:text-sm font-bold text-foreground ${i === 1 ? "text-primary" : ""}`}
+                        >
                           {h}
                         </th>
                       ))}
@@ -303,11 +327,16 @@ function SeoPage() {
                   </thead>
                   <tbody>
                     {page.comparisonTable.rows.map((row, idx) => (
-                      <tr key={idx} className={`border-b last:border-b-0 hover:bg-slate-50/50 transition-colors ${row.isHighlight ? "bg-primary/5 font-semibold" : ""}`}>
+                      <tr
+                        key={idx}
+                        className={`border-b last:border-b-0 hover:bg-slate-50/50 transition-colors ${row.isHighlight ? "bg-primary/5 font-semibold" : ""}`}
+                      >
                         <td className="p-4 text-xs md:text-sm text-foreground font-medium">
                           {row.feature}
                         </td>
-                        <td className={`p-4 text-xs md:text-sm text-foreground ${row.isHighlight ? "text-primary font-bold" : ""}`}>
+                        <td
+                          className={`p-4 text-xs md:text-sm text-foreground ${row.isHighlight ? "text-primary font-bold" : ""}`}
+                        >
                           {row.panopublish}
                         </td>
                         <td className="p-4 text-xs md:text-sm text-muted-foreground">
@@ -339,7 +368,9 @@ function SeoPage() {
               <div className="border rounded-2xl bg-white p-6 shadow-sm flex flex-col transition-all hover:shadow-md">
                 <div className="mb-6">
                   <h3 className="text-lg font-bold font-serif text-foreground">Basic Plan</h3>
-                  <p className="text-xs text-muted-foreground mt-1">For independent photographers</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    For independent photographers
+                  </p>
                   <div className="mt-4 flex items-baseline gap-1">
                     <span className="text-3xl font-extrabold text-foreground">₹499</span>
                     <span className="text-muted-foreground text-xs">/month</span>
@@ -363,7 +394,9 @@ function SeoPage() {
                   </li>
                 </ul>
                 <Link to="/signup/">
-                  <Button variant="outline" className="w-full font-bold">Start Free Trial</Button>
+                  <Button variant="outline" className="w-full font-bold">
+                    Start Free Trial
+                  </Button>
                 </Link>
               </div>
 
@@ -374,7 +407,9 @@ function SeoPage() {
                 </div>
                 <div className="mb-6">
                   <h3 className="text-lg font-bold font-serif text-foreground">Pro Plan</h3>
-                  <p className="text-xs text-muted-foreground mt-1">For active agencies & freelancers</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    For active agencies & freelancers
+                  </p>
                   <div className="mt-4 flex items-baseline gap-1">
                     <span className="text-3xl font-extrabold text-foreground">₹1,499</span>
                     <span className="text-muted-foreground text-xs">/month</span>
@@ -391,7 +426,8 @@ function SeoPage() {
                     <Check className="h-4 w-4 text-primary shrink-0" /> 200 Photos Per Tour
                   </li>
                   <li className="flex items-center gap-2 text-foreground">
-                    <Check className="h-4 w-4 text-primary shrink-0" /> Custom Tours & 1-Click Converter
+                    <Check className="h-4 w-4 text-primary shrink-0" /> Custom Tours & 1-Click
+                    Converter
                   </li>
                   <li className="flex items-center gap-2 text-foreground">
                     <Check className="h-4 w-4 text-primary shrink-0" /> Custom Logo Nadir Brand
@@ -401,7 +437,9 @@ function SeoPage() {
                   </li>
                 </ul>
                 <Link to="/signup/">
-                  <Button className="w-full font-bold shadow-lg shadow-primary/20">Start Free Trial</Button>
+                  <Button className="w-full font-bold shadow-lg shadow-primary/20">
+                    Start Free Trial
+                  </Button>
                 </Link>
               </div>
 
@@ -409,7 +447,9 @@ function SeoPage() {
               <div className="border rounded-2xl bg-white p-6 shadow-sm flex flex-col transition-all hover:shadow-md">
                 <div className="mb-6">
                   <h3 className="text-lg font-bold font-serif text-foreground">Agency Plan</h3>
-                  <p className="text-xs text-muted-foreground mt-1">For large marketing companies</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    For large marketing companies
+                  </p>
                   <div className="mt-4 flex items-baseline gap-1">
                     <span className="text-3xl font-extrabold text-foreground">₹2,999</span>
                     <span className="text-muted-foreground text-xs">/month</span>
@@ -426,7 +466,8 @@ function SeoPage() {
                     <Check className="h-4 w-4 text-primary shrink-0" /> Unlimited Photos
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-primary shrink-0" /> Custom Tours & 1-Click Converter
+                    <Check className="h-4 w-4 text-primary shrink-0" /> Custom Tours & 1-Click
+                    Converter
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="h-4 w-4 text-primary shrink-0" /> White-Label Presentation
@@ -436,7 +477,9 @@ function SeoPage() {
                   </li>
                 </ul>
                 <Link to="/signup/">
-                  <Button variant="outline" className="w-full font-bold">Start Free Trial</Button>
+                  <Button variant="outline" className="w-full font-bold">
+                    Start Free Trial
+                  </Button>
                 </Link>
               </div>
             </div>
@@ -447,7 +490,8 @@ function SeoPage() {
                 Secure Payments via Razorpay
               </div>
               <p className="text-xs text-muted-foreground">
-                Pay via UPI, Net Banking, credit/debit cards, or EMI — processed securely via Razorpay in INR.
+                Pay via UPI, Net Banking, credit/debit cards, or EMI — processed securely via
+                Razorpay in INR.
               </p>
             </div>
           </div>
@@ -527,7 +571,8 @@ function SeoPage() {
               Publish your first virtual tour today
             </h2>
             <p className="mt-4 text-sm md:text-base text-white/80 max-w-lg mx-auto">
-              Ready to claim your local market advantage? Try PanoPublish free for 7 days. No credit card required.
+              Ready to claim your local market advantage? Try PanoPublish free for 7 days. No credit
+              card required.
             </p>
             <div className="mt-8 flex justify-center gap-4 flex-wrap">
               <Link to="/signup/">
@@ -562,7 +607,7 @@ function SeoPage() {
 }
 
 function RichTextRenderer({ content }: { content: string }) {
-  const blocks = content.split('\n\n');
+  const blocks = content.split("\n\n");
 
   return (
     <div className="space-y-4 text-muted-foreground text-sm md:text-base leading-relaxed">
@@ -571,44 +616,40 @@ function RichTextRenderer({ content }: { content: string }) {
         if (!trimmed) return null;
 
         // Handle subheadings: starting with '### ' or '#### '
-        if (trimmed.startsWith('### ')) {
-          const lines = trimmed.split('\n');
-          const heading = lines[0].replace(/^###\s*/, '');
-          const rest = lines.slice(1).join('\n').trim();
+        if (trimmed.startsWith("### ")) {
+          const lines = trimmed.split("\n");
+          const heading = lines[0].replace(/^###\s*/, "");
+          const rest = lines.slice(1).join("\n").trim();
           return (
             <div key={idx} className="space-y-3">
               <h3 className="text-lg md:text-xl font-bold font-serif text-slate-900 pt-3 pb-1">
                 {parseInlineFormatting(heading)}
               </h3>
               {rest && (
-                <p className="whitespace-pre-line leading-relaxed">
-                  {parseInlineFormatting(rest)}
-                </p>
+                <p className="whitespace-pre-line leading-relaxed">{parseInlineFormatting(rest)}</p>
               )}
             </div>
           );
         }
-        if (trimmed.startsWith('#### ')) {
-          const lines = trimmed.split('\n');
-          const heading = lines[0].replace(/^####\s*/, '');
-          const rest = lines.slice(1).join('\n').trim();
+        if (trimmed.startsWith("#### ")) {
+          const lines = trimmed.split("\n");
+          const heading = lines[0].replace(/^####\s*/, "");
+          const rest = lines.slice(1).join("\n").trim();
           return (
             <div key={idx} className="space-y-2">
               <h4 className="text-base md:text-lg font-semibold font-serif text-slate-800 pt-2 pb-1">
                 {parseInlineFormatting(heading)}
               </h4>
               {rest && (
-                <p className="whitespace-pre-line leading-relaxed">
-                  {parseInlineFormatting(rest)}
-                </p>
+                <p className="whitespace-pre-line leading-relaxed">{parseInlineFormatting(rest)}</p>
               )}
             </div>
           );
         }
 
         // Handle blockquotes: starting with '>'
-        if (trimmed.startsWith('>')) {
-          const rawText = trimmed.replace(/^>\s*/, '');
+        if (trimmed.startsWith(">")) {
+          const rawText = trimmed.replace(/^>\s*/, "");
           return (
             <blockquote
               key={idx}
@@ -620,23 +661,37 @@ function RichTextRenderer({ content }: { content: string }) {
         }
 
         // Handle Markdown Tables
-        const lines = trimmed.split('\n');
-        const isTable = lines.length >= 3 && lines[0].includes('|') && lines[1].includes('---');
+        const lines = trimmed.split("\n");
+        const isTable = lines.length >= 3 && lines[0].includes("|") && lines[1].includes("---");
         if (isTable) {
           const headerLine = lines[0];
-          const headers = headerLine.split('|').map(c => c.trim()).filter((_, i, arr) => i !== 0 && i !== arr.length - 1);
+          const headers = headerLine
+            .split("|")
+            .map((c) => c.trim())
+            .filter((_, i, arr) => i !== 0 && i !== arr.length - 1);
           const bodyLines = lines.slice(2);
           const rows = bodyLines
-            .filter(l => l.trim().length > 0 && l.includes('|'))
-            .map(l => l.split('|').map(c => c.trim()).filter((_, i, arr) => i !== 0 && i !== arr.length - 1));
+            .filter((l) => l.trim().length > 0 && l.includes("|"))
+            .map((l) =>
+              l
+                .split("|")
+                .map((c) => c.trim())
+                .filter((_, i, arr) => i !== 0 && i !== arr.length - 1),
+            );
 
           return (
-            <div key={idx} className="overflow-x-auto my-6 border border-slate-200 rounded-2xl shadow-xs">
+            <div
+              key={idx}
+              className="overflow-x-auto my-6 border border-slate-200 rounded-2xl shadow-xs"
+            >
               <table className="w-full text-left text-xs md:text-sm border-collapse">
                 <thead className="bg-slate-100/90 text-slate-900 font-semibold border-b border-slate-200">
                   <tr>
                     {headers.map((h, hIdx) => (
-                      <th key={hIdx} className="py-3.5 px-4 text-left border-r border-slate-200 last:border-r-0 font-bold">
+                      <th
+                        key={hIdx}
+                        className="py-3.5 px-4 text-left border-r border-slate-200 last:border-r-0 font-bold"
+                      >
                         {parseInlineFormatting(h)}
                       </th>
                     ))}
@@ -644,9 +699,19 @@ function RichTextRenderer({ content }: { content: string }) {
                 </thead>
                 <tbody className="divide-y divide-slate-100 bg-white">
                   {rows.map((row, rIdx) => (
-                    <tr key={rIdx} className={rIdx % 2 === 1 ? "bg-slate-50/60 hover:bg-slate-100/40" : "hover:bg-slate-50/40"}>
+                    <tr
+                      key={rIdx}
+                      className={
+                        rIdx % 2 === 1
+                          ? "bg-slate-50/60 hover:bg-slate-100/40"
+                          : "hover:bg-slate-50/40"
+                      }
+                    >
                       {row.map((cell, cIdx) => (
-                        <td key={cIdx} className="py-3 px-4 border-r border-slate-100 last:border-r-0 text-slate-700 leading-relaxed">
+                        <td
+                          key={cIdx}
+                          className="py-3 px-4 border-r border-slate-100 last:border-r-0 text-slate-700 leading-relaxed"
+                        >
                           {parseInlineFormatting(cell)}
                         </td>
                       ))}
@@ -659,12 +724,12 @@ function RichTextRenderer({ content }: { content: string }) {
         }
 
         // Handle numbered lists: paragraph containing lines that start with '1. ', '2. ', etc.
-        const isNumberedList = lines.every(line => /^\d+\.\s/.test(line.trim()));
+        const isNumberedList = lines.every((line) => /^\d+\.\s/.test(line.trim()));
         if (isNumberedList && lines.length > 0) {
           return (
             <ol key={idx} className="list-decimal pl-5 space-y-2 my-4 text-muted-foreground">
               {lines.map((line, lineIdx) => {
-                const cleanLine = line.trim().replace(/^\d+\.\s*/, '');
+                const cleanLine = line.trim().replace(/^\d+\.\s*/, "");
                 return (
                   <li key={lineIdx} className="leading-relaxed">
                     {parseInlineFormatting(cleanLine)}
@@ -676,16 +741,16 @@ function RichTextRenderer({ content }: { content: string }) {
         }
 
         // Handle bullet lists: paragraph containing lines that start with '-' or '*'
-        const isList = lines.every(line => {
+        const isList = lines.every((line) => {
           const l = line.trim();
-          return l.startsWith('-') || l.startsWith('*');
+          return l.startsWith("-") || l.startsWith("*");
         });
 
         if (isList && lines.length > 0) {
           return (
             <ul key={idx} className="list-disc pl-5 space-y-2 my-4 text-muted-foreground">
               {lines.map((line, lineIdx) => {
-                const cleanLine = line.trim().replace(/^[-*]\s*/, '');
+                const cleanLine = line.trim().replace(/^[-*]\s*/, "");
                 return (
                   <li key={lineIdx} className="leading-relaxed">
                     {parseInlineFormatting(cleanLine)}
@@ -710,18 +775,18 @@ function RichTextRenderer({ content }: { content: string }) {
 function parseInlineFormatting(text: string) {
   const parts = text.split(/(\*\*.*?\*\*|\[.*?\]\(.*?\))/g);
   return parts.map((part, i) => {
-    if (part.startsWith('**') && part.endsWith('**')) {
+    if (part.startsWith("**") && part.endsWith("**")) {
       return (
         <strong key={i} className="font-semibold text-foreground">
           {part.slice(2, -2)}
         </strong>
       );
     }
-    if (part.startsWith('[') && part.includes('](') && part.endsWith(')')) {
-      const closeBracket = part.indexOf('](');
+    if (part.startsWith("[") && part.includes("](") && part.endsWith(")")) {
+      const closeBracket = part.indexOf("](");
       const label = part.slice(1, closeBracket);
       const url = part.slice(closeBracket + 2, -1);
-      if (url.startsWith('/')) {
+      if (url.startsWith("/")) {
         return (
           <Link
             key={i}

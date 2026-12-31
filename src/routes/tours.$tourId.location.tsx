@@ -61,7 +61,9 @@ function LocationPage() {
   const cached = tourStore.get(tourId);
   const [title, setTitle] = useState(() => cached?.tour?.name ?? "");
   const [cid, setCid] = useState(() => cached?.tour?.cid ?? "");
-  const [placeId, setPlaceId] = useState<string | null>(() => cached?.tour?.google_place_id ?? null);
+  const [placeId, setPlaceId] = useState<string | null>(
+    () => cached?.tour?.google_place_id ?? null,
+  );
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(() => {
     if (cached?.tour?.latitude != null && cached?.tour?.longitude != null) {
       return { lat: cached.tour.latitude, lng: cached.tour.longitude };
@@ -92,13 +94,15 @@ function LocationPage() {
         if (resolved.lat != null && resolved.lng != null) {
           setCoords({ lat: resolved.lat, lng: resolved.lng });
           setConfirmed(true);
-          toast.success(`Location confirmed: ${resolved.name || resolved.address || "Found on Google Maps"}`);
+          toast.success(
+            `Location confirmed: ${resolved.name || resolved.address || "Found on Google Maps"}`,
+          );
         }
       },
       (err: string) => {
         setResolving(false);
         toast.error(err);
-      }
+      },
     );
   };
 
@@ -110,7 +114,9 @@ function LocationPage() {
         .eq("id", tourId)
         .maybeSingle();
       if ((data as any)?.storage_cleared) {
-        toast.error("This tour's database images have been cleared. It is live on Google Street View and cannot be edited.");
+        toast.error(
+          "This tour's database images have been cleared. It is live on Google Street View and cannot be edited.",
+        );
         if (typeof window !== "undefined") {
           window.location.href = "/tours/";
         }
@@ -304,7 +310,12 @@ function LocationPage() {
                 onChange={(e) => {
                   const val = e.target.value;
                   setCid(val);
-                  if (val.trim().length >= 10 && (/^[0-9]+$/.test(val.trim()) || val.startsWith("ChIJ") || val.includes("google.com/maps"))) {
+                  if (
+                    val.trim().length >= 10 &&
+                    (/^[0-9]+$/.test(val.trim()) ||
+                      val.startsWith("ChIJ") ||
+                      val.includes("google.com/maps"))
+                  ) {
                     handleResolveLocation(val.trim());
                   }
                 }}

@@ -73,7 +73,7 @@ function CreateTour() {
       (errMsg: string) => {
         setResolving(false);
         console.warn(errMsg);
-      }
+      },
     );
   };
   const [placeDetails, setPlaceDetails] = useState<{
@@ -122,13 +122,18 @@ function CreateTour() {
         if (profRes.error) throw profRes.error;
         const prof = profRes.data;
         if (prof?.plan === "trial") {
-          const { data, error } = await supabase.from("tours").select("id")
-            .eq("user_id", userId).eq("status", "published");
+          const { data, error } = await supabase
+            .from("tours")
+            .select("id")
+            .eq("user_id", userId)
+            .eq("status", "published");
           if (error) throw error;
           const published = data?.length ?? 0;
           if ((prof.billing_cycle_tours_used ?? 0) < published) {
-            const result = await supabase.from("profiles")
-              .update({ billing_cycle_tours_used: published }).eq("id", userId);
+            const result = await supabase
+              .from("profiles")
+              .update({ billing_cycle_tours_used: published })
+              .eq("id", userId);
             if (!result.error) prof.billing_cycle_tours_used = published;
           }
         }
@@ -194,14 +199,17 @@ function CreateTour() {
       try {
         const service = new (window as any).google.maps.places.AutocompleteService();
         service.getPlacePredictions({ input: query }, (results: any[], status: any) => {
-          if (status === (window as any).google?.maps?.places?.PlacesServiceStatus?.OK && results?.length) {
+          if (
+            status === (window as any).google?.maps?.places?.PlacesServiceStatus?.OK &&
+            results?.length
+          ) {
             setPredictions(
               results.slice(0, 5).map((r) => ({
                 place_id: r.place_id,
                 description: r.description,
                 main_text: r.structured_formatting?.main_text || r.description,
                 secondary_text: r.structured_formatting?.secondary_text || "",
-              }))
+              })),
             );
             setShowPredictions(true);
           } else {
@@ -215,7 +223,11 @@ function CreateTour() {
     }
   };
 
-  const handleSelectPrediction = (item: { place_id: string; description: string; main_text: string }) => {
+  const handleSelectPrediction = (item: {
+    place_id: string;
+    description: string;
+    main_text: string;
+  }) => {
     setShowPredictions(false);
     setTourInput(item.main_text || item.description);
     setResolving(true);
@@ -248,7 +260,7 @@ function CreateTour() {
               return;
             }
             handleResolveInput(item.place_id);
-          }
+          },
         );
         return;
       } catch (e) {
@@ -262,7 +274,7 @@ function CreateTour() {
     if (step === 3) {
       (window as any).gm_authFailure = () => {
         toast.error(
-          "Google Maps API Authentication Failed. Please verify Places API is enabled and HTTP Referrers permit panopublish.com in Google Cloud Console."
+          "Google Maps API Authentication Failed. Please verify Places API is enabled and HTTP Referrers permit panopublish.com in Google Cloud Console.",
         );
       };
 
@@ -311,7 +323,7 @@ function CreateTour() {
   const handleActionSelected = (actionType: "gmaps" | "custom") => {
     if (actionType === "custom" && !canCreateCustomTour) {
       toast.error(
-        "Custom Tours are only available on Pro and Agency plans. Please upgrade your subscription."
+        "Custom Tours are only available on Pro and Agency plans. Please upgrade your subscription.",
       );
       return;
     }
@@ -379,14 +391,19 @@ function CreateTour() {
     const isTrialExpired =
       isTrialUser &&
       ((profile?.trial_ends_at && new Date(profile.trial_ends_at).getTime() < Date.now()) ||
-        (profile?.created_at && Date.now() - new Date(profile.created_at).getTime() > 7 * 86400000));
+        (profile?.created_at &&
+          Date.now() - new Date(profile.created_at).getTime() > 7 * 86400000));
     const isPaidPlanExpired =
       !isTrialUser &&
       !!profile?.trial_ends_at &&
       new Date(profile.trial_ends_at).getTime() < Date.now();
     const isPlanExpired = isTrialExpired || isPaidPlanExpired;
 
-    const totalLimit = isAdmin ? 9999 : isPlanExpired ? 0 : (planLimits[profile?.plan ?? "trial"] ?? 1);
+    const totalLimit = isAdmin
+      ? 9999
+      : isPlanExpired
+        ? 0
+        : (planLimits[profile?.plan ?? "trial"] ?? 1);
     const totalAllowance = isPlanExpired ? 0 : Math.max(profile?.credits ?? 0, totalLimit);
     const usedPublished = profile?.billing_cycle_tours_used ?? 0;
     const remainingCredits = isAdmin ? 9999 : Math.max(0, totalAllowance - usedPublished);
@@ -397,7 +414,7 @@ function CreateTour() {
           ? isTrialUser
             ? "Your 7-day free trial has expired. Please upgrade to a paid plan in Settings to create and publish tours."
             : "Your 30-day subscription billing cycle has expired. Please renew your plan in Settings to create and publish tours."
-          : `You have 0 credits remaining on your ${profile?.plan || "trial"} plan. Please upgrade your subscription to a paid plan in Settings to create and publish more tours.`
+          : `You have 0 credits remaining on your ${profile?.plan || "trial"} plan. Please upgrade your subscription to a paid plan in Settings to create and publish more tours.`,
       );
       setSaving(false);
       return;
@@ -405,7 +422,9 @@ function CreateTour() {
 
     if (type === "custom") {
       if (!canCreateCustomTour) {
-        toast.error("Custom Tours are only available on Pro and Agency plans. Please upgrade in Settings.");
+        toast.error(
+          "Custom Tours are only available on Pro and Agency plans. Please upgrade in Settings.",
+        );
         setSaving(false);
         return;
       }
@@ -482,11 +501,9 @@ function CreateTour() {
   };
 
   const isAdmin =
-    user?.email === "vista360gtp@gmail.com" ||
-    user?.email === "er.prashantyadav37@gmail.com";
+    user?.email === "vista360gtp@gmail.com" || user?.email === "er.prashantyadav37@gmail.com";
 
-  const canCreateCustomTour =
-    isAdmin || profile?.plan === "pro" || profile?.plan === "agency";
+  const canCreateCustomTour = isAdmin || profile?.plan === "pro" || profile?.plan === "agency";
 
   const planLimits: Record<string, number> = {
     trial: 1,
@@ -546,7 +563,8 @@ function CreateTour() {
                 <span className="capitalize font-bold text-slate-700">
                   {profile?.plan ?? "trial"}
                 </span>{" "}
-                plan. Upgrade your subscription to a paid plan to get more credits and unlock advanced features.
+                plan. Upgrade your subscription to a paid plan to get more credits and unlock
+                advanced features.
               </p>
               <p className="text-xs text-slate-400">
                 Deleted tours still count toward your billing cycle quota.
@@ -616,14 +634,16 @@ function CreateTour() {
                       disabled
                       onClick={() =>
                         toast.error(
-                          "Custom Tours require a Pro or Agency subscription. Please upgrade in Settings."
+                          "Custom Tours require a Pro or Agency subscription. Please upgrade in Settings.",
                         )
                       }
                       className="w-full flex items-center justify-between bg-slate-100 border border-slate-200 text-slate-400 px-6 py-4 rounded-full text-lg font-medium cursor-not-allowed transition-all opacity-80"
                     >
                       <div className="flex items-center gap-4">
                         <Wand2 className="h-6 w-6 text-slate-400" />
-                        <span className="line-through decoration-slate-300">Create a custom tour</span>
+                        <span className="line-through decoration-slate-300">
+                          Create a custom tour
+                        </span>
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-700 px-2.5 py-1 rounded-full border border-amber-200">
@@ -800,7 +820,8 @@ function CreateTour() {
           {step === 3 && type !== "custom" && (
             <div className="max-w-3xl mx-auto text-center animate-in fade-in zoom-in-95 duration-200">
               <p className="text-gray-600 mb-8 font-medium">
-                To get started, find your place page by CID, business name, address, Place ID, or Google Maps URL.
+                To get started, find your place page by CID, business name, address, Place ID, or
+                Google Maps URL.
               </p>
 
               <div className="flex border rounded-lg border-gray-300 overflow-hidden mb-6 bg-white shadow-sm focus-within:ring-2 focus-within:ring-[#0277bd]/50 focus-within:border-[#0277bd]">
@@ -914,7 +935,9 @@ function CreateTour() {
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                        <span className="font-bold text-emerald-900 text-base">{placeDetails.name}</span>
+                        <span className="font-bold text-emerald-900 text-base">
+                          {placeDetails.name}
+                        </span>
                         <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 bg-emerald-200/60 text-emerald-800 rounded-full">
                           Location Confirmed
                         </span>
@@ -922,7 +945,7 @@ function CreateTour() {
                       {placeDetails.address && (
                         <p className="text-xs text-emerald-700 pl-4">{placeDetails.address}</p>
                       )}
-                      {(placeDetails.lat != null && placeDetails.lng != null) && (
+                      {placeDetails.lat != null && placeDetails.lng != null && (
                         <p className="text-[11px] font-mono text-emerald-600 pl-4">
                           Coordinates: {placeDetails.lat.toFixed(6)}, {placeDetails.lng.toFixed(6)}
                           {placeDetails.place_id && ` | Place ID: ${placeDetails.place_id}`}

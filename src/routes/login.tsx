@@ -108,15 +108,16 @@ function Login() {
   };
   const otpCode = otp.join("");
 
-
-
   // ── Forgot password – send OTP ────────────────────────────────────────────
   const submitForgotEmail = async (e: React.FormEvent) => {
     e.preventDefault();
     setSendingReset(true);
     const res = await customResetPasswordRequest({ data: { email: resetEmail.trim() } });
     setSendingReset(false);
-    if (res?.error) { toast.error(res.error.message); return; }
+    if (res?.error) {
+      toast.error(res.error.message);
+      return;
+    }
     setPendingUserId((res.data as any)?.userId || "");
     setPendingEmail(resetEmail.trim());
     startResendCountdown();
@@ -128,11 +129,17 @@ function Login() {
   // ── Forgot password – verify OTP ──────────────────────────────────────────
   const submitForgotOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (otpCode.length !== 6) { toast.error("Please enter all 6 digits"); return; }
+    if (otpCode.length !== 6) {
+      toast.error("Please enter all 6 digits");
+      return;
+    }
     setVerifyingOtp(true);
     const res = await customVerifyResetCode({ data: { userId: pendingUserId, code: otpCode } });
     setVerifyingOtp(false);
-    if (res?.error) { toast.error(res.error.message); return; }
+    if (res?.error) {
+      toast.error(res.error.message);
+      return;
+    }
     setResetToken((res.data as any)?.resetToken || "");
     setStep("forgot-newpass");
   };
@@ -142,7 +149,10 @@ function Login() {
     setResendingCode(true);
     const res = await customResetPasswordRequest({ data: { email: pendingEmail } });
     setResendingCode(false);
-    if (res?.error) { toast.error(res.error.message); return; }
+    if (res?.error) {
+      toast.error(res.error.message);
+      return;
+    }
     toast.success("New reset code sent.");
     startResendCountdown();
     setOtp(["", "", "", "", "", ""]);
@@ -152,18 +162,27 @@ function Login() {
   // ── Forgot password – set new password ───────────────────────────────────
   const submitNewPassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (newPassword !== confirmNewPassword) { toast.error("Passwords do not match"); return; }
-    if (newPassword.length < 8) { toast.error("Password must be at least 8 characters"); return; }
+    if (newPassword !== confirmNewPassword) {
+      toast.error("Passwords do not match");
+      return;
+    }
+    if (newPassword.length < 8) {
+      toast.error("Password must be at least 8 characters");
+      return;
+    }
     setSavingPassword(true);
     const res = await customUpdatePassword({ data: { token: resetToken, password: newPassword } });
     setSavingPassword(false);
-    if (res?.error) { toast.error(res.error.message); return; }
+    if (res?.error) {
+      toast.error(res.error.message);
+      return;
+    }
     toast.success("Password updated! Please sign in.");
     setStep("login");
-    setNewPassword(""); setConfirmNewPassword(""); setResetToken("");
+    setNewPassword("");
+    setConfirmNewPassword("");
+    setResetToken("");
   };
-
-
 
   // ─── Layout ───────────────────────────────────────────────────────────────
   return (
@@ -185,14 +204,15 @@ function Login() {
         </Link>
         <div>
           <h2 className="text-3xl font-bold font-serif">Welcome back.</h2>
-          <p className="mt-2 opacity-90">Manage your 360° Google Street View tours from one dashboard.</p>
+          <p className="mt-2 opacity-90">
+            Manage your 360° Google Street View tours from one dashboard.
+          </p>
         </div>
         <div className="text-xs opacity-75">Made with ❤️ in India</div>
       </div>
 
       {/* Right panel */}
       <div className="flex items-center justify-center p-6">
-
         {/* ── SIGN IN ───────────────────────────────────────────────────── */}
         {step === "login" && (
           <form onSubmit={submit} className="w-full max-w-sm space-y-5">
@@ -200,7 +220,9 @@ function Login() {
               <h1 className="text-2xl font-semibold">Sign in to PanoPublish</h1>
               <p className="text-sm text-muted-foreground mt-1">
                 New here?{" "}
-                <Link to="/signup/" className="text-primary font-medium hover:underline">Create an account</Link>
+                <Link to="/signup/" className="text-primary font-medium hover:underline">
+                  Create an account
+                </Link>
               </p>
             </div>
 
@@ -266,7 +288,6 @@ function Login() {
           </form>
         )}
 
-
         {/* ── FORGOT PASSWORD – STEP 1: Enter email ────────────────────── */}
         {step === "forgot-email" && (
           <form onSubmit={submitForgotEmail} className="w-full max-w-sm space-y-5">
@@ -299,7 +320,11 @@ function Login() {
               {sendingReset ? "Sending code…" : "Send Reset Code"}
             </Button>
             <div className="text-center">
-              <button type="button" onClick={() => setStep("login")} className="text-sm text-muted-foreground hover:text-foreground font-semibold focus:outline-none">
+              <button
+                type="button"
+                onClick={() => setStep("login")}
+                className="text-sm text-muted-foreground hover:text-foreground font-semibold focus:outline-none"
+              >
                 ← Back to Sign In
               </button>
             </div>
@@ -322,7 +347,9 @@ function Login() {
               {otp.map((digit, idx) => (
                 <input
                   key={idx}
-                  ref={(el) => { otpRefs.current[idx] = el; }}
+                  ref={(el) => {
+                    otpRefs.current[idx] = el;
+                  }}
                   type="text"
                   inputMode="numeric"
                   maxLength={1}
@@ -340,10 +367,12 @@ function Login() {
             >
               {verifyingOtp ? "Verifying…" : "Verify Code"}
             </Button>
-            
+
             <div className="text-center">
               {resendCountdown > 0 ? (
-                <p className="text-xs text-muted-foreground">Resend code in <strong>{resendCountdown}s</strong></p>
+                <p className="text-xs text-muted-foreground">
+                  Resend code in <strong>{resendCountdown}s</strong>
+                </p>
               ) : (
                 <button
                   type="button"
@@ -356,7 +385,11 @@ function Login() {
               )}
             </div>
             <div className="text-center">
-              <button type="button" onClick={() => setStep("forgot-email")} className="text-xs text-muted-foreground hover:text-foreground font-medium focus:outline-none">
+              <button
+                type="button"
+                onClick={() => setStep("forgot-email")}
+                className="text-xs text-muted-foreground hover:text-foreground font-medium focus:outline-none"
+              >
                 ← Try different email
               </button>
             </div>
@@ -371,7 +404,9 @@ function Login() {
                 <Check className="h-7 w-7 text-green-600" />
               </div>
               <h1 className="text-2xl font-semibold">Set new password</h1>
-              <p className="text-sm text-muted-foreground">Choose a strong password for your account.</p>
+              <p className="text-sm text-muted-foreground">
+                Choose a strong password for your account.
+              </p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="new-password">New Password</Label>
@@ -418,7 +453,6 @@ function Login() {
             </Button>
           </form>
         )}
-
       </div>
     </div>
   );

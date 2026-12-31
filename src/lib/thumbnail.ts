@@ -7,14 +7,20 @@
  * to avoid allocating ~130MB+ uncompressed 8K RGBA buffers in RAM.
  */
 
-export async function getImageHeaderDimensions(fileOrBlob: Blob): Promise<{ width: number; height: number } | null> {
+export async function getImageHeaderDimensions(
+  fileOrBlob: Blob,
+): Promise<{ width: number; height: number } | null> {
   try {
     const headerSlice = fileOrBlob.slice(0, 65536);
     const buffer = await headerSlice.arrayBuffer();
     const view = new DataView(buffer);
 
     // 1. Check PNG: 89 50 4E 47 0D 0A 1A 0A
-    if (view.byteLength >= 24 && view.getUint32(0) === 0x89504e47 && view.getUint32(4) === 0x0d0a1a0a) {
+    if (
+      view.byteLength >= 24 &&
+      view.getUint32(0) === 0x89504e47 &&
+      view.getUint32(4) === 0x0d0a1a0a
+    ) {
       return {
         width: view.getUint32(16),
         height: view.getUint32(20),
@@ -43,7 +49,11 @@ export async function getImageHeaderDimensions(fileOrBlob: Blob): Promise<{ widt
     }
 
     // 3. Check WebP: RIFF ... WEBP
-    if (view.byteLength >= 30 && view.getUint32(0) === 0x52494646 && view.getUint32(8) === 0x57454250) {
+    if (
+      view.byteLength >= 30 &&
+      view.getUint32(0) === 0x52494646 &&
+      view.getUint32(8) === 0x57454250
+    ) {
       if (view.getUint32(12) === 0x56503858) {
         const width = 1 + view.getUint16(24, true) + ((view.getUint8(26) & 0xff) << 16);
         const height = 1 + view.getUint16(27, true) + ((view.getUint8(29) & 0xff) << 16);
@@ -60,7 +70,7 @@ export async function createPanoramaThumbnailBlob(
   fileOrBlob: File | Blob,
   targetWidth = 360,
   targetHeight = 180,
-  quality = 0.7
+  quality = 0.7,
 ): Promise<Blob> {
   const headerDims = await getImageHeaderDimensions(fileOrBlob);
   let finalWidth = targetWidth;
@@ -104,7 +114,10 @@ export async function createPanoramaThumbnailBlob(
               height: finalHeight,
             });
 
-      const ctx = canvas.getContext("2d") as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
+      const ctx = canvas.getContext("2d") as
+        | CanvasRenderingContext2D
+        | OffscreenCanvasRenderingContext2D
+        | null;
       if (ctx) {
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "medium";
@@ -128,7 +141,7 @@ export async function createPanoramaThumbnailBlob(
             (canvas as HTMLCanvasElement).toBlob(
               (blob) => (blob ? resolve(blob) : reject(new Error("Canvas export failed"))),
               "image/webp",
-              quality
+              quality,
             );
           });
         }
@@ -169,12 +182,12 @@ export async function createPanoramaThumbnailBlob(
                 else reject(new Error("Thumbnail blob generation failed"));
               },
               "image/jpeg",
-              quality
+              quality,
             );
           }
         },
         "image/webp",
-        quality
+        quality,
       );
     };
 

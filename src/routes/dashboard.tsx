@@ -38,12 +38,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { SEO } from "@/components/SEO";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/dashboard")({
@@ -108,7 +103,9 @@ function Dashboard() {
       const [p, c, t, token, photosCountRes] = await Promise.all([
         supabase
           .from("profiles")
-          .select("plan,onboarding_dismissed,billing_cycle_tours_used,credits,trial_ends_at,created_at")
+          .select(
+            "plan,onboarding_dismissed,billing_cycle_tours_used,credits,trial_ends_at,created_at",
+          )
           .eq("id", user.id)
           .maybeSingle(),
         supabase
@@ -117,7 +114,9 @@ function Dashboard() {
           .eq("user_id", user.id),
         supabase
           .from("tours")
-          .select("id,name,status,type,created_at,cid,google_place_id,storage_cleared,first_published_photo_url,client:clients(name)")
+          .select(
+            "id,name,status,type,created_at,cid,google_place_id,storage_cleared,first_published_photo_url,client:clients(name)",
+          )
           .eq("user_id", user.id)
           .order("created_at", { ascending: false }),
         supabase.from("google_tokens").select("id").eq("user_id", user.id).maybeSingle(),
@@ -174,7 +173,7 @@ function Dashboard() {
         new Set([
           ...tours.slice(0, 8).map((tour) => tour.id),
           ...tours.filter((tour) => tour.status === "processing").map((tour) => tour.id),
-        ])
+        ]),
       );
 
       let targetPhotos: any[] = [];
@@ -207,7 +206,7 @@ function Dashboard() {
           if (newStatus !== tour.status) {
             tour.status = newStatus;
             statusUpdates.push(
-              supabase.from("tours").update({ status: newStatus }).eq("id", tour.id)
+              supabase.from("tours").update({ status: newStatus }).eq("id", tour.id),
             );
           }
         }
@@ -222,16 +221,21 @@ function Dashboard() {
       const uploadedCount = photosCountRes.count ?? 0;
 
       const allDone = clientsCount > 0 && toursCount > 0 && uploadedCount > 0 && publishedCount > 0;
-      
+
       if (allDone && userProfile && !userProfile.onboarding_dismissed) {
         await supabase.from("profiles").update({ onboarding_dismissed: true }).eq("id", user.id);
         userProfile.onboarding_dismissed = true;
       }
 
       // Only reconcile trial usage. Paid allowances and usage come from the profile.
-      if (userProfile?.plan === "trial" && (userProfile.billing_cycle_tours_used ?? 0) < publishedCount) {
-        const { error } = await supabase.from("profiles")
-          .update({ billing_cycle_tours_used: publishedCount }).eq("id", user.id);
+      if (
+        userProfile?.plan === "trial" &&
+        (userProfile.billing_cycle_tours_used ?? 0) < publishedCount
+      ) {
+        const { error } = await supabase
+          .from("profiles")
+          .update({ billing_cycle_tours_used: publishedCount })
+          .eq("id", user.id);
         if (!error) setProfile({ ...userProfile, billing_cycle_tours_used: publishedCount });
       }
 
@@ -286,7 +290,7 @@ function Dashboard() {
         throw new Error("Missing Google Client ID in environment variables.");
       }
       const scope = encodeURIComponent(
-        "https://www.googleapis.com/auth/streetviewpublish https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile"
+        "https://www.googleapis.com/auth/streetviewpublish https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile",
       );
       const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=${scope}&access_type=offline&prompt=select_account%20consent&include_granted_scopes=true`;
 
@@ -299,8 +303,7 @@ function Dashboard() {
   };
 
   const isAdmin =
-    user?.email === "vista360gtp@gmail.com" ||
-    user?.email === "er.prashantyadav37@gmail.com";
+    user?.email === "vista360gtp@gmail.com" || user?.email === "er.prashantyadav37@gmail.com";
   const isTrialUser = (profile?.plan ?? "trial") === "trial";
   const isTrialExpired =
     isTrialUser &&
@@ -331,10 +334,7 @@ function Dashboard() {
   const userName = user?.email ? user.email.split("@")[0] : "Creator";
 
   return (
-    <AppShell
-      title={`Welcome, ${userName}`}
-      breadcrumbs={[{ label: "Dashboard" }]}
-    >
+    <AppShell title={`Welcome, ${userName}`} breadcrumbs={[{ label: "Dashboard" }]}>
       <SEO
         title="Dashboard"
         description="Manage your 360° virtual tours and publishing workflow."
@@ -350,7 +350,10 @@ function Dashboard() {
                 <span>Welcome back, {userName}</span>
                 <span className="text-xl">✨</span>
               </h1>
-              <Badge variant="outline" className="capitalize font-semibold border-primary/30 text-primary bg-primary/5">
+              <Badge
+                variant="outline"
+                className="capitalize font-semibold border-primary/30 text-primary bg-primary/5"
+              >
                 {profile?.plan ?? "Trial"} Plan
               </Badge>
               {isGoogleConnected ? (
@@ -370,7 +373,8 @@ function Dashboard() {
               )}
             </div>
             <p className="text-xs md:text-sm text-muted-foreground">
-              Create, stitch, and publish 360° virtual tours to Google Street View and custom web portfolios.
+              Create, stitch, and publish 360° virtual tours to Google Street View and custom web
+              portfolios.
             </p>
           </div>
 
@@ -470,12 +474,16 @@ function Dashboard() {
                 <h2 className="text-base md:text-lg font-bold text-foreground">
                   PanoPublish Masterclass & Tutorial
                 </h2>
-                <Badge variant="secondary" className="text-[11px] font-semibold text-primary bg-primary/10 hover:bg-primary/15 border-0">
+                <Badge
+                  variant="secondary"
+                  className="text-[11px] font-semibold text-primary bg-primary/10 hover:bg-primary/15 border-0"
+                >
                   Video Guide
                 </Badge>
               </div>
               <p className="text-xs text-muted-foreground">
-                Learn how to upload 360° panoramas, connect navigation lines, and publish to Google Maps in under 4 minutes.
+                Learn how to upload 360° panoramas, connect navigation lines, and publish to Google
+                Maps in under 4 minutes.
               </p>
             </div>
           </div>
@@ -538,8 +546,12 @@ function Dashboard() {
                     1
                   </div>
                   <div className="text-xs">
-                    <strong className="text-foreground block font-semibold">Authorize Google Account</strong>
-                    <span className="text-muted-foreground">Grant secure 1-click Street View Publish API access.</span>
+                    <strong className="text-foreground block font-semibold">
+                      Authorize Google Account
+                    </strong>
+                    <span className="text-muted-foreground">
+                      Grant secure 1-click Street View Publish API access.
+                    </span>
                   </div>
                 </div>
 
@@ -548,8 +560,12 @@ function Dashboard() {
                     2
                   </div>
                   <div className="text-xs">
-                    <strong className="text-foreground block font-semibold">Upload 360° Panoramas</strong>
-                    <span className="text-muted-foreground">Stitched equirectangular photos with automatic GPS detection.</span>
+                    <strong className="text-foreground block font-semibold">
+                      Upload 360° Panoramas
+                    </strong>
+                    <span className="text-muted-foreground">
+                      Stitched equirectangular photos with automatic GPS detection.
+                    </span>
                   </div>
                 </div>
 
@@ -558,8 +574,12 @@ function Dashboard() {
                     3
                   </div>
                   <div className="text-xs">
-                    <strong className="text-foreground block font-semibold">Connect Blue Lines</strong>
-                    <span className="text-muted-foreground">Position nodes & verify walking transitions between scenes.</span>
+                    <strong className="text-foreground block font-semibold">
+                      Connect Blue Lines
+                    </strong>
+                    <span className="text-muted-foreground">
+                      Position nodes & verify walking transitions between scenes.
+                    </span>
                   </div>
                 </div>
 
@@ -568,14 +588,21 @@ function Dashboard() {
                     4
                   </div>
                   <div className="text-xs">
-                    <strong className="text-foreground block font-semibold">1-Click Publish to Google Maps</strong>
-                    <span className="text-muted-foreground">Instantly queue your tour. Google processes imagery in 24–48h.</span>
+                    <strong className="text-foreground block font-semibold">
+                      1-Click Publish to Google Maps
+                    </strong>
+                    <span className="text-muted-foreground">
+                      Instantly queue your tour. Google processes imagery in 24–48h.
+                    </span>
                   </div>
                 </div>
               </div>
 
               <div className="pt-2 flex flex-wrap items-center gap-2 text-xs">
-                <Link to="/tours/new/" className="font-semibold text-primary hover:underline flex items-center gap-1">
+                <Link
+                  to="/tours/new/"
+                  className="font-semibold text-primary hover:underline flex items-center gap-1"
+                >
                   <span>Start Publishing Now</span>
                   <ArrowRight className="h-3 w-3" />
                 </Link>
@@ -606,7 +633,9 @@ function Dashboard() {
                   <Zap className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-foreground text-sm md:text-base">Subscription & Tour Quota</h3>
+                  <h3 className="font-bold text-foreground text-sm md:text-base">
+                    Subscription & Tour Quota
+                  </h3>
                   <p className="text-xs text-muted-foreground">Monthly tour publishing allowance</p>
                 </div>
               </div>
@@ -639,15 +668,22 @@ function Dashboard() {
                 <span className="text-emerald-600 font-semibold">Unlimited Admin Access</span>
               ) : remainingCredits > 0 ? (
                 <span>
-                  <strong className="text-foreground">{remainingCredits}</strong> tour credit{remainingCredits > 1 ? "s" : ""} remaining in cycle
+                  <strong className="text-foreground">{remainingCredits}</strong> tour credit
+                  {remainingCredits > 1 ? "s" : ""} remaining in cycle
                 </span>
               ) : (
-                <span className="text-amber-600 font-semibold">Quota exhausted — upgrade to publish more</span>
+                <span className="text-amber-600 font-semibold">
+                  Quota exhausted — upgrade to publish more
+                </span>
               )}
             </div>
 
             <Link to="/settings/" search={{ tab: "billing" } as any}>
-              <Button size="sm" variant="outline" className="h-8 text-xs font-semibold hover:border-primary">
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-8 text-xs font-semibold hover:border-primary"
+              >
                 Manage Billing & Upgrades
               </Button>
             </Link>
@@ -708,7 +744,9 @@ function Dashboard() {
                   <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-blue-600 transition-colors" />
                 </div>
                 <span className="text-xs font-bold text-foreground">Add Client</span>
-                <span className="text-[11px] text-muted-foreground truncate">Portfolio organizer</span>
+                <span className="text-[11px] text-muted-foreground truncate">
+                  Portfolio organizer
+                </span>
               </Link>
 
               <Link
@@ -730,7 +768,10 @@ function Dashboard() {
           </div>
 
           <div className="pt-2 text-center">
-            <Link to="/faq/" className="text-xs text-muted-foreground hover:text-primary transition-colors flex items-center justify-center gap-1">
+            <Link
+              to="/faq/"
+              className="text-xs text-muted-foreground hover:text-primary transition-colors flex items-center justify-center gap-1"
+            >
               <HelpCircle className="h-3 w-3" />
               <span>Need help? Read FAQs & Documentation</span>
             </Link>
@@ -747,7 +788,10 @@ function Dashboard() {
               {recentTours.length} Latest
             </Badge>
           </div>
-          <Link to="/tours/" className="text-xs font-semibold text-primary hover:underline flex items-center gap-1">
+          <Link
+            to="/tours/"
+            className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
+          >
             <span>View All Tours</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
@@ -780,8 +824,8 @@ function Dashboard() {
                 (tour.cid
                   ? `https://www.google.com/maps?cid=${tour.cid}`
                   : tour.google_place_id
-                  ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(tour.name)}&query_place_id=${tour.google_place_id}`
-                  : null);
+                    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(tour.name)}&query_place_id=${tour.google_place_id}`
+                    : null);
 
               return (
                 <div
@@ -798,7 +842,9 @@ function Dashboard() {
                     {isCleared ? (
                       <div className="w-full h-full flex flex-col items-center justify-center bg-slate-200/90 text-slate-500 p-4 text-center">
                         <Map className="h-7 w-7 text-slate-400 mb-1" />
-                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">Street View Only</span>
+                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
+                          Street View Only
+                        </span>
                       </div>
                     ) : thumbUrl ? (
                       <img
@@ -810,7 +856,9 @@ function Dashboard() {
                     ) : (
                       <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 to-slate-800 text-slate-400 p-4 text-center">
                         <Compass className="h-8 w-8 text-primary/60 mb-1 animate-pulse" />
-                        <span className="text-[11px] font-medium text-slate-400">360° Virtual Tour</span>
+                        <span className="text-[11px] font-medium text-slate-400">
+                          360° Virtual Tour
+                        </span>
                       </div>
                     )}
 
@@ -842,7 +890,11 @@ function Dashboard() {
                     {/* Tour Type Badge */}
                     <div className="absolute top-2.5 right-2.5">
                       <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-black/60 text-white backdrop-blur-xs">
-                        {isCleared ? "DB Cleared" : tour.type === "custom" ? "Custom 360" : "Street View"}
+                        {isCleared
+                          ? "DB Cleared"
+                          : tour.type === "custom"
+                            ? "Custom 360"
+                            : "Street View"}
                       </span>
                     </div>
                   </div>
@@ -852,7 +904,9 @@ function Dashboard() {
                     <div>
                       <h3
                         className={`font-bold text-sm truncate ${
-                          isCleared ? "text-slate-600" : "text-foreground group-hover:text-primary transition-colors"
+                          isCleared
+                            ? "text-slate-600"
+                            : "text-foreground group-hover:text-primary transition-colors"
                         }`}
                         title={isCleared ? clearedHoverNote : tour.name}
                       >
@@ -870,7 +924,12 @@ function Dashboard() {
 
                     <div className="mt-4 pt-3 border-t border-border/50 flex items-center justify-between gap-2">
                       <span className="text-[11px] text-muted-foreground">
-                        {tour.created_at ? new Date(tour.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : ""}
+                        {tour.created_at
+                          ? new Date(tour.created_at).toLocaleDateString("en-US", {
+                              month: "short",
+                              day: "numeric",
+                            })
+                          : ""}
                       </span>
 
                       <div className="flex items-center gap-1.5">
@@ -888,7 +947,12 @@ function Dashboard() {
                                 <span className="text-[11px] font-semibold">Maps</span>
                               </a>
                             )}
-                            <Button size="sm" variant="outline" disabled className="h-7 text-xs font-semibold px-2.5 bg-slate-100 text-slate-400 cursor-not-allowed">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled
+                              className="h-7 text-xs font-semibold px-2.5 bg-slate-100 text-slate-400 cursor-not-allowed"
+                            >
                               <Lock className="h-3 w-3 mr-1" /> Cleared
                             </Button>
                           </>
@@ -906,7 +970,11 @@ function Dashboard() {
                               </a>
                             )}
                             <Link to="/tours/$tourId/" params={{ tourId: tour.id }}>
-                              <Button size="sm" variant="outline" className="h-7 text-xs font-semibold px-2.5">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-7 text-xs font-semibold px-2.5"
+                              >
                                 Edit Tour
                               </Button>
                             </Link>
@@ -927,7 +995,8 @@ function Dashboard() {
             </div>
             <h3 className="text-base font-bold text-foreground">No virtual tours created yet</h3>
             <p className="text-xs text-muted-foreground max-w-sm mt-1 mb-5">
-              Upload your 360° panoramas, link walking transitions, and publish directly to Google Maps with high-speed indexing.
+              Upload your 360° panoramas, link walking transitions, and publish directly to Google
+              Maps with high-speed indexing.
             </p>
             <Link to="/tours/new/">
               <Button className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-sm">
@@ -962,7 +1031,9 @@ function Dashboard() {
               <div
                 key={s.label}
                 className={`p-3 rounded-xl border text-xs flex items-center justify-between gap-2 ${
-                  s.done ? "bg-muted/30 border-border/40 text-muted-foreground" : "bg-card border-border/80 text-foreground"
+                  s.done
+                    ? "bg-muted/30 border-border/40 text-muted-foreground"
+                    : "bg-card border-border/80 text-foreground"
                 }`}
               >
                 <div className="flex items-center gap-2">
@@ -976,7 +1047,10 @@ function Dashboard() {
                   <span className={s.done ? "line-through" : "font-medium"}>{s.label}</span>
                 </div>
                 {!s.done && (
-                  <Link to={s.to} className="text-[11px] text-primary font-bold hover:underline shrink-0">
+                  <Link
+                    to={s.to}
+                    className="text-[11px] text-primary font-bold hover:underline shrink-0"
+                  >
                     Start
                   </Link>
                 )}
@@ -1012,11 +1086,18 @@ function Dashboard() {
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
             <div className="flex items-center gap-2">
-              <span className="font-medium text-foreground">Official 4-minute tutorial walkthrough</span>
+              <span className="font-medium text-foreground">
+                Official 4-minute tutorial walkthrough
+              </span>
               <span>•</span>
               <span>Google Street View Publish API & Custom Web Tours</span>
             </div>
-            <Button size="sm" variant="outline" onClick={() => setShowVideoModal(false)} className="cursor-pointer">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setShowVideoModal(false)}
+              className="cursor-pointer"
+            >
               Close Player
             </Button>
           </div>
@@ -1420,18 +1501,24 @@ function Stat({
     <div className="rounded-2xl border border-border/80 bg-card p-4 md:p-5 shadow-xs hover:shadow-md hover:border-primary/40 transition-all duration-200 flex flex-col justify-between h-full group">
       <div>
         <div className="flex items-center justify-between mb-3">
-          <div className={`h-10 w-10 rounded-xl flex items-center justify-center shadow-inner transition-transform group-hover:scale-105 ${accentCls}`}>
+          <div
+            className={`h-10 w-10 rounded-xl flex items-center justify-center shadow-inner transition-transform group-hover:scale-105 ${accentCls}`}
+          >
             <Icon className="h-5 w-5" />
           </div>
           {linkTo && (
             <ArrowUpRight className="h-4 w-4 text-muted-foreground/50 group-hover:text-primary transition-colors" />
           )}
         </div>
-        <div className="text-xs font-semibold text-muted-foreground tracking-wide uppercase">{label}</div>
+        <div className="text-xs font-semibold text-muted-foreground tracking-wide uppercase">
+          {label}
+        </div>
         {value === undefined ? (
           <Skeleton className="h-8 w-16 mt-1" />
         ) : (
-          <div className="text-2xl md:text-3xl font-extrabold text-foreground mt-0.5 tracking-tight">{value}</div>
+          <div className="text-2xl md:text-3xl font-extrabold text-foreground mt-0.5 tracking-tight">
+            {value}
+          </div>
         )}
       </div>
       {sublabel && (
@@ -1443,9 +1530,12 @@ function Stat({
   );
 
   if (linkTo) {
-    return <Link to={linkTo} className="block h-full">{content}</Link>;
+    return (
+      <Link to={linkTo} className="block h-full">
+        {content}
+      </Link>
+    );
   }
 
   return content;
 }
-

@@ -44,35 +44,54 @@ export function TourStepsNav({
   }
 
   const cachedType =
-    typeof window !== "undefined" && tourId
-      ? sessionStorage.getItem(`tour_type_${tourId}`)
-      : null;
+    typeof window !== "undefined" && tourId ? sessionStorage.getItem(`tour_type_${tourId}`) : null;
 
   const effectiveTourType = tourType || cachedType || undefined;
 
-  const tabs = effectiveTourType === "custom"
-    ? [
-        { id: "upload", label: "Upload photos", icon: Upload, to: `/tours/${tourId}` },
-        {
-          id: "connections",
-          label: "Build connections",
-          icon: LinkIcon,
-          to: `/tours/${tourId}/connections`,
-        },
-        { id: "publish", label: "Settings & Export", icon: Globe, to: `/tours/${tourId}/publish` },
-      ]
-    : [
-        { id: "location", label: "Choose location", icon: MapPin, to: `/tours/${tourId}/location` },
-        { id: "upload", label: "Upload photos", icon: Upload, to: `/tours/${tourId}` },
-        {
-          id: "connections",
-          label: "Build connections",
-          icon: LinkIcon,
-          to: `/tours/${tourId}/connections`,
-        },
-        { id: "publish", label: "Publish to Google", icon: Globe, to: `/tours/${tourId}/publish` },
-        { id: "analytics", label: "Analytics", icon: BarChart2, to: `/tours/${tourId}/analytics` },
-      ];
+  const tabs =
+    effectiveTourType === "custom"
+      ? [
+          { id: "upload", label: "Upload photos", icon: Upload, to: `/tours/${tourId}` },
+          {
+            id: "connections",
+            label: "Build connections",
+            icon: LinkIcon,
+            to: `/tours/${tourId}/connections`,
+          },
+          {
+            id: "publish",
+            label: "Settings & Export",
+            icon: Globe,
+            to: `/tours/${tourId}/publish`,
+          },
+        ]
+      : [
+          {
+            id: "location",
+            label: "Choose location",
+            icon: MapPin,
+            to: `/tours/${tourId}/location`,
+          },
+          { id: "upload", label: "Upload photos", icon: Upload, to: `/tours/${tourId}` },
+          {
+            id: "connections",
+            label: "Build connections",
+            icon: LinkIcon,
+            to: `/tours/${tourId}/connections`,
+          },
+          {
+            id: "publish",
+            label: "Publish to Google",
+            icon: Globe,
+            to: `/tours/${tourId}/publish`,
+          },
+          {
+            id: "analytics",
+            label: "Analytics",
+            icon: BarChart2,
+            to: `/tours/${tourId}/analytics`,
+          },
+        ];
 
   return (
     <>

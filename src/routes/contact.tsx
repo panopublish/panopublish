@@ -85,7 +85,9 @@ function ContactUs() {
                   <Mail className="h-5 w-5" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Email</h4>
+                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Email
+                  </h4>
                   <p className="text-sm font-semibold mt-0.5">contact@panopublish.com</p>
                 </div>
               </div>
@@ -95,7 +97,9 @@ function ContactUs() {
                   <MessageCircle className="h-5 w-5 fill-[#8bc34a]/20" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">WhatsApp</h4>
+                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    WhatsApp
+                  </h4>
                   <a
                     href={waLink("Hi, I need help with PanoPublish")}
                     target="_blank"
@@ -112,11 +116,14 @@ function ContactUs() {
                   <Clock className="h-5 w-5" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Support Hours</h4>
-                  <p className="text-sm mt-0.5 text-foreground font-medium">Monday – Saturday: 10 AM to 7 PM IST</p>
+                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Support Hours
+                  </h4>
+                  <p className="text-sm mt-0.5 text-foreground font-medium">
+                    Monday – Saturday: 10 AM to 7 PM IST
+                  </p>
                 </div>
               </div>
-
             </div>
 
             <div className="text-xs text-muted-foreground border-t pt-4">
@@ -129,7 +136,9 @@ function ContactUs() {
             <h3 className="text-lg font-bold font-serif mb-4">Send a message</h3>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-1">
-                <Label htmlFor="name" className="text-xs font-bold text-gray-700">Name</Label>
+                <Label htmlFor="name" className="text-xs font-bold text-gray-700">
+                  Name
+                </Label>
                 <Input
                   id="name"
                   placeholder="Your Name"
@@ -140,7 +149,9 @@ function ContactUs() {
               </div>
 
               <div className="space-y-1">
-                <Label htmlFor="email" className="text-xs font-bold text-gray-700">Email Address</Label>
+                <Label htmlFor="email" className="text-xs font-bold text-gray-700">
+                  Email Address
+                </Label>
                 <Input
                   id="email"
                   type="email"
@@ -152,7 +163,9 @@ function ContactUs() {
               </div>
 
               <div className="space-y-1">
-                <Label htmlFor="message" className="text-xs font-bold text-gray-700">Message</Label>
+                <Label htmlFor="message" className="text-xs font-bold text-gray-700">
+                  Message
+                </Label>
                 <Textarea
                   id="message"
                   placeholder="How can we help you?"
@@ -163,7 +176,11 @@ function ContactUs() {
                 />
               </div>
 
-              <Button type="submit" disabled={sending} className="w-full font-bold flex items-center justify-center gap-2">
+              <Button
+                type="submit"
+                disabled={sending}
+                className="w-full font-bold flex items-center justify-center gap-2"
+              >
                 {sending ? "Sending..." : "Send Message"}
                 <Send className="h-4 w-4" />
               </Button>

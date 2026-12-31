@@ -113,7 +113,8 @@ function PricingPage() {
               PanoPublish Pricing & Free Trial Evaluation
             </h1>
             <p className="text-muted-foreground text-sm md:text-base leading-relaxed">
-              Transparent Indian Rupee (INR) monthly plans designed for 360° photographers, realtors, and digital agencies. Zero per-publish fees to Google Maps.
+              Transparent Indian Rupee (INR) monthly plans designed for 360° photographers,
+              realtors, and digital agencies. Zero per-publish fees to Google Maps.
             </p>
           </div>
 
@@ -132,7 +133,9 @@ function PricingPage() {
                 )}
                 <div className="mb-6">
                   <h3 className="text-lg font-bold font-serif text-foreground">{plan.name}</h3>
-                  <p className="text-xs text-muted-foreground mt-1 min-h-[32px]">{plan.description}</p>
+                  <p className="text-xs text-muted-foreground mt-1 min-h-[32px]">
+                    {plan.description}
+                  </p>
                   <div className="mt-4 flex items-baseline gap-1">
                     <span className="text-3xl font-extrabold text-foreground">₹{plan.price}</span>
                     <span className="text-muted-foreground text-xs">/month</span>
@@ -165,7 +168,9 @@ function PricingPage() {
                 Evaluating Free Virtual Tour Software vs PanoPublish Plans
               </h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Start with the number of tours you need to keep active. Basic supports up to 5 active tours with 30 photos each. For a 45-photo hotel walkthrough, choose Pro or Agency. Use the 7-day free trial to test your workflow before subscribing.
+                Start with the number of tours you need to keep active. Basic supports up to 5
+                active tours with 30 photos each. For a 45-photo hotel walkthrough, choose Pro or
+                Agency. Use the 7-day free trial to test your workflow before subscribing.
               </p>
             </div>
 
@@ -232,7 +237,8 @@ function PricingPage() {
                       params={{ slug: "real-estate-virtual-tour-software" }}
                       className="text-primary hover:underline inline-flex items-center gap-1 font-medium"
                     >
-                      Real Estate Virtual Tour Software for Realtors <ArrowRight className="h-3 w-3" />
+                      Real Estate Virtual Tour Software for Realtors{" "}
+                      <ArrowRight className="h-3 w-3" />
                     </Link>
                   </li>
                 </ul>
@@ -244,10 +250,7 @@ function PricingPage() {
                 Pricing Frequently Asked Questions
               </h3>
               <FAQBlock
-                faqs={[
-                  ...faqsByCategory("pricing"),
-                  ...faqsByCategory("billing"),
-                ]}
+                faqs={[...faqsByCategory("pricing"), ...faqsByCategory("billing")]}
                 schemaId="pricing-page"
                 className="space-y-3"
               />
@@ -266,7 +269,9 @@ function PricingPage() {
               Secure Checkout via Razorpay
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              We process all subscriptions securely via Razorpay. Major credit cards, debit cards, Net Banking, and instant UPI transfers (GPay, PhonePe, Paytm) are fully supported with GST tax invoices.
+              We process all subscriptions securely via Razorpay. Major credit cards, debit cards,
+              Net Banking, and instant UPI transfers (GPay, PhonePe, Paytm) are fully supported with
+              GST tax invoices.
             </p>
           </div>
         </div>

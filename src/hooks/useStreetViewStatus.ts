@@ -71,7 +71,9 @@ export function useStreetViewStatus(
           if (activeTourId) {
             const { data: freshStatuses } = await supabase
               .from("photos")
-              .select("id, streetview_status, streetview_rejection_reason, streetview_photo_id, streetview_share_link")
+              .select(
+                "id, streetview_status, streetview_rejection_reason, streetview_photo_id, streetview_share_link",
+              )
               .eq("tour_id", activeTourId);
 
             if (freshStatuses && !isCancelled) {
@@ -127,10 +129,7 @@ export function useStreetViewStatus(
                       ? `Google rejection code: ${rawCode}. Please check image format, resolution, and GPS coordinates.`
                       : "This image was accepted for upload but then rejected during processing. Check image format, aspect ratio (must be 2:1), and GPS coordinates.");
 
-                  toast.error(
-                    `Google rejected "${name}"\n\n${explanation}`,
-                    { duration: 20000 },
-                  );
+                  toast.error(`Google rejected "${name}"\n\n${explanation}`, { duration: 20000 });
                 });
               }
             } catch (rejectionCheckErr) {
@@ -154,12 +153,14 @@ export function useStreetViewStatus(
               .eq("streetview_status", "PROCESSING");
 
             const strictlyProcessing = (remainingProcessing || []).filter(
-              (p: any) => p.streetview_rejection_reason !== "REJECTED_UNKNOWN"
+              (p: any) => p.streetview_rejection_reason !== "REJECTED_UNKNOWN",
             );
 
             // If no scenes are in immediate ingestion processing, sync connections once
             if (strictlyProcessing.length === 0 && !tourData?.streetview_connections_synced) {
-              console.log(`Scenes for tour ${tourId} finished processing / queued for review. Syncing connections...`);
+              console.log(
+                `Scenes for tour ${tourId} finished processing / queued for review. Syncing connections...`,
+              );
               let synced = false;
               for (let attempt = 1; attempt <= 3; attempt++) {
                 try {

@@ -31,12 +31,14 @@ export const tourStore = {
     if (!tourId) return;
     const existing = cache.get(tourId);
     cache.set(tourId, {
-      tour: data.tour !== undefined ? data.tour : existing?.tour ?? null,
-      photos: data.photos !== undefined ? data.photos : existing?.photos ?? [],
-      connections: data.connections !== undefined ? data.connections : existing?.connections ?? [],
-      constellations: data.constellations !== undefined ? data.constellations : existing?.constellations ?? [],
-      islands: data.islands !== undefined ? data.islands : existing?.islands ?? [],
-      profile: data.profile !== undefined ? data.profile : existing?.profile ?? null,
+      tour: data.tour !== undefined ? data.tour : (existing?.tour ?? null),
+      photos: data.photos !== undefined ? data.photos : (existing?.photos ?? []),
+      connections:
+        data.connections !== undefined ? data.connections : (existing?.connections ?? []),
+      constellations:
+        data.constellations !== undefined ? data.constellations : (existing?.constellations ?? []),
+      islands: data.islands !== undefined ? data.islands : (existing?.islands ?? []),
+      profile: data.profile !== undefined ? data.profile : (existing?.profile ?? null),
       timestamp: Date.now(),
     });
   },

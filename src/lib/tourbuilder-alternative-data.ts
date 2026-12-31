@@ -4,12 +4,15 @@ export const tourbuilderAlternativeIndiaData: SeoPageData = {
   slug: "tourbuilder-alternative-india",
   type: "comparison",
   title: "TourBuilder Alternative in India | TourBuilder vs PanoPublish",
-  description: "Looking for a TourBuilder alternative in India? Compare TourBuilder vs PanoPublish for Google Street View publishing, 360° tours, pricing, client management and photographer workflows.",
+  description:
+    "Looking for a TourBuilder alternative in India? Compare TourBuilder vs PanoPublish for Google Street View publishing, 360° tours, pricing, client management and photographer workflows.",
   primaryKeyword: "tourbuilder alternative",
   category: "Alternatives",
   heading: "TourBuilder Alternative in India: TourBuilder vs PanoPublish",
-  subheading: "A practical, workflow-oriented comparison for 360° photographers and agencies evaluating Google Street View publishing, INR billing, and client tour delivery.",
-  introText: "Looking for a TourBuilder alternative in India? Compare TourBuilder and PanoPublish for Google Street View publishing, 360° virtual tours, client management, pricing and photographer workflows.",
+  subheading:
+    "A practical, workflow-oriented comparison for 360° photographers and agencies evaluating Google Street View publishing, INR billing, and client tour delivery.",
+  introText:
+    "Looking for a TourBuilder alternative in India? Compare TourBuilder and PanoPublish for Google Street View publishing, 360° virtual tours, client management, pricing and photographer workflows.",
   image: "/blog-virtual-tour-creator-ui.webp",
   imageMobile: "/blog-virtual-tour-creator-ui.webp",
   comparisonTable: null,
@@ -35,8 +38,8 @@ Instead of billing in US Dollars and routing payments through international gate
         "TourBuilder is a comprehensive international platform featuring client logins, invoicing, and panorama backup.",
         "PanoPublish is tailored for the Indian market with native Razorpay integration, UPI AutoPay, and flat INR pricing.",
         "Indian users often experience recurring card payment failures on TourBuilder due to RBI e-mandate rules on international gateways.",
-        "PanoPublish eliminates forex markups, prevents recurring card declines, and automatically issues GST tax invoices for ITC claims."
-      ]
+        "PanoPublish eliminates forex markups, prevents recurring card declines, and automatically issues GST tax invoices for ITC claims.",
+      ],
     },
     {
       title: "TourBuilder vs PanoPublish At a Glance",
@@ -65,8 +68,8 @@ Instead of billing in US Dollars and routing payments through international gate
       listItems: [
         "Data verified from tourbuilder.com documentation and panopublish.com live production systems.",
         "Currency conversions depend on daily bank exchange rates; TourBuilder bills strictly in USD.",
-        "PanoPublish includes full domestic payment processing with zero foreign exchange fees."
-      ]
+        "PanoPublish includes full domestic payment processing with zero foreign exchange fees.",
+      ],
     },
     {
       title: "What Is TourBuilder?",
@@ -76,7 +79,7 @@ Instead of billing in US Dollars and routing payments through international gate
 
 TourBuilder has long been recognized as a prominent tool in the Street View photography community. Its key verified features include:
 
-- **Google Street View Publishing:** TourBuilder states that it is \"approved by Google\" to publish spherical virtual tours directly to Google Maps and business listings via official Street View APIs.
+- **Google Street View Publishing:** TourBuilder states that it is "approved by Google" to publish spherical virtual tours directly to Google Maps and business listings via official Street View APIs.
 - **Two-Tier Pricing Architecture:**
   - **Free Tier:** Includes **1 new tour publish per month** to Google Street View, unlimited client profiles, unlimited panorama uploads, and cloud panorama backup. Additional Street View tour publishes can be purchased on-demand for $10 per tour.
   - **TourBuilder Plus:** Priced at **$10/user/month** (or **$99/year**; older documentation also referenced a $20/month tier). Includes **20 new tour publishes per month** to Google Street View, with additional tour credits available at $1 per tour. It unlocks advanced features such as nadir patching, tripod blur tools, scene analytics, client preview links, and the ability to download uploaded panoramas.
@@ -88,8 +91,8 @@ TourBuilder has long been recognized as a prominent tool in the Street View phot
         "Specialized platform for professional Street View photographers and content creators.",
         "Free tier provides 1 Google Street View publish per month; Plus tier includes 20 publishes per month.",
         "Built-in business toolkit featuring client logins, branded portals, and direct client invoicing.",
-        "Cloud panorama backup enables photographers to archive and retrieve original source files."
-      ]
+        "Cloud panorama backup enables photographers to archive and retrieve original source files.",
+      ],
     },
     {
       title: "What Is PanoPublish?",
@@ -111,8 +114,8 @@ PanoPublish focuses on streamlining the operational and commercial bottlenecks o
         "Direct Google Street View Publish API sync with visual blue-line constellation editor.",
         "Browser-based nadir tripod blur and custom circular PNG logo branding.",
         "Flat monthly INR subscription plans (₹499, ₹1,499, ₹2,999) with zero currency conversion fees.",
-        "Native Razorpay integration supporting UPI AutoPay, RuPay, and automated GST tax invoices."
-      ]
+        "Native Razorpay integration supporting UPI AutoPay, RuPay, and automated GST tax invoices.",
+      ],
     },
     {
       title: "TourBuilder Strengths: Where TourBuilder Excels",
@@ -141,8 +144,8 @@ TourBuilder's free plan allows photographers to publish 1 Google Street View tou
         "Cloud panorama backup with full download capability for source equirectangular files.",
         "Auto-builder tool to accelerate node linking on large panoramic constellations.",
         "Multimedia support combining 360 panoramas with still photos, video, and floor plans.",
-        "Free tier offering 1 Google Street View publish per month with unlimited uploads."
-      ]
+        "Free tier offering 1 Google Street View publish per month with unlimited uploads.",
+      ],
     },
     {
       title: "PanoPublish Strengths: Why Indian Photographers Choose PanoPublish",
@@ -184,8 +187,8 @@ TourBuilder's team operates primarily out of North America and New Zealand (whic
         "Automated GST tax invoices allow registered Indian creators to claim 18% Input Tax Credit (ITC).",
         "Integrated browser-based nadir blur and custom circular PNG logo disk replacement.",
         "Multi-user team seats included: 3 logins on Pro (₹1,499/mo) and 10 logins on Agency (₹2,999/mo).",
-        "Fast customer support via WhatsApp and email operating in Indian Standard Time (IST)."
-      ]
+        "Fast customer support via WhatsApp and email operating in Indian Standard Time (IST).",
+      ],
     },
     {
       title: "TourBuilder Pricing vs PanoPublish Pricing",
@@ -239,15 +242,15 @@ PanoPublish uses flat, all-inclusive monthly subscription plans billed in Indian
         "TourBuilder charges per-user seats ($10/user/mo) plus $1 per extra tour over 20.",
         "PanoPublish bundles team seats: 3 seats on Pro (₹1,499/mo) and 10 seats on Agency (₹2,999/mo).",
         "PanoPublish charges flat INR rates, eliminating 2%–3.5% foreign exchange markups on bank cards.",
-        "All PanoPublish subscriptions include 18% GST tax invoices eligible for Input Tax Credit."
-      ]
+        "All PanoPublish subscriptions include 18% GST tax invoices eligible for Input Tax Credit.",
+      ],
     },
     {
       title: "Google Street View Publishing: Deep Workflow Comparison",
       content: `Because both TourBuilder and PanoPublish are premier tools for Google Street View publishing, photographers must evaluate the subtle technical and workflow differences between them.
 
 ### Google Endorsement & Authorization
-- **TourBuilder:** Publicly markets itself as \"approved by Google\" to publish virtual tours. Photographers authenticate their Google account via OAuth to enable direct publishing to Google Maps.
+- **TourBuilder:** Publicly markets itself as "approved by Google" to publish virtual tours. Photographers authenticate their Google account via OAuth to enable direct publishing to Google Maps.
 - **PanoPublish:** Integrates directly with the official Google Street View Publish API via secure Google OAuth. Imagery, metadata, and constellation links are submitted directly to Google's moderation pipeline in full accordance with Google Street View technical guidelines.
 
 ### Metadata & Coordinate Ingestion
@@ -269,8 +272,8 @@ PanoPublish uses flat, all-inclusive monthly subscription plans billed in Indian
         "Both platforms leverage official Google Street View Publish APIs for authenticated submissions.",
         "TourBuilder states it is approved by Google; PanoPublish adheres to official Street View technical standards.",
         "PanoPublish includes an interactive satellite blue-line editor with one-click Google Place ID linking.",
-        "Neither platform can bypass Google's automated image moderation or policy review algorithms."
-      ]
+        "Neither platform can bypass Google's automated image moderation or policy review algorithms.",
+      ],
     },
     {
       title: "For Google Street View Photographers: Commercial Production Walkthrough",
@@ -310,8 +313,8 @@ Both platforms support standard 2:1 equirectangular JPEGs from all commercial 36
         "On-site shooting time is identical using any standard 360 camera or stitched DSLR rig.",
         "PanoPublish speeds up turnaround with browser-based nadir patching and instant Google Place ID search.",
         "TourBuilder provides client dashboard invitations; PanoPublish provides frictionless private review links.",
-        "Both workflows produce verified, interactive blue-line walkthroughs visible on Google Maps."
-      ]
+        "Both workflows produce verified, interactive blue-line walkthroughs visible on Google Maps.",
+      ],
     },
     {
       title: "For Indian Photographers: Tackling Currency, E-Mandates, and Tax Compliance",
@@ -346,8 +349,8 @@ When delivering a client project under tight commercial deadlines, support timez
         "Native Razorpay integration with UPI AutoPay solves the persistent RBI e-mandate card failure problem.",
         "Supports domestic RuPay cards, NetBanking, and all Indian debit/credit cards with zero forex markups.",
         "Automated GST tax invoices allow registered Indian creators to claim full 18% Input Tax Credit.",
-        "Dedicated WhatsApp and email support operating directly in Indian Standard Time (IST)."
-      ]
+        "Dedicated WhatsApp and email support operating directly in Indian Standard Time (IST).",
+      ],
     },
     {
       title: "For Agencies: Scaling Multi-Client Workspaces and Team Workflows",
@@ -373,8 +376,8 @@ When pitching 360 photography retainers to local multi-location clients (such as
         "PanoPublish Pro includes 3 team seats; Agency includes 10 team seats with no per-user surcharges.",
         "TourBuilder charges on a per-user basis ($10/user/mo), making multi-seat agency teams expensive.",
         "PanoPublish provides frictionless private reviewer links; TourBuilder offers dedicated client portal logins.",
-        "PanoPublish Agency plan supports up to 50 active tours with unlimited photos per tour at a flat ₹2,999/mo."
-      ]
+        "PanoPublish Agency plan supports up to 50 active tours with unlimited photos per tour at a flat ₹2,999/mo.",
+      ],
     },
     {
       title: "Feature-by-Feature Comparison Matrix",
@@ -406,8 +409,8 @@ When pitching 360 photography retainers to local multi-location clients (such as
 | **Customer Support Channels** | Email (North America / New Zealand time) | WhatsApp & Email (Indian Standard Time) |`,
       listItems: [
         "All specifications verified from vendor documentation and active software interfaces.",
-        "Labels use accurate, objective classifications: Available, Plan-dependent, or Not supported."
-      ]
+        "Labels use accurate, objective classifications: Available, Plan-dependent, or Not supported.",
+      ],
     },
     {
       title: "What You Give Up by Switching from TourBuilder to PanoPublish",
@@ -426,8 +429,8 @@ When pitching 360 photography retainers to local multi-location clients (such as
         "You give up dedicated client portal logins with individual user passwords.",
         "You give up built-in client invoicing and hosting fee collection tools.",
         "You give up unlimited raw panorama cloud archiving with bulk download capability.",
-        "You give up the automated auto-builder node connection algorithm."
-      ]
+        "You give up the automated auto-builder node connection algorithm.",
+      ],
     },
     {
       title: "What You Gain by Switching to PanoPublish",
@@ -456,8 +459,8 @@ Get rapid assistance when you need it most. PanoPublish provides direct WhatsApp
         "Automated GST tax invoices with state GSTIN support for claiming Input Tax Credit.",
         "Bundled multi-user team seats (3 on Pro, 10 on Agency) with zero per-seat surcharges.",
         "Browser-based nadir tripod blur and custom 512×512 PNG circular logo disk patching.",
-        "Customer support via WhatsApp and email operating in Indian Standard Time (IST)."
-      ]
+        "Customer support via WhatsApp and email operating in Indian Standard Time (IST).",
+      ],
     },
     {
       title: "Step-by-Step Migration Guide: Moving from TourBuilder to PanoPublish",
@@ -480,8 +483,8 @@ Get rapid assistance when you need it most. PanoPublish provides direct WhatsApp
         "Equirectangular JPEG panoramas migrate with 100% visual fidelity.",
         "Camera EXIF GPS and compass metadata are parsed automatically upon upload.",
         "Proprietary TourBuilder client portal logins and built-in invoices cannot be imported.",
-        "Complete migration typically requires 10 to 15 minutes per commercial tour."
-      ]
+        "Complete migration typically requires 10 to 15 minutes per commercial tour.",
+      ],
     },
     {
       title: "TourBuilder Alternative Decision Matrix",
@@ -501,8 +504,8 @@ Get rapid assistance when you need it most. PanoPublish provides direct WhatsApp
 | **Customer support operating in Indian Standard Time (IST)**| **PanoPublish** | Fast WhatsApp and email support available during Indian working hours. |`,
       listItems: [
         "Choose TourBuilder for client portal logins, built-in invoicing, and cloud panorama archiving.",
-        "Choose PanoPublish for reliable UPI AutoPay, flat INR plans, GST compliance, and fast Street View publishing."
-      ]
+        "Choose PanoPublish for reliable UPI AutoPay, flat INR plans, GST compliance, and fast Street View publishing.",
+      ],
     },
     {
       title: "Frequently Asked Questions",
@@ -547,8 +550,8 @@ For agencies managing local business SEO retainers, hotels, restaurants, and ret
         "PanoPublish eliminates RBI e-mandate payment failures with native Razorpay UPI AutoPay.",
         "TourBuilder includes 1 publish/mo on Free and 20 publishes/mo on Plus ($10/user/mo).",
         "PanoPublish includes 5 tours/mo on Basic (₹499), 20 on Pro (₹1,499), and 50 on Agency (₹2,999).",
-        "PanoPublish generates official GST tax invoices for claiming 18% Input Tax Credit."
-      ]
+        "PanoPublish generates official GST tax invoices for claiming 18% Input Tax Credit.",
+      ],
     },
     {
       title: "Final Verdict: TourBuilder vs PanoPublish in India",
@@ -578,58 +581,70 @@ Test PanoPublish's direct Google Maps integration, explore the browser-based nad
       listItems: [
         "Pick TourBuilder for client portal logins, built-in client invoicing, and cloud panorama backup.",
         "Pick PanoPublish for reliable UPI AutoPay, flat INR pricing, GST compliance, and fast Google Street View publishing.",
-        "Start a full-featured 7-day free trial of PanoPublish with no credit card required."
-      ]
-    }
+        "Start a full-featured 7-day free trial of PanoPublish with no credit card required.",
+      ],
+    },
   ],
   faqs: [
     {
       question: "What is the best TourBuilder alternative in India?",
-      answer: "PanoPublish is the top TourBuilder alternative for Indian photographers and agencies. It offers direct Google Street View API publishing, flat INR pricing starting at ₹499/mo, native Razorpay integration with UPI AutoPay to prevent RBI e-mandate card declines, automated GST invoices, and fast WhatsApp support during IST hours."
+      answer:
+        "PanoPublish is the top TourBuilder alternative for Indian photographers and agencies. It offers direct Google Street View API publishing, flat INR pricing starting at ₹499/mo, native Razorpay integration with UPI AutoPay to prevent RBI e-mandate card declines, automated GST invoices, and fast WhatsApp support during IST hours.",
     },
     {
       question: "Why do Indian photographers face payment failures on TourBuilder?",
-      answer: "TourBuilder charges in US Dollars via international payment gateways like Stripe. Under the Reserve Bank of India (RBI) e-mandate regulations, recurring international card debits frequently fail due to missing domestic pre-debit notifications and Additional Factor of Authentication (AFA). PanoPublish solves this with native Razorpay UPI AutoPay."
+      answer:
+        "TourBuilder charges in US Dollars via international payment gateways like Stripe. Under the Reserve Bank of India (RBI) e-mandate regulations, recurring international card debits frequently fail due to missing domestic pre-debit notifications and Additional Factor of Authentication (AFA). PanoPublish solves this with native Razorpay UPI AutoPay.",
     },
     {
       question: "How does pricing compare between TourBuilder and PanoPublish?",
-      answer: "TourBuilder offers a Free plan (1 Street View publish/mo) and TourBuilder Plus ($10/user/mo for 20 publishes, +$1/extra tour) billed in USD. PanoPublish offers flat INR plans: Basic at ₹499/mo (5 tours), Pro at ₹1,499/mo (3 team logins, 20 tours), and Agency at ₹2,999/mo (10 team logins, 50 tours), with zero forex fees."
+      answer:
+        "TourBuilder offers a Free plan (1 Street View publish/mo) and TourBuilder Plus ($10/user/mo for 20 publishes, +$1/extra tour) billed in USD. PanoPublish offers flat INR plans: Basic at ₹499/mo (5 tours), Pro at ₹1,499/mo (3 team logins, 20 tours), and Agency at ₹2,999/mo (10 team logins, 50 tours), with zero forex fees.",
     },
     {
       question: "Can PanoPublish publish directly to Google Street View?",
-      answer: "Yes. PanoPublish includes native Google Street View API publishing across all plans (Basic, Pro, and Agency), featuring automatic EXIF GPS parsing, compass orientation alignment, and an interactive satellite map blue-line editor."
+      answer:
+        "Yes. PanoPublish includes native Google Street View API publishing across all plans (Basic, Pro, and Agency), featuring automatic EXIF GPS parsing, compass orientation alignment, and an interactive satellite map blue-line editor.",
     },
     {
       question: "Does TourBuilder have a free plan?",
-      answer: "Yes. TourBuilder offers a free plan that includes 1 Google Street View publish per month, unlimited panorama uploads, and panorama backup. Additional Street View publishes cost $10 per tour on the free tier."
+      answer:
+        "Yes. TourBuilder offers a free plan that includes 1 Google Street View publish per month, unlimited panorama uploads, and panorama backup. Additional Street View publishes cost $10 per tour on the free tier.",
     },
     {
       question: "How many Google Street View publishes does TourBuilder include?",
-      answer: "TourBuilder includes 1 publish per month on the Free plan and 20 publishes per month on TourBuilder Plus ($10/user/month), with additional publishes available for $1 per tour."
+      answer:
+        "TourBuilder includes 1 publish per month on the Free plan and 20 publishes per month on TourBuilder Plus ($10/user/month), with additional publishes available for $1 per tour.",
     },
     {
       question: "Does PanoPublish have a free plan?",
-      answer: "PanoPublish offers a full-featured 7-day free trial with no credit card required. Ongoing commercial publishing requires an active Basic (₹499/mo), Pro (₹1,499/mo), or Agency (₹2,999/mo) plan."
+      answer:
+        "PanoPublish offers a full-featured 7-day free trial with no credit card required. Ongoing commercial publishing requires an active Basic (₹499/mo), Pro (₹1,499/mo), or Agency (₹2,999/mo) plan.",
     },
     {
       question: "Can I migrate my existing tours from TourBuilder to PanoPublish?",
-      answer: "Yes. Both platforms use standard spherical 2:1 equirectangular JPEG images. You can download your source panoramas from TourBuilder and upload them directly into PanoPublish. Camera EXIF GPS metadata is extracted automatically. However, TourBuilder-specific client portal logins and invoices must be managed separately."
+      answer:
+        "Yes. Both platforms use standard spherical 2:1 equirectangular JPEG images. You can download your source panoramas from TourBuilder and upload them directly into PanoPublish. Camera EXIF GPS metadata is extracted automatically. However, TourBuilder-specific client portal logins and invoices must be managed separately.",
     },
     {
       question: "Does PanoPublish support client management?",
-      answer: "Yes. PanoPublish includes a multi-client workspace to organize projects by client, set custom nadir logo disks, and generate private reviewer links. However, unlike TourBuilder, PanoPublish does not provide dedicated client logins with password-protected client dashboard portals."
+      answer:
+        "Yes. PanoPublish includes a multi-client workspace to organize projects by client, set custom nadir logo disks, and generate private reviewer links. However, unlike TourBuilder, PanoPublish does not provide dedicated client logins with password-protected client dashboard portals.",
     },
     {
       question: "Does PanoPublish support UPI AutoPay and Indian debit cards?",
-      answer: "Yes. PanoPublish integrates with Razorpay to support instant UPI AutoPay (Google Pay, PhonePe, Paytm, BHIM), domestic RuPay, Visa, and Mastercard debit/credit cards, and NetBanking across all major Indian banks, ensuring reliable recurring billing without foreign transaction fees."
+      answer:
+        "Yes. PanoPublish integrates with Razorpay to support instant UPI AutoPay (Google Pay, PhonePe, Paytm, BHIM), domestic RuPay, Visa, and Mastercard debit/credit cards, and NetBanking across all major Indian banks, ensuring reliable recurring billing without foreign transaction fees.",
     },
     {
       question: "Can Indian businesses claim GST Input Tax Credit on PanoPublish?",
-      answer: "Yes. Every subscription renewal automatically generates a GST-compliant tax invoice with your company name and GSTIN, allowing registered Indian businesses to claim 18% Input Tax Credit (ITC)."
+      answer:
+        "Yes. Every subscription renewal automatically generates a GST-compliant tax invoice with your company name and GSTIN, allowing registered Indian businesses to claim 18% Input Tax Credit (ITC).",
     },
     {
       question: "Which platform is better for agencies in India?",
-      answer: "PanoPublish is generally better for Indian agencies due to bundled multi-user seats (3 on Pro, 10 on Agency), predictable INR budgeting, domestic UPI AutoPay, official GST tax invoices, and local customer support operating in Indian Standard Time (IST)."
-    }
-  ]
+      answer:
+        "PanoPublish is generally better for Indian agencies due to bundled multi-user seats (3 on Pro, 10 on Agency), predictable INR budgeting, domestic UPI AutoPay, official GST tax invoices, and local customer support operating in Indian Standard Time (IST).",
+    },
+  ],
 };

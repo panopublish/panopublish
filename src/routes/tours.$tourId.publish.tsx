@@ -85,7 +85,11 @@ const MUSIC_PRESETS = [
   },
 ];
 
-import { processNadirClientSide, getSceneArrowHeading, getNadirProcessedUrl } from "@/lib/nadir-processor";
+import {
+  processNadirClientSide,
+  getSceneArrowHeading,
+  getNadirProcessedUrl,
+} from "@/lib/nadir-processor";
 import { ensureGPanoXmpBlob, getJpegDimensionsFromSof } from "@/lib/xmp-injector";
 
 import { SEO } from "@/components/SEO";
@@ -93,7 +97,10 @@ import { SEO } from "@/components/SEO";
 function PublishErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error("Publish route error:", error);
   return (
-    <AppShell title="Publish Tour" breadcrumbs={[{ label: "Tours", to: "/tours" }, { label: "Publish" }]}>
+    <AppShell
+      title="Publish Tour"
+      breadcrumbs={[{ label: "Tours", to: "/tours" }, { label: "Publish" }]}
+    >
       <div className="flex flex-col items-center justify-center min-h-[500px] p-8 text-center bg-white rounded-2xl border m-4 shadow-sm">
         <div className="w-16 h-16 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 mb-4 shadow-sm">
           <AlertCircle className="h-8 w-8" />
@@ -206,9 +213,18 @@ function NadirPreviewStrip({
     setLoading(true);
     setPreviewSrc(null);
     getNadirProcessedUrl(photoUrl, nadirType, nadirSize, nadirPos, logoUrl || null, arrowHeading)
-      .then((url) => { if (!cancelled) { setPreviewSrc(url); setLoading(false); } })
-      .catch(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
+      .then((url) => {
+        if (!cancelled) {
+          setPreviewSrc(url);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [photoUrl, nadirType, nadirSize, nadirPos, logoUrl, arrowHeading]);
 
   if (loading) {
@@ -266,26 +282,46 @@ function uploadBlobToGoogleWithProgress(
       if (xhr.status >= 200 && xhr.status < 300) {
         resolve();
       } else if (xhr.status === 401) {
-        reject(new Error(`Google upload rejected: OAuth token expired (401). Will refresh and retry.`));
+        reject(
+          new Error(`Google upload rejected: OAuth token expired (401). Will refresh and retry.`),
+        );
       } else if (xhr.status === 403) {
-        reject(new Error(`Google upload forbidden (403): Street View Publish API may not be enabled for this account.`));
+        reject(
+          new Error(
+            `Google upload forbidden (403): Street View Publish API may not be enabled for this account.`,
+          ),
+        );
       } else if (xhr.status === 429) {
         // Respect Retry-After header if present (Fix 4.5)
         const retryAfter = xhr.getResponseHeader("Retry-After");
         const waitSec = retryAfter ? parseInt(retryAfter, 10) : 0;
         const suffix = waitSec > 0 ? ` RETRY_AFTER:${waitSec}` : "";
-        reject(new Error(`Google upload rate-limited (429): too many requests. Waiting before retry...${suffix}`));
+        reject(
+          new Error(
+            `Google upload rate-limited (429): too many requests. Waiting before retry...${suffix}`,
+          ),
+        );
       } else {
-        reject(new Error(`Google upload HTTP ${xhr.status}: ${xhr.responseText?.slice(0, 200) || xhr.statusText}`));
+        reject(
+          new Error(
+            `Google upload HTTP ${xhr.status}: ${xhr.responseText?.slice(0, 200) || xhr.statusText}`,
+          ),
+        );
       }
     };
 
-    xhr.onerror = () => reject(new Error(
-      "NETWORK_ERROR: Could not reach Google's upload endpoint. Check internet connection."
-    ));
-    xhr.ontimeout = () => reject(new Error(
-      `UPLOAD_TIMEOUT: Image upload timed out after ${Math.round(timeoutMs / 1000)}s. The file may be too large or the connection too slow.`
-    ));
+    xhr.onerror = () =>
+      reject(
+        new Error(
+          "NETWORK_ERROR: Could not reach Google's upload endpoint. Check internet connection.",
+        ),
+      );
+    xhr.ontimeout = () =>
+      reject(
+        new Error(
+          `UPLOAD_TIMEOUT: Image upload timed out after ${Math.round(timeoutMs / 1000)}s. The file may be too large or the connection too slow.`,
+        ),
+      );
 
     xhr.send(blob);
   });
@@ -301,7 +337,7 @@ function PublishPage() {
   const [nadirType, setNadirType] = useState(() => {
     let initialType =
       (typeof window !== "undefined" ? localStorage.getItem(`tour-nadir-type-${tourId}`) : null) ||
-      (cached?.tour?.nadir_type) ||
+      cached?.tour?.nadir_type ||
       "Stretch Blur";
     if (initialType.toLowerCase().trim() === "none") return "None";
     if (initialType.toLowerCase().trim() === "stretch blur") return "Stretch Blur";
@@ -310,11 +346,15 @@ function PublishPage() {
   });
   const [size, setSize] = useState(
     () =>
-      (typeof window !== "undefined" ? localStorage.getItem(`tour-size-${tourId}`) : null) || (cached?.tour?.nadir_size) || "13%",
+      (typeof window !== "undefined" ? localStorage.getItem(`tour-size-${tourId}`) : null) ||
+      cached?.tour?.nadir_size ||
+      "13%",
   );
   const [pos, setPos] = useState(
     () =>
-      (typeof window !== "undefined" ? localStorage.getItem(`tour-pos-${tourId}`) : null) || (cached?.tour?.nadir_pos) || "btm",
+      (typeof window !== "undefined" ? localStorage.getItem(`tour-pos-${tourId}`) : null) ||
+      cached?.tour?.nadir_pos ||
+      "btm",
   );
   const [confirm, setConfirm] = useState(false);
   const [publishing, setPublishing] = useState(false);
@@ -327,7 +367,15 @@ function PublishPage() {
   const [publishProgress, setPublishProgress] = useState<{
     current: number;
     total: number;
-    step: "idle" | "processing" | "encoding" | "uploading" | "google_processing" | "connecting" | "success" | "failed";
+    step:
+      | "idle"
+      | "processing"
+      | "encoding"
+      | "uploading"
+      | "google_processing"
+      | "connecting"
+      | "success"
+      | "failed";
     message: string;
     uploadPct?: number;
   } | null>(null);
@@ -349,14 +397,12 @@ function PublishPage() {
   const handlePushToCustomTour = async () => {
     if (!user) return;
     const isAdmin =
-      user?.email === "vista360gtp@gmail.com" ||
-      user?.email === "er.prashantyadav37@gmail.com";
-    const canUseCustomTour =
-      isAdmin || profile?.plan === "pro" || profile?.plan === "agency";
+      user?.email === "vista360gtp@gmail.com" || user?.email === "er.prashantyadav37@gmail.com";
+    const canUseCustomTour = isAdmin || profile?.plan === "pro" || profile?.plan === "agency";
 
     if (!canUseCustomTour) {
       toast.error(
-        "1-Click Custom Tour conversion requires a Pro or Agency subscription. Please upgrade in Settings."
+        "1-Click Custom Tour conversion requires a Pro or Agency subscription. Please upgrade in Settings.",
       );
       return;
     }
@@ -370,13 +416,9 @@ function PublishPage() {
     setCustomConvertProgress({ pct: 0, message: "Initializing conversion..." });
 
     try {
-      const { newTourId } = await pushTourToCustom(
-        tourId,
-        user.id,
-        (pct, message) => {
-          setCustomConvertProgress({ pct, message });
-        },
-      );
+      const { newTourId } = await pushTourToCustom(tourId, user.id, (pct, message) => {
+        setCustomConvertProgress({ pct, message });
+      });
 
       toast.success("Tour converted to Custom Tour successfully!");
       setConvertingToCustom(false);
@@ -434,7 +476,9 @@ function PublishPage() {
   const [uploadingNadirLogo, setUploadingNadirLogo] = useState(false);
 
   const [savingSettings, setSavingSettings] = useState(false);
-  const [exportProgress, setExportProgress] = useState<{ message: string; pct: number } | null>(null);
+  const [exportProgress, setExportProgress] = useState<{ message: string; pct: number } | null>(
+    null,
+  );
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [syncingConnections, setSyncingConnections] = useState(false);
   // Guard ref: prevents the auto-sync useEffect from double-firing when publishAll
@@ -495,7 +539,9 @@ function PublishPage() {
       return;
     }
     setCheckingStatusPhotoId(photo.id);
-    const tid = toast.loading(`Checking status of "${photo.filename || "Scene"}" on Google Maps...`);
+    const tid = toast.loading(
+      `Checking status of "${photo.filename || "Scene"}" on Google Maps...`,
+    );
     try {
       const { data, error } = await supabase.functions.invoke("streetview-publish", {
         body: {
@@ -513,18 +559,17 @@ function PublishPage() {
       } else if (data?.rejectionReason === "REJECTED_UNKNOWN") {
         toast.info(
           `"${photo.filename || "Scene"}" is in Google's secondary review queue (typically takes 2–24h). It will publish automatically.`,
-          { id: tid, duration: 8000 }
+          { id: tid, duration: 8000 },
         );
       } else if (data?.status === "FAILED") {
         toast.error(
           `Google rejected "${photo.filename || "Scene"}": ${data?.rejectionReason || "Processing failed"}`,
-          { id: tid }
+          { id: tid },
         );
       } else {
-        toast.info(
-          `"${photo.filename || "Scene"}" is currently processing on Google Maps.`,
-          { id: tid }
-        );
+        toast.info(`"${photo.filename || "Scene"}" is currently processing on Google Maps.`, {
+          id: tid,
+        });
       }
     } catch (err: any) {
       console.error("Single status check error:", err);
@@ -591,12 +636,7 @@ function PublishPage() {
     // ─── Performance: Fire all independent DB queries simultaneously ─────────
     // Previously 6 sequential round-trips (~600ms). Now a single parallel batch
     // (~150ms). Business logic order is preserved — only scheduling changes.
-    const [
-      { data: t },
-      { data: ps },
-      { data: conns },
-      { data: is },
-    ] = await Promise.all([
+    const [{ data: t }, { data: ps }, { data: conns }, { data: is }] = await Promise.all([
       supabase.from("tours").select("*").eq("id", tourId).maybeSingle(),
       supabase.from("photos").select("*").eq("tour_id", tourId),
       supabase.from("connections").select("*").eq("tour_id", tourId),
@@ -606,18 +646,21 @@ function PublishPage() {
     // ─── Google OAuth token — fire and forget (non-blocking) ─────────────────
     // Fetching the token no longer blocks the initial render. The UI shows
     // the "Connect Google Account" button immediately; the token arrives shortly after.
-    supabase.functions.invoke("google-oauth", {
-      body: { action: "get_valid_token", user_id: user.id },
-    }).then(({ data, error }: { data: any; error: any }) => {
-      if (error) {
-        console.error("Google Auth function error:", error);
-      } else if (data?.error) {
-        console.error("Google Auth data error:", data.error);
-      } else if (data?.access_token) {
-        setAccessToken(data.access_token);
-        if (data.google_email) setGoogleEmail(data.google_email);
-      }
-    }).catch((e: unknown) => console.error("Not connected to Google:", e));
+    supabase.functions
+      .invoke("google-oauth", {
+        body: { action: "get_valid_token", user_id: user.id },
+      })
+      .then(({ data, error }: { data: any; error: any }) => {
+        if (error) {
+          console.error("Google Auth function error:", error);
+        } else if (data?.error) {
+          console.error("Google Auth data error:", data.error);
+        } else if (data?.access_token) {
+          setAccessToken(data.access_token);
+          if (data.google_email) setGoogleEmail(data.google_email);
+        }
+      })
+      .catch((e: unknown) => console.error("Not connected to Google:", e));
 
     // ─── Profile — fire and forget (non-blocking) ─────────────────────────────
     supabase
@@ -625,12 +668,16 @@ function PublishPage() {
       .select("plan, billing_cycle_tours_used, credits, trial_ends_at, created_at")
       .eq("id", user.id)
       .maybeSingle()
-      .then(({ data: p }: { data: any }) => { if (p) setProfile(p); })
+      .then(({ data: p }: { data: any }) => {
+        if (p) setProfile(p);
+      })
       .catch((e: unknown) => console.error("Failed to load user profile:", e));
 
     // ─── storage_cleared redirect (must happen before any state is set) ───────
     if ((t as any)?.storage_cleared) {
-      toast.error("This tour's database images have been cleared. It is live on Google Street View and cannot be edited.");
+      toast.error(
+        "This tour's database images have been cleared. It is live on Google Street View and cannot be edited.",
+      );
       if (typeof window !== "undefined") {
         window.location.href = "/tours/";
       }
@@ -761,21 +808,29 @@ function PublishPage() {
     }
 
     const isAdmin =
-      user?.email === "vista360gtp@gmail.com" ||
-      user?.email === "er.prashantyadav37@gmail.com";
+      user?.email === "vista360gtp@gmail.com" || user?.email === "er.prashantyadav37@gmail.com";
     const isTrialUser = (profile?.plan ?? "trial") === "trial";
     const isTrialExpired =
       isTrialUser &&
       ((profile?.trial_ends_at && new Date(profile.trial_ends_at).getTime() < Date.now()) ||
-        (profile?.created_at && Date.now() - new Date(profile.created_at).getTime() > 7 * 86400000));
+        (profile?.created_at &&
+          Date.now() - new Date(profile.created_at).getTime() > 7 * 86400000));
     const isPaidPlanExpired =
       !isTrialUser &&
       !!profile?.trial_ends_at &&
       new Date(profile.trial_ends_at).getTime() < Date.now();
     const isPlanExpired = isTrialExpired || isPaidPlanExpired;
 
-    const baseLimit = isAdmin ? 9999 : isPlanExpired ? 0 : (planLimit[profile?.plan ?? "trial"] ?? 1);
-    const totalAllowance = isAdmin ? 9999 : isPlanExpired ? 0 : Math.max(profile?.credits ?? 0, baseLimit);
+    const baseLimit = isAdmin
+      ? 9999
+      : isPlanExpired
+        ? 0
+        : (planLimit[profile?.plan ?? "trial"] ?? 1);
+    const totalAllowance = isAdmin
+      ? 9999
+      : isPlanExpired
+        ? 0
+        : Math.max(profile?.credits ?? 0, baseLimit);
     const used = profile?.billing_cycle_tours_used ?? 0;
     const isAlreadyPublished = tour?.has_been_published ?? false;
 
@@ -791,9 +846,13 @@ function PublishPage() {
     }
 
     // Fix 4.2 — Preflight validation check
-    const noGps = photos.filter((p) => !p.latitude || !p.longitude || (p.latitude === 0 && p.longitude === 0));
+    const noGps = photos.filter(
+      (p) => !p.latitude || !p.longitude || (p.latitude === 0 && p.longitude === 0),
+    );
     if (noGps.length > 0) {
-      toast.error(`${noGps.length} scene(s) have missing GPS coordinates — Google Street View will reject them.`);
+      toast.error(
+        `${noGps.length} scene(s) have missing GPS coordinates — Google Street View will reject them.`,
+      );
       return;
     }
 
@@ -802,7 +861,9 @@ function PublishPage() {
     }
 
     if (nadirType === "Tour level" && !nadirLogoUrl) {
-      toast.warning("Notice: 'Tour level' nadir selected but no logo uploaded — nadir patch will be skipped.");
+      toast.warning(
+        "Notice: 'Tour level' nadir selected but no logo uploaded — nadir patch will be skipped.",
+      );
     }
 
     setConfirm(true);
@@ -827,18 +888,33 @@ function PublishPage() {
     }
 
     const needsSync = !tour.streetview_connections_synced;
-    const shouldSync = allPublished && needsSync && accessToken && !publishing && !isSyncingFromPublish.current;
+    const shouldSync =
+      allPublished && needsSync && accessToken && !publishing && !isSyncingFromPublish.current;
 
     if (shouldSync) {
       setPrevWasProcessing(false);
       toast.info("All scenes processed! Automatically syncing connections on Google Maps...");
       syncConnectionsOnly();
-    } else if (allPublished && prevWasProcessing && needsSync && accessToken && !publishing && !isSyncingFromPublish.current) {
+    } else if (
+      allPublished &&
+      prevWasProcessing &&
+      needsSync &&
+      accessToken &&
+      !publishing &&
+      !isSyncingFromPublish.current
+    ) {
       setPrevWasProcessing(false);
       toast.info("All scenes processed! Automatically syncing connections on Google Maps...");
       syncConnectionsOnly();
     }
-  }, [photos, tour?.type, tour?.streetview_connections_synced, accessToken, publishing, prevWasProcessing]);
+  }, [
+    photos,
+    tour?.type,
+    tour?.streetview_connections_synced,
+    accessToken,
+    publishing,
+    prevWasProcessing,
+  ]);
 
   const connectGoogle = async () => {
     try {
@@ -997,7 +1073,9 @@ function PublishPage() {
       // Fetch the latest photo records from the database to skip already published/processing scenes
       const { data: dbPhotos } = await supabase
         .from("photos")
-        .select("id, streetview_status, streetview_photo_id, file_url, filename, latitude, longitude, heading, pitch, roll, island_id, capture_time, order_index, uploaded_at, size_bytes")
+        .select(
+          "id, streetview_status, streetview_photo_id, file_url, filename, latitude, longitude, heading, pitch, roll, island_id, capture_time, order_index, uploaded_at, size_bytes",
+        )
         .eq("tour_id", tourId);
 
       const sortedDbPhotos = ((dbPhotos as any[]) ?? []).sort((a, b) => {
@@ -1025,7 +1103,10 @@ function PublishPage() {
           current: alreadyDone,
           total: photoList.length,
           step: "idle",
-          message: alreadyDone > 0 ? `Resuming publish (${alreadyDone} already uploaded)...` : "Starting publish...",
+          message:
+            alreadyDone > 0
+              ? `Resuming publish (${alreadyDone} already uploaded)...`
+              : "Starting publish...",
         });
       }
 
@@ -1052,7 +1133,9 @@ function PublishPage() {
             break;
           } catch (procErr: any) {
             lastPrepErr = procErr?.message || String(procErr);
-            console.warn(`Scene "${sceneName}" nadir processing attempt ${fetchAttempt} failed (${lastPrepErr}), falling back to raw fetch.`);
+            console.warn(
+              `Scene "${sceneName}" nadir processing attempt ${fetchAttempt} failed (${lastPrepErr}), falling back to raw fetch.`,
+            );
             // Fallback: fetch the raw image file directly
             try {
               const rawRes = await fetch(targetPhoto.file_url);
@@ -1077,7 +1160,9 @@ function PublishPage() {
         }
 
         if (!processedBlob) {
-          console.error(`Scene "${sceneName}" could not be fetched after 3 attempts. Last error: ${lastPrepErr}`);
+          console.error(
+            `Scene "${sceneName}" could not be fetched after 3 attempts. Last error: ${lastPrepErr}`,
+          );
           return null;
         }
 
@@ -1163,7 +1248,7 @@ function PublishPage() {
           const arrBuf = await processedBlob.slice(0, 65536).arrayBuffer();
           const dims = getJpegDimensionsFromSof(new Uint8Array(arrBuf));
           if (dims && (dims.width < 3840 || dims.height < 1920)) {
-            resolutionError = `Image resolution is only ${dims.width}×${dims.height} (${((dims.width * dims.height)/1000000).toFixed(1)} MP). Google Street View requires at least 4K (3840×1920 / 7.5+ MP). Please replace with the original full-resolution photo.`;
+            resolutionError = `Image resolution is only ${dims.width}×${dims.height} (${((dims.width * dims.height) / 1000000).toFixed(1)} MP). Google Street View requires at least 4K (3840×1920 / 7.5+ MP). Please replace with the original full-resolution photo.`;
           }
         } catch {}
 
@@ -1177,7 +1262,10 @@ function PublishPage() {
           try {
             await supabase
               .from("photos")
-              .update({ streetview_status: "FAILED", streetview_rejection_reason: "REJECTED_TOO_SMALL" } as any)
+              .update({
+                streetview_status: "FAILED",
+                streetview_rejection_reason: "REJECTED_TOO_SMALL",
+              } as any)
               .eq("id", photo.id);
           } catch {}
           photoIndex++;
@@ -1307,7 +1395,9 @@ function PublishPage() {
               attempt >= 2;
             if (should360Heal) {
               try {
-                console.info(`Auto-normalizing Scene ${alreadyDone + photoIndex} (attempt ${attempt}): stripping camera XMP and re-normalizing to 2:1...`);
+                console.info(
+                  `Auto-normalizing Scene ${alreadyDone + photoIndex} (attempt ${attempt}): stripping camera XMP and re-normalizing to 2:1...`,
+                );
                 processedBlob = await ensureGPanoXmpBlob(processedBlob, {
                   heading: photo.heading || 0,
                   pitch: photo.pitch || 0,
@@ -1319,8 +1409,11 @@ function PublishPage() {
               }
             }
             if (attempt < 6) {
-              const isQuota = lastErrorMsg.toLowerCase().includes("quota") || lastErrorMsg.includes("429");
-              const is503 = lastErrorMsg.toLowerCase().includes("503") || lastErrorMsg.toLowerCase().includes("unavailable");
+              const isQuota =
+                lastErrorMsg.toLowerCase().includes("quota") || lastErrorMsg.includes("429");
+              const is503 =
+                lastErrorMsg.toLowerCase().includes("503") ||
+                lastErrorMsg.toLowerCase().includes("unavailable");
               const isRateLimit = isQuota || is503;
               // Fix 4.5: respect Retry-After header on 429 responses
               const retryAfterMatch = lastErrorMsg.match(/RETRY_AFTER:(\d+)/);
@@ -1355,17 +1448,27 @@ function PublishPage() {
           ) {
             const cleanMsg = lastErrorMsg.replace(/^RESOLUTION_TOO_SMALL:\s*/, "");
             errorMsg = `Scene ${alreadyDone + photoIndex} ("${photoName}") failed: ${cleanMsg}`;
-          } else if (lastErrorMsg.toLowerCase().includes("not a 360 photo") || lastErrorMsg.toLowerCase().includes("equirectangular")) {
+          } else if (
+            lastErrorMsg.toLowerCase().includes("not a 360 photo") ||
+            lastErrorMsg.toLowerCase().includes("equirectangular")
+          ) {
             errorMsg = `Scene ${alreadyDone + photoIndex} ("${photoName}") failed: Google rejected this image — it is not an equirectangular 360° photo (requires 2:1 aspect ratio). Please remove or replace this scene.`;
           } else if (lastErrorMsg.includes("UPLOAD_TIMEOUT")) {
             errorMsg = `Scene ${alreadyDone + photoIndex} ("${photoName}") failed: Upload timed out. The file is likely too large or your connection is too slow. Try compressing the image and re-uploading.`;
-          } else if (lastErrorMsg.includes("NETWORK_ERROR") || lastErrorMsg.includes("Failed to fetch")) {
+          } else if (
+            lastErrorMsg.includes("NETWORK_ERROR") ||
+            lastErrorMsg.includes("Failed to fetch")
+          ) {
             errorMsg = `Scene ${alreadyDone + photoIndex} ("${photoName}") failed: Network error reaching Google. Check your internet connection and try again.`;
           } else if (lastErrorMsg.includes("403")) {
             errorMsg = `Scene ${alreadyDone + photoIndex} ("${photoName}") failed: Google rejected upload (403 Forbidden). Ensure the Street View Publish API is enabled in Google Cloud Console.`;
           } else if (lastErrorMsg.includes("401")) {
             errorMsg = `Scene ${alreadyDone + photoIndex} ("${photoName}") failed: Google OAuth token expired. Please disconnect and reconnect your Google account, then retry.`;
-          } else if (lastErrorMsg.includes("429") || lastErrorMsg.toLowerCase().includes("quota") || lastErrorMsg.toLowerCase().includes("rate")) {
+          } else if (
+            lastErrorMsg.includes("429") ||
+            lastErrorMsg.toLowerCase().includes("quota") ||
+            lastErrorMsg.toLowerCase().includes("rate")
+          ) {
             errorMsg = `Scene ${alreadyDone + photoIndex} ("${photoName}") failed: Google API rate limit hit. Please wait a few minutes before retrying this scene.`;
           } else {
             errorMsg = `Scene ${alreadyDone + photoIndex} ("${photoName}") failed: ${lastErrorMsg}`;
@@ -1377,7 +1480,9 @@ function PublishPage() {
               .from("photos")
               .update({
                 streetview_status: "FAILED",
-                streetview_rejection_reason: lastErrorMsg.includes("RESOLUTION_TOO_SMALL") ? "REJECTED_TOO_SMALL" : undefined
+                streetview_rejection_reason: lastErrorMsg.includes("RESOLUTION_TOO_SMALL")
+                  ? "REJECTED_TOO_SMALL"
+                  : undefined,
               } as any)
               .eq("id", photo.id);
           } catch {}
@@ -1466,11 +1571,21 @@ function PublishPage() {
           .eq("tour_id", tourId);
 
         if (currentTourPhotos && currentTourPhotos.length > 0) {
-          const processingScenes = currentTourPhotos.filter((p: any) => p.streetview_status === "PROCESSING");
-          const readyCount = currentTourPhotos.filter((p: any) => p.streetview_status === "PUBLISHED").length;
-          const failedScenes = currentTourPhotos.filter((p: any) => p.streetview_status === "FAILED");
-          const reviewScenes = processingScenes.filter((p: any) => p.streetview_rejection_reason === "REJECTED_UNKNOWN");
-          const strictlyProcessing = processingScenes.filter((p: any) => p.streetview_rejection_reason !== "REJECTED_UNKNOWN");
+          const processingScenes = currentTourPhotos.filter(
+            (p: any) => p.streetview_status === "PROCESSING",
+          );
+          const readyCount = currentTourPhotos.filter(
+            (p: any) => p.streetview_status === "PUBLISHED",
+          ).length;
+          const failedScenes = currentTourPhotos.filter(
+            (p: any) => p.streetview_status === "FAILED",
+          );
+          const reviewScenes = processingScenes.filter(
+            (p: any) => p.streetview_rejection_reason === "REJECTED_UNKNOWN",
+          );
+          const strictlyProcessing = processingScenes.filter(
+            (p: any) => p.streetview_rejection_reason !== "REJECTED_UNKNOWN",
+          );
           const totalCount = currentTourPhotos.length;
 
           failedScenes.forEach((p: any) => {
@@ -1481,16 +1596,16 @@ function PublishPage() {
                 reason === "REJECTED_NOT_PANORAMA"
                   ? "Not recognized as a valid 360° panorama"
                   : reason === "REJECTED_INSUFFICIENT_GPS"
-                  ? "Missing or invalid GPS coordinates"
-                  : reason === "REJECTED_TOO_SMALL"
-                  ? "Image resolution is below Street View minimum"
-                  : reason === "REJECTED_DUPLICATE"
-                  ? "Google detected a duplicate image at this location"
-                  : reason === "REJECTED_CORRUPT_DATA"
-                  ? "Image file data is corrupted"
-                  : reason
-                  ? `Google rejection code: ${reason}`
-                  : "Google could not process this image";
+                    ? "Missing or invalid GPS coordinates"
+                    : reason === "REJECTED_TOO_SMALL"
+                      ? "Image resolution is below Street View minimum"
+                      : reason === "REJECTED_DUPLICATE"
+                        ? "Google detected a duplicate image at this location"
+                        : reason === "REJECTED_CORRUPT_DATA"
+                          ? "Image file data is corrupted"
+                          : reason
+                            ? `Google rejection code: ${reason}`
+                            : "Google could not process this image";
               toast.error(
                 `Google rejected "${p.filename || "Scene"}" during processing: ${explanation}.`,
                 { duration: 15000 },
@@ -1517,9 +1632,10 @@ function PublishPage() {
             total: totalCount,
             step: "google_processing",
             uploadPct: pct,
-            message: reviewScenes.length > 0
-              ? `Google processing scenes (${readyCount} published, ${reviewScenes.length} in review)...`
-              : `Google processing scenes (${readyCount}/${totalCount} ready)... Please keep this window open.`,
+            message:
+              reviewScenes.length > 0
+                ? `Google processing scenes (${readyCount} published, ${reviewScenes.length} in review)...`
+                : `Google processing scenes (${readyCount}/${totalCount} ready)... Please keep this window open.`,
           });
 
           if (strictlyProcessing.length === 0) {
@@ -1548,7 +1664,9 @@ function PublishPage() {
         console.warn("Connection sync notice:", connErr);
       } finally {
         // Release the guard after a short delay to allow state updates to settle
-        setTimeout(() => { isSyncingFromPublish.current = false; }, 5000);
+        setTimeout(() => {
+          isSyncingFromPublish.current = false;
+        }, 5000);
       }
 
       const isAlreadyPublished = tour?.has_been_published ?? false;
@@ -1581,9 +1699,7 @@ function PublishPage() {
           } as any)
           .eq("id", user.id);
         setProfile((prev: any) =>
-          prev
-            ? { ...prev, billing_cycle_tours_used: currentUsed + 1 }
-            : null
+          prev ? { ...prev, billing_cycle_tours_used: currentUsed + 1 } : null,
         );
       }
 
@@ -1597,9 +1713,13 @@ function PublishPage() {
       });
 
       if (failedCount > 0) {
-        toast.warning(`Published ${photoList.length - failedCount} of ${photoList.length} scenes. ${failedCount} scenes failed.`);
+        toast.warning(
+          `Published ${photoList.length - failedCount} of ${photoList.length} scenes. ${failedCount} scenes failed.`,
+        );
       } else {
-        toast.success(`All ${photoList.length} scene${photoList.length === 1 ? "" : "s"} published and connections linked on Google Maps!`);
+        toast.success(
+          `All ${photoList.length} scene${photoList.length === 1 ? "" : "s"} published and connections linked on Google Maps!`,
+        );
       }
       load();
 
@@ -1716,7 +1836,9 @@ function PublishPage() {
         const arrBuf = await processedBlob.slice(0, 65536).arrayBuffer();
         const dims = getJpegDimensionsFromSof(new Uint8Array(arrBuf));
         if (dims && (dims.width < 3840 || dims.height < 1920)) {
-          throw new Error(`RESOLUTION_TOO_SMALL: Image resolution is only ${dims.width}×${dims.height} (${((dims.width * dims.height)/1000000).toFixed(1)} MP). Google Street View requires at least 4K (3840×1920 / 7.5+ MP). Please replace with the original full-resolution photo.`);
+          throw new Error(
+            `RESOLUTION_TOO_SMALL: Image resolution is only ${dims.width}×${dims.height} (${((dims.width * dims.height) / 1000000).toFixed(1)} MP). Google Street View requires at least 4K (3840×1920 / 7.5+ MP). Please replace with the original full-resolution photo.`,
+          );
         }
       } catch (dimErr: any) {
         if (dimErr.message?.startsWith("RESOLUTION_TOO_SMALL")) throw dimErr;
@@ -1730,11 +1852,15 @@ function PublishPage() {
       });
 
       const targetLat =
-        typeof photoToPublish.latitude === "number" && !isNaN(photoToPublish.latitude) && photoToPublish.latitude !== 0
+        typeof photoToPublish.latitude === "number" &&
+        !isNaN(photoToPublish.latitude) &&
+        photoToPublish.latitude !== 0
           ? photoToPublish.latitude
           : (tour?.latitude ?? 23.02463);
       const targetLng =
-        typeof photoToPublish.longitude === "number" && !isNaN(photoToPublish.longitude) && photoToPublish.longitude !== 0
+        typeof photoToPublish.longitude === "number" &&
+        !isNaN(photoToPublish.longitude) &&
+        photoToPublish.longitude !== 0
           ? photoToPublish.longitude
           : (tour?.longitude ?? 72.56436);
 
@@ -1832,7 +1958,9 @@ function PublishPage() {
             attempt >= 2;
           if (should360HealSingle) {
             try {
-              console.info(`Auto-normalizing single scene (attempt ${attempt}): stripping camera XMP and re-normalizing to 2:1...`);
+              console.info(
+                `Auto-normalizing single scene (attempt ${attempt}): stripping camera XMP and re-normalizing to 2:1...`,
+              );
               processedBlob = await ensureGPanoXmpBlob(processedBlob, {
                 heading: photoToPublish.heading || 0,
                 pitch: photoToPublish.pitch || 0,
@@ -1844,8 +1972,11 @@ function PublishPage() {
             }
           }
           if (attempt < 6) {
-            const isQuota = lastErrorMsg.toLowerCase().includes("quota") || lastErrorMsg.includes("429");
-            const is503 = lastErrorMsg.toLowerCase().includes("503") || lastErrorMsg.toLowerCase().includes("unavailable");
+            const isQuota =
+              lastErrorMsg.toLowerCase().includes("quota") || lastErrorMsg.includes("429");
+            const is503 =
+              lastErrorMsg.toLowerCase().includes("503") ||
+              lastErrorMsg.toLowerCase().includes("unavailable");
             const isRateLimit = isQuota || is503;
             // Fix 4.5: respect Retry-After header on 429 responses
             const retryAfterMatch = lastErrorMsg.match(/RETRY_AFTER:(\d+)/);
@@ -1860,7 +1991,9 @@ function PublishPage() {
         throw new Error(lastErrorMsg);
       }
 
-      toast.success(`"${photoToPublish.filename || "Scene"}" sent to Google Maps — processing started.`);
+      toast.success(
+        `"${photoToPublish.filename || "Scene"}" sent to Google Maps — processing started.`,
+      );
       load();
 
       // Schedule a delayed check: Google sometimes accepts then silently rejects during processing.
@@ -1893,10 +2026,9 @@ function PublishPage() {
               (rawCode
                 ? `Google rejection code: ${rawCode}`
                 : "Google's servers could not process this image during processing.");
-            toast.error(
-              `Google rejected "${delayedCheckName}" during processing: ${explanation}`,
-              { duration: 18000 },
-            );
+            toast.error(`Google rejected "${delayedCheckName}" during processing: ${explanation}`, {
+              duration: 18000,
+            });
             load();
           } else if (rawCode === "REJECTED_UNKNOWN") {
             toast.info(
@@ -1926,7 +2058,10 @@ function PublishPage() {
       ) {
         const cleanMsg = msg.replace(/^RESOLUTION_TOO_SMALL:\s*/, "");
         errorMsg = `Failed to publish "${photoToPublish.filename || "scene"}": ${cleanMsg}`;
-      } else if (msg.toLowerCase().includes("not a 360 photo") || msg.toLowerCase().includes("equirectangular")) {
+      } else if (
+        msg.toLowerCase().includes("not a 360 photo") ||
+        msg.toLowerCase().includes("equirectangular")
+      ) {
         errorMsg = `Google rejected "${photoToPublish.filename || "scene"}": Not an equirectangular 360° photo (requires 2:1 aspect ratio). Please replace this image.`;
       } else if (msg.includes("UPLOAD_TIMEOUT")) {
         errorMsg = `Upload timed out for "${photoToPublish.filename || "scene"}". The file may be too large or your connection too slow. Try compressing and re-uploading.`;
@@ -1936,7 +2071,11 @@ function PublishPage() {
         errorMsg = `Google rejected upload (403 Forbidden): Ensure the Street View Publish API is enabled in Google Cloud Console.`;
       } else if (msg.includes("401")) {
         errorMsg = `Google OAuth token expired. Please disconnect and reconnect your Google account, then retry.`;
-      } else if (msg.includes("429") || msg.toLowerCase().includes("quota") || msg.toLowerCase().includes("rate")) {
+      } else if (
+        msg.includes("429") ||
+        msg.toLowerCase().includes("quota") ||
+        msg.toLowerCase().includes("rate")
+      ) {
         errorMsg = `Google API rate limit hit for "${photoToPublish.filename || "scene"}". Please wait a few minutes before retrying.`;
       } else {
         errorMsg = `Failed to publish "${photoToPublish.filename || "scene"}": ${msg}`;
@@ -1947,7 +2086,9 @@ function PublishPage() {
           .from("photos")
           .update({
             streetview_status: "FAILED",
-            streetview_rejection_reason: msg.includes("RESOLUTION_TOO_SMALL") ? "REJECTED_TOO_SMALL" : undefined
+            streetview_rejection_reason: msg.includes("RESOLUTION_TOO_SMALL")
+              ? "REJECTED_TOO_SMALL"
+              : undefined,
           } as any)
           .eq("id", photoToPublish.id);
       } catch {}
@@ -2072,11 +2213,18 @@ function PublishPage() {
           p.streetview_photo_id.trim().length > 0,
       );
       const publishedPhotoIds = publishedPhotosList.map((p) => p.streetview_photo_id);
-      if (!publishedPhotoIds.length || dbPhotos.some((p: any) =>
-        !p.streetview_photo_id && ["PUBLISHED", "PROCESSING"].includes(p.streetview_status)
-      )) throw new Error("Missing Google photo IDs. Reset stopped to protect existing imagery.");
+      if (
+        !publishedPhotoIds.length ||
+        dbPhotos.some(
+          (p: any) =>
+            !p.streetview_photo_id && ["PUBLISHED", "PROCESSING"].includes(p.streetview_status),
+        )
+      )
+        throw new Error("Missing Google photo IDs. Reset stopped to protect existing imagery.");
 
-      toast.loading(`Deleting ${publishedPhotoIds.length} scene(s) from Google Maps...`, { id: tid });
+      toast.loading(`Deleting ${publishedPhotoIds.length} scene(s) from Google Maps...`, {
+        id: tid,
+      });
       const { removeMappedScenes } = await import("@/lib/delete-scenes");
       await removeMappedScenes(tourId, dbPhotos, true);
       const { error } = await supabase
@@ -2154,34 +2302,34 @@ function PublishPage() {
         link: brandingLink,
         theme_color: themeColor,
         show_watermark: showWatermark,
-        logo_url: logoUrl
+        logo_url: logoUrl,
       },
       controls: {
         fullscreen: fullscreenBtn,
         zoom_in_out: zoomButtons,
         scroll_zoom: scrollZoom,
         autorotate: autorotate,
-        autorotate_speed: Number(autorotateSpeed)
+        autorotate_speed: Number(autorotateSpeed),
       },
       whatsapp: {
         enabled: waEnabled,
         phone_number: waNumber,
         message: waMessage,
-        position: waPosition
+        position: waPosition,
       },
       music: {
         enabled: musicEnabled,
         track_url: musicUrl,
         track_name: musicTitle,
         volume: musicVolume,
-        autoplay: musicAutoplay
+        autoplay: musicAutoplay,
       },
       nadir: {
         type: nadirType,
         size: size,
-        pos: pos
+        pos: pos,
       },
-      scene_tags: existingSettings.scene_tags || {}
+      scene_tags: existingSettings.scene_tags || {},
     });
 
     await saveNadirSettings(nadirType, size, pos);
@@ -2213,32 +2361,32 @@ function PublishPage() {
 
     try {
       setExportProgress({ message: "Preparing tour files...", pct: 5 });
-      
+
       const blob = await exportCustomTour(
         {
           tour: { id: tourId, name: tour.name, custom_settings: tour.custom_settings },
-          photos: photos.map(p => ({
+          photos: photos.map((p) => ({
             id: p.id,
             file_url: p.file_url,
             filename: p.filename,
-            heading: p.heading ?? null
+            heading: p.heading ?? null,
           })),
-          connections: connections.map(c => ({
+          connections: connections.map((c) => ({
             id: c.id,
             from_photo_id: c.from_photo_id,
             to_photo_id: c.to_photo_id,
             heading: c.heading ?? null,
-            metadata: c.metadata ?? null
+            metadata: c.metadata ?? null,
           })),
           nadirType,
           nadirSize: size,
           nadirPos: pos,
           logoUrl: nadirLogoUrl || logoUrl,
-          processNadirFn: processNadirClientSide
+          processNadirFn: processNadirClientSide,
         },
         (msg, pct) => {
           setExportProgress({ message: msg, pct });
-        }
+        },
       );
 
       const url = window.URL.createObjectURL(blob);
@@ -2249,15 +2397,17 @@ function PublishPage() {
       a.click();
       document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
-      
+
       // Mark custom tour as published in database and update local state
       const { error: pubErr } = await supabase
         .from("tours")
         .update({ status: "published", has_been_published: true } as any)
         .eq("id", tourId);
-      
+
       if (!pubErr) {
-        setTour((prev: any) => (prev ? { ...prev, status: "published", has_been_published: true } : null));
+        setTour((prev: any) =>
+          prev ? { ...prev, status: "published", has_been_published: true } : null,
+        );
       }
 
       toast.success("Tour published! Standalone ZIP package downloaded successfully.");
@@ -2286,46 +2436,46 @@ function PublishPage() {
           link: debouncedBrandingLink,
           theme_color: themeColor,
           show_watermark: showWatermark,
-          logo_url: logoUrl
+          logo_url: logoUrl,
         },
         controls: {
           fullscreen: fullscreenBtn,
           zoom_in_out: zoomButtons,
           scroll_zoom: scrollZoom,
           autorotate: autorotate,
-          autorotate_speed: Number(autorotateSpeed)
+          autorotate_speed: Number(autorotateSpeed),
         },
         whatsapp: {
           enabled: waEnabled,
           phone_number: waNumber,
           message: waMessage,
-          position: waPosition
+          position: waPosition,
         },
         music: {
           enabled: musicEnabled,
           track_url: musicUrl,
           track_name: musicTitle,
           volume: musicVolume,
-          autoplay: musicAutoplay
+          autoplay: musicAutoplay,
         },
-        scene_tags: existingSettings.scene_tags || {}
-      })
+        scene_tags: existingSettings.scene_tags || {},
+      }),
     };
     return generateLivePreviewUrl({
       tour: tempTour,
-      photos: photos.map(p => ({
+      photos: photos.map((p) => ({
         id: p.id,
         file_url: p.file_url,
         filename: p.filename,
-        heading: p.heading ?? null
+        heading: p.heading ?? null,
       })),
-      connections: connections.map(c => ({
+      connections: connections.map((c) => ({
         id: c.id,
         from_photo_id: c.from_photo_id,
         to_photo_id: c.to_photo_id,
         heading: c.heading ?? null,
-        metadata: c.metadata ?? null
-      }))
+        metadata: c.metadata ?? null,
+      })),
     });
   }, [
     tour,
@@ -2350,7 +2500,7 @@ function PublishPage() {
     musicUrl,
     musicTitle,
     musicVolume,
-    musicAutoplay
+    musicAutoplay,
   ]);
 
   return (
@@ -2396,7 +2546,9 @@ function PublishPage() {
           <div className="rounded-xl border bg-card p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
             <div>
               <h3 className="text-base font-extrabold text-slate-800">Virtual Tour Settings</h3>
-              <p className="text-xs text-slate-500 font-medium">Configure branding, viewer controls, background music, and export options.</p>
+              <p className="text-xs text-slate-500 font-medium">
+                Configure branding, viewer controls, background music, and export options.
+              </p>
             </div>
 
             <div className="flex items-center gap-2.5">
@@ -2445,7 +2597,9 @@ function PublishPage() {
                   style={{ width: `${exportProgress.pct}%` }}
                 />
               </div>
-              <div className="text-xs text-slate-600 font-semibold truncate">{exportProgress.message}</div>
+              <div className="text-xs text-slate-600 font-semibold truncate">
+                {exportProgress.message}
+              </div>
             </div>
           )}
 
@@ -2455,7 +2609,9 @@ function PublishPage() {
             <div className="space-y-6">
               {/* Branding & Logo Card */}
               <div className="rounded-xl border bg-card p-5 space-y-4 shadow-sm">
-                <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 border-b pb-2">Branding & Logo</h4>
+                <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 border-b pb-2">
+                  Branding & Logo
+                </h4>
                 <div className="space-y-3">
                   <div className="flex gap-4 items-center">
                     <div className="w-14 h-14 rounded-xl border bg-slate-50 flex items-center justify-center overflow-hidden flex-shrink-0">
@@ -2499,7 +2655,9 @@ function PublishPage() {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-slate-700 block">Brand / Company Name</label>
+                    <label className="text-xs font-bold text-slate-700 block">
+                      Brand / Company Name
+                    </label>
                     <Input
                       className="text-xs h-9"
                       placeholder="e.g. Acme Properties"
@@ -2509,7 +2667,9 @@ function PublishPage() {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-slate-700 block">Brand Redirect Link</label>
+                    <label className="text-xs font-bold text-slate-700 block">
+                      Brand Redirect Link
+                    </label>
                     <Input
                       className="text-xs h-9"
                       placeholder="e.g. https://acme.com"
@@ -2542,7 +2702,10 @@ function PublishPage() {
                         onCheckedChange={(v) => setShowWatermark(!!v)}
                         className="cursor-pointer"
                       />
-                      <label htmlFor="watermark-check" className="text-xs font-bold text-slate-650 cursor-pointer select-none">
+                      <label
+                        htmlFor="watermark-check"
+                        className="text-xs font-bold text-slate-650 cursor-pointer select-none"
+                      >
                         Show Watermark
                       </label>
                     </div>
@@ -2551,14 +2714,20 @@ function PublishPage() {
                   {/* Nadir Configuration Section */}
                   <div className="space-y-3 pt-3 border-t">
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-bold text-slate-700 block">Nadir Patch / Blur</label>
-                      <span className="text-[10px] text-slate-400 font-semibold">Cover tripod or place logo patch</span>
+                      <label className="text-xs font-bold text-slate-700 block">
+                        Nadir Patch / Blur
+                      </label>
+                      <span className="text-[10px] text-slate-400 font-semibold">
+                        Cover tripod or place logo patch
+                      </span>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                       {/* Nadir Type */}
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-500 block uppercase">Type</label>
+                        <label className="text-[10px] font-bold text-slate-500 block uppercase">
+                          Type
+                        </label>
                         <select
                           value={nadirType}
                           onChange={(e) => {
@@ -2576,7 +2745,9 @@ function PublishPage() {
 
                       {/* Nadir Position */}
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-500 block uppercase">Position</label>
+                        <label className="text-[10px] font-bold text-slate-500 block uppercase">
+                          Position
+                        </label>
                         <select
                           value={pos}
                           onChange={(e) => {
@@ -2594,7 +2765,9 @@ function PublishPage() {
 
                       {/* Nadir Size */}
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-500 block uppercase">Patch Size</label>
+                        <label className="text-[10px] font-bold text-slate-500 block uppercase">
+                          Patch Size
+                        </label>
                         <select
                           value={size}
                           onChange={(e) => {
@@ -2618,18 +2791,28 @@ function PublishPage() {
 
                     {nadirType === "Tour level" && (
                       <div className="space-y-2 pt-2 border-t border-slate-100 animate-in fade-in duration-200">
-                        <label className="text-xs font-bold text-slate-700 block">Nadir Patch Logo</label>
+                        <label className="text-xs font-bold text-slate-700 block">
+                          Nadir Patch Logo
+                        </label>
                         <div className="flex gap-3 items-center bg-slate-50 p-2.5 rounded-xl border">
                           <div className="w-12 h-12 rounded-lg border bg-white flex items-center justify-center overflow-hidden shrink-0">
                             {nadirLogoUrl || logoUrl ? (
-                              <img src={nadirLogoUrl || logoUrl} alt="Nadir Logo" className="w-full h-full object-contain" />
+                              <img
+                                src={nadirLogoUrl || logoUrl}
+                                alt="Nadir Logo"
+                                className="w-full h-full object-contain"
+                              />
                             ) : (
                               <ImageIcon className="h-4 w-4 text-slate-300" />
                             )}
                           </div>
                           <div className="flex-1 space-y-1">
                             <div className="text-[11px] font-semibold text-slate-600">
-                              {nadirLogoUrl ? "Custom Nadir Logo uploaded" : logoUrl ? "Using Brand Logo" : "No logo uploaded"}
+                              {nadirLogoUrl
+                                ? "Custom Nadir Logo uploaded"
+                                : logoUrl
+                                  ? "Using Brand Logo"
+                                  : "No logo uploaded"}
                             </div>
                             <div className="flex gap-2">
                               <Button
@@ -2685,7 +2868,9 @@ function PublishPage() {
                 <div className="flex justify-between items-center border-b pb-2">
                   <div className="flex items-center gap-1.5">
                     <Music className="h-4 w-4 text-[#0277bd]" />
-                    <h4 className="text-xs font-black uppercase tracking-wider text-slate-400">Background Music</h4>
+                    <h4 className="text-xs font-black uppercase tracking-wider text-slate-400">
+                      Background Music
+                    </h4>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Checkbox
@@ -2697,7 +2882,10 @@ function PublishPage() {
                       }}
                       className="cursor-pointer"
                     />
-                    <label htmlFor="music-enabled-check" className="text-xs font-bold text-slate-650 cursor-pointer select-none">
+                    <label
+                      htmlFor="music-enabled-check"
+                      className="text-xs font-bold text-slate-650 cursor-pointer select-none"
+                    >
                       Enable Music
                     </label>
                   </div>
@@ -2706,7 +2894,9 @@ function PublishPage() {
                 {musicEnabled && (
                   <div className="space-y-4 pt-1 animate-in slide-in-from-top-2 duration-200">
                     <div className="space-y-2">
-                      <label className="text-xs font-bold text-slate-700 block">Select Soothing Track</label>
+                      <label className="text-xs font-bold text-slate-700 block">
+                        Select Soothing Track
+                      </label>
                       <div className="grid grid-cols-1 gap-2">
                         {MUSIC_PRESETS.map((preset) => {
                           const isSelected = musicUrl === preset.url;
@@ -2724,14 +2914,24 @@ function PublishPage() {
                               }`}
                             >
                               <div className="flex items-center gap-2.5">
-                                <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
-                                  isSelected ? "border-[#0277bd] bg-[#0277bd]" : "border-slate-300"
-                                }`}>
-                                  {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                                <div
+                                  className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
+                                    isSelected
+                                      ? "border-[#0277bd] bg-[#0277bd]"
+                                      : "border-slate-300"
+                                  }`}
+                                >
+                                  {isSelected && (
+                                    <div className="w-1.5 h-1.5 rounded-full bg-white" />
+                                  )}
                                 </div>
                                 <div>
-                                  <div className="font-bold text-slate-900 text-xs">{preset.title}</div>
-                                  <div className="text-[10px] text-slate-400 font-normal">{preset.genre} • Copyright-free</div>
+                                  <div className="font-bold text-slate-900 text-xs">
+                                    {preset.title}
+                                  </div>
+                                  <div className="text-[10px] text-slate-400 font-normal">
+                                    {preset.genre} • Copyright-free
+                                  </div>
                                 </div>
                               </div>
                             </div>
@@ -2741,34 +2941,46 @@ function PublishPage() {
                         {/* Custom Track Option */}
                         <div
                           onClick={() => {
-                            if (!MUSIC_PRESETS.some(p => p.url === musicUrl)) return;
+                            if (!MUSIC_PRESETS.some((p) => p.url === musicUrl)) return;
                             setMusicUrl("");
                             setMusicTitle("Custom Audio Track");
                           }}
                           className={`p-2 rounded-lg border text-xs font-semibold flex items-center justify-between cursor-pointer transition-all ${
-                            !MUSIC_PRESETS.some(p => p.url === musicUrl)
+                            !MUSIC_PRESETS.some((p) => p.url === musicUrl)
                               ? "bg-sky-50/80 border-[#0277bd] text-[#0277bd] shadow-xs"
                               : "bg-slate-50/50 border-slate-200 text-slate-700 hover:bg-slate-100/80"
                           }`}
                         >
                           <div className="flex items-center gap-2.5">
-                            <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
-                              !MUSIC_PRESETS.some(p => p.url === musicUrl) ? "border-[#0277bd] bg-[#0277bd]" : "border-slate-300"
-                            }`}>
-                              {!MUSIC_PRESETS.some(p => p.url === musicUrl) && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                            <div
+                              className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
+                                !MUSIC_PRESETS.some((p) => p.url === musicUrl)
+                                  ? "border-[#0277bd] bg-[#0277bd]"
+                                  : "border-slate-300"
+                              }`}
+                            >
+                              {!MUSIC_PRESETS.some((p) => p.url === musicUrl) && (
+                                <div className="w-1.5 h-1.5 rounded-full bg-white" />
+                              )}
                             </div>
                             <div>
-                              <div className="font-bold text-slate-900 text-xs">Custom Audio URL</div>
-                              <div className="text-[10px] text-slate-400 font-normal">Use direct MP3 link</div>
+                              <div className="font-bold text-slate-900 text-xs">
+                                Custom Audio URL
+                              </div>
+                              <div className="text-[10px] text-slate-400 font-normal">
+                                Use direct MP3 link
+                              </div>
                             </div>
                           </div>
                         </div>
                       </div>
                     </div>
 
-                    {!MUSIC_PRESETS.some(p => p.url === musicUrl) && (
+                    {!MUSIC_PRESETS.some((p) => p.url === musicUrl) && (
                       <div className="space-y-1 animate-in fade-in duration-200">
-                        <label className="text-xs font-bold text-slate-700 block">Direct MP3 Audio URL</label>
+                        <label className="text-xs font-bold text-slate-700 block">
+                          Direct MP3 Audio URL
+                        </label>
                         <Input
                           className="text-xs font-mono h-9"
                           placeholder="https://example.com/soothing-music.mp3"
@@ -2798,10 +3010,16 @@ function PublishPage() {
                             }}
                             className="h-7.5 w-7.5 rounded-lg bg-[#0277bd] hover:bg-[#0266a1] text-white shrink-0 cursor-pointer border-0"
                           >
-                            {isPreviewPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 ml-0.5" />}
+                            {isPreviewPlaying ? (
+                              <Pause className="h-3.5 w-3.5" />
+                            ) : (
+                              <Play className="h-3.5 w-3.5 ml-0.5" />
+                            )}
                           </Button>
                           <div className="truncate">
-                            <div className="text-xs font-bold text-white truncate">{musicTitle || "No Track Selected"}</div>
+                            <div className="text-xs font-bold text-white truncate">
+                              {musicTitle || "No Track Selected"}
+                            </div>
                             <div className="text-[9px] text-slate-400 uppercase font-mono tracking-wider">
                               {isPreviewPlaying ? "Playing Preview..." : "Click to Preview Track"}
                             </div>
@@ -2810,7 +3028,9 @@ function PublishPage() {
 
                         <div className="flex items-center gap-1.5 shrink-0">
                           <Volume2 className="h-3.5 w-3.5 text-slate-400" />
-                          <span className="text-xs font-mono text-slate-300 font-bold">{musicVolume}%</span>
+                          <span className="text-xs font-mono text-slate-300 font-bold">
+                            {musicVolume}%
+                          </span>
                         </div>
                       </div>
 
@@ -2848,7 +3068,9 @@ function PublishPage() {
             <div className="space-y-6">
               {/* Controls & Rotation Card */}
               <div className="rounded-xl border bg-card p-5 space-y-4 shadow-sm">
-                <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 border-b pb-2">Controls & Rotation</h4>
+                <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 border-b pb-2">
+                  Controls & Rotation
+                </h4>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   <div className="flex items-center gap-2">
                     <Checkbox
@@ -2857,7 +3079,10 @@ function PublishPage() {
                       onCheckedChange={(v) => setFullscreenBtn(!!v)}
                       className="cursor-pointer"
                     />
-                    <label htmlFor="fullscreen-btn-check" className="text-xs font-bold text-slate-650 cursor-pointer select-none">
+                    <label
+                      htmlFor="fullscreen-btn-check"
+                      className="text-xs font-bold text-slate-650 cursor-pointer select-none"
+                    >
                       Fullscreen Button
                     </label>
                   </div>
@@ -2868,7 +3093,10 @@ function PublishPage() {
                       onCheckedChange={(v) => setZoomButtons(!!v)}
                       className="cursor-pointer"
                     />
-                    <label htmlFor="zoom-btn-check" className="text-xs font-bold text-slate-650 cursor-pointer select-none">
+                    <label
+                      htmlFor="zoom-btn-check"
+                      className="text-xs font-bold text-slate-650 cursor-pointer select-none"
+                    >
                       Zoom Buttons
                     </label>
                   </div>
@@ -2879,7 +3107,10 @@ function PublishPage() {
                       onCheckedChange={(v) => setScrollZoom(!!v)}
                       className="cursor-pointer"
                     />
-                    <label htmlFor="scroll-zoom-check" className="text-xs font-bold text-slate-650 cursor-pointer select-none">
+                    <label
+                      htmlFor="scroll-zoom-check"
+                      className="text-xs font-bold text-slate-650 cursor-pointer select-none"
+                    >
                       Enable Scroll Zoom
                     </label>
                   </div>
@@ -2893,13 +3124,18 @@ function PublishPage() {
                       onCheckedChange={(v) => setAutorotate(!!v)}
                       className="cursor-pointer"
                     />
-                    <label htmlFor="autorotate-check" className="text-xs font-bold text-slate-650 cursor-pointer select-none">
+                    <label
+                      htmlFor="autorotate-check"
+                      className="text-xs font-bold text-slate-650 cursor-pointer select-none"
+                    >
                       Enable Auto-rotation
                     </label>
                   </div>
                   {autorotate && (
                     <div className="space-y-1.5 pl-6 animate-in slide-in-from-top-2 duration-200">
-                      <label className="text-[10px] uppercase font-bold text-slate-500 block">Rotation Speed</label>
+                      <label className="text-[10px] uppercase font-bold text-slate-500 block">
+                        Rotation Speed
+                      </label>
                       <div className="flex items-center gap-3">
                         <Slider
                           value={[autorotateSpeed]}
@@ -2925,7 +3161,9 @@ function PublishPage() {
               {/* WhatsApp Widget Card */}
               <div className="rounded-xl border bg-card p-5 space-y-4 shadow-sm">
                 <div className="flex justify-between items-center border-b pb-2">
-                  <h4 className="text-xs font-black uppercase tracking-wider text-slate-400">WhatsApp Widget</h4>
+                  <h4 className="text-xs font-black uppercase tracking-wider text-slate-400">
+                    WhatsApp Widget
+                  </h4>
                   <div className="flex items-center gap-1.5">
                     <Checkbox
                       id="wa-enabled-check"
@@ -2933,7 +3171,10 @@ function PublishPage() {
                       onCheckedChange={(v) => setWaEnabled(!!v)}
                       className="cursor-pointer"
                     />
-                    <label htmlFor="wa-enabled-check" className="text-xs font-bold text-slate-650 cursor-pointer select-none">
+                    <label
+                      htmlFor="wa-enabled-check"
+                      className="text-xs font-bold text-slate-650 cursor-pointer select-none"
+                    >
                       Enable Widget
                     </label>
                   </div>
@@ -2942,7 +3183,9 @@ function PublishPage() {
                 {waEnabled && (
                   <div className="space-y-3 pt-1 animate-in slide-in-from-top-2 duration-200">
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-slate-700 block">Phone Number (with Country Code)</label>
+                      <label className="text-xs font-bold text-slate-700 block">
+                        Phone Number (with Country Code)
+                      </label>
                       <Input
                         className="text-xs h-9"
                         placeholder="e.g. 919999999999"
@@ -2951,7 +3194,9 @@ function PublishPage() {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-slate-700 block">Prefilled Text Message</label>
+                      <label className="text-xs font-bold text-slate-700 block">
+                        Prefilled Text Message
+                      </label>
                       <Input
                         className="text-xs h-9"
                         placeholder="Hi, I am interested in this property tour!"
@@ -2960,7 +3205,9 @@ function PublishPage() {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-slate-700 block">Button Position</label>
+                      <label className="text-xs font-bold text-slate-700 block">
+                        Button Position
+                      </label>
                       <select
                         value={waPosition}
                         onChange={(e) => setWaPosition(e.target.value)}
@@ -2994,13 +3241,17 @@ function PublishPage() {
           {/* Top info bar */}
           <div className="mb-4 rounded-xl border bg-card p-3 flex flex-wrap items-center justify-between gap-3 max-w-4xl mx-auto">
             <div className="text-sm flex flex-wrap items-center gap-2">
-              <span className="text-muted-foreground text-xs uppercase tracking-wider font-semibold">Account:</span>
+              <span className="text-muted-foreground text-xs uppercase tracking-wider font-semibold">
+                Account:
+              </span>
               <span className="font-medium text-xs">{user?.email ?? "—"}</span>
               {accessToken ? (
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-emerald-700 flex items-center gap-1 text-xs bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 font-medium">
                     <Check className="h-3 w-3" /> Publishing as:{" "}
-                    <strong className="font-bold underline">{googleEmail || "Google Connected"}</strong>
+                    <strong className="font-bold underline">
+                      {googleEmail || "Google Connected"}
+                    </strong>
                   </span>
                   <button
                     onClick={connectGoogle}
@@ -3084,15 +3335,14 @@ function PublishPage() {
                   <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#0277bd] text-white shadow-xs">
                     <Sparkles className="h-4 w-4" />
                   </span>
-                  <h3 className="text-sm font-bold text-slate-800">
-                    Standalone Custom Tour
-                  </h3>
+                  <h3 className="text-sm font-bold text-slate-800">Standalone Custom Tour</h3>
                   <span className="text-[10px] uppercase font-black tracking-wider bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">
                     1-Click
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 font-medium max-w-lg">
-                  Convert this Google Maps tour directly into a Custom Tour with interactive hotspots, branding, audio, and offline export.
+                  Convert this Google Maps tour directly into a Custom Tour with interactive
+                  hotspots, branding, audio, and offline export.
                 </p>
               </div>
 
@@ -3120,7 +3370,7 @@ function PublishPage() {
                       disabled
                       onClick={() =>
                         toast.error(
-                          "1-Click Custom Tour conversion requires a Pro or Agency subscription. Please upgrade in Settings."
+                          "1-Click Custom Tour conversion requires a Pro or Agency subscription. Please upgrade in Settings.",
                         )
                       }
                       className="bg-slate-100 border border-slate-200 text-slate-400 font-bold text-xs h-9.5 px-4.5 rounded-xl shadow-none flex items-center gap-2 cursor-not-allowed opacity-80"
@@ -3139,125 +3389,135 @@ function PublishPage() {
             {/* Unified Publishing & Google Maps Control Panel */}
             <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-b from-slate-50/70 to-slate-100/40 p-5 sm:p-6 space-y-4 shadow-xs">
               {/* Progress Bar (Animated, shows during publish or sync) */}
-              {publishProgress && (() => {
-                const isSuccess = publishProgress.step === "success";
-                const isConnecting = publishProgress.step === "connecting";
-                const isGoogleProcessing = publishProgress.step === "google_processing";
-                const isFailed = publishProgress.step === "failed";
-                const displaySceneNum = Math.min(publishProgress.total, publishProgress.current + 1);
-                const currentUploadPct = publishProgress.uploadPct || 0;
-                const total = publishProgress.total || 1;
+              {publishProgress &&
+                (() => {
+                  const isSuccess = publishProgress.step === "success";
+                  const isConnecting = publishProgress.step === "connecting";
+                  const isGoogleProcessing = publishProgress.step === "google_processing";
+                  const isFailed = publishProgress.step === "failed";
+                  const displaySceneNum = Math.min(
+                    publishProgress.total,
+                    publishProgress.current + 1,
+                  );
+                  const currentUploadPct = publishProgress.uploadPct || 0;
+                  const total = publishProgress.total || 1;
 
-                let calculatedPct = 0;
-                if (isSuccess) {
-                  calculatedPct = 100;
-                } else if (isConnecting) {
-                  calculatedPct = publishProgress.uploadPct || 95;
-                } else if (isGoogleProcessing) {
-                  calculatedPct = publishProgress.uploadPct || 85;
-                } else {
-                  const sceneFraction = (publishProgress.current + (currentUploadPct / 100)) / total;
-                  calculatedPct = Math.min(75, Math.max(3, Math.round(sceneFraction * 75)));
-                }
+                  let calculatedPct = 0;
+                  if (isSuccess) {
+                    calculatedPct = 100;
+                  } else if (isConnecting) {
+                    calculatedPct = publishProgress.uploadPct || 95;
+                  } else if (isGoogleProcessing) {
+                    calculatedPct = publishProgress.uploadPct || 85;
+                  } else {
+                    const sceneFraction =
+                      (publishProgress.current + currentUploadPct / 100) / total;
+                    calculatedPct = Math.min(75, Math.max(3, Math.round(sceneFraction * 75)));
+                  }
 
-                return (
-                  <div
-                    className={`rounded-xl border p-4 shadow-sm transition-all duration-500 animate-in fade-in slide-in-from-bottom-2 ${
-                      isSuccess
-                        ? "border-emerald-300 bg-gradient-to-br from-emerald-50/90 via-green-50/50 to-white shadow-emerald-500/10"
-                        : isFailed
-                          ? "border-red-300 bg-red-50/70"
-                          : "border-sky-200 bg-gradient-to-br from-sky-50/90 via-blue-50/50 to-white shadow-blue-500/5"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      <span
-                        className={`text-[11px] font-black uppercase tracking-wider flex items-center gap-1.5 ${
-                          isSuccess
-                            ? "text-emerald-700"
-                            : isFailed
-                              ? "text-red-700"
-                              : "text-[#0277bd]"
-                        }`}
-                      >
+                  return (
+                    <div
+                      className={`rounded-xl border p-4 shadow-sm transition-all duration-500 animate-in fade-in slide-in-from-bottom-2 ${
+                        isSuccess
+                          ? "border-emerald-300 bg-gradient-to-br from-emerald-50/90 via-green-50/50 to-white shadow-emerald-500/10"
+                          : isFailed
+                            ? "border-red-300 bg-red-50/70"
+                            : "border-sky-200 bg-gradient-to-br from-sky-50/90 via-blue-50/50 to-white shadow-blue-500/5"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <span
+                          className={`text-[11px] font-black uppercase tracking-wider flex items-center gap-1.5 ${
+                            isSuccess
+                              ? "text-emerald-700"
+                              : isFailed
+                                ? "text-red-700"
+                                : "text-[#0277bd]"
+                          }`}
+                        >
+                          {isSuccess ? (
+                            <>
+                              <CheckCircle2 className="h-4 w-4 text-emerald-600 animate-in zoom-in" />
+                              Publishing Complete
+                            </>
+                          ) : isConnecting ? (
+                            <>
+                              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0277bd]" />
+                              Syncing Connections to Google Maps
+                            </>
+                          ) : isGoogleProcessing ? (
+                            <>
+                              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0277bd]" />
+                              Processing Scenes on Google Maps
+                            </>
+                          ) : (
+                            <>
+                              <UploadIcon className="h-3.5 w-3.5 text-[#0277bd]" />
+                              Publishing Scene {displaySceneNum} of {publishProgress.total}
+                            </>
+                          )}
+                        </span>
+                        <span
+                          className={`text-sm font-black font-mono tracking-tight ${
+                            isSuccess ? "text-emerald-700" : "text-[#0277bd]"
+                          }`}
+                        >
+                          {calculatedPct}%
+                        </span>
+                      </div>
+
+                      {/* Animated Progress Bar */}
+                      <div className="w-full h-3 bg-slate-200/80 rounded-full overflow-hidden mb-2.5 p-0.5 shadow-inner">
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ease-out relative overflow-hidden ${
+                            isSuccess
+                              ? "bg-gradient-to-r from-emerald-500 via-teal-500 to-green-500 shadow-md shadow-emerald-500/25"
+                              : isFailed
+                                ? "bg-red-500"
+                                : "bg-gradient-to-r from-[#0277bd] via-[#0288d1] to-[#4fc3f7] shadow-sm shadow-blue-500/20"
+                          }`}
+                          style={{
+                            width: `${calculatedPct}%`,
+                          }}
+                        >
+                          {!isSuccess && !isFailed && (
+                            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/35 to-transparent -translate-x-full animate-[shimmer_1.8s_infinite]" />
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 text-xs font-semibold">
                         {isSuccess ? (
-                          <>
-                            <CheckCircle2 className="h-4 w-4 text-emerald-600 animate-in zoom-in" />
-                            Publishing Complete
-                          </>
-                        ) : isConnecting ? (
-                          <>
-                            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0277bd]" />
-                            Syncing Connections to Google Maps
-                          </>
-                        ) : isGoogleProcessing ? (
-                          <>
-                            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0277bd]" />
-                            Processing Scenes on Google Maps
-                          </>
+                          <div className="flex items-center gap-1.5 text-emerald-700 font-bold">
+                            <Check className="h-4 w-4 text-emerald-600 shrink-0" />
+                            <span>
+                              All scenes published & connections 100% synced on Google Maps!
+                            </span>
+                          </div>
+                        ) : isFailed ? (
+                          <div className="flex items-center gap-1.5 text-red-700 font-medium">
+                            <AlertCircle className="h-4 w-4 text-red-600 shrink-0" />
+                            <span className="truncate">{publishProgress.message}</span>
+                          </div>
                         ) : (
-                          <>
-                            <UploadIcon className="h-3.5 w-3.5 text-[#0277bd]" />
-                            Publishing Scene {displaySceneNum} of {publishProgress.total}
-                          </>
-                        )}
-                      </span>
-                      <span
-                        className={`text-sm font-black font-mono tracking-tight ${
-                          isSuccess ? "text-emerald-700" : "text-[#0277bd]"
-                        }`}
-                      >
-                        {calculatedPct}%
-                      </span>
-                    </div>
-
-                    {/* Animated Progress Bar */}
-                    <div className="w-full h-3 bg-slate-200/80 rounded-full overflow-hidden mb-2.5 p-0.5 shadow-inner">
-                      <div
-                        className={`h-full rounded-full transition-all duration-500 ease-out relative overflow-hidden ${
-                          isSuccess
-                            ? "bg-gradient-to-r from-emerald-500 via-teal-500 to-green-500 shadow-md shadow-emerald-500/25"
-                            : isFailed
-                              ? "bg-red-500"
-                              : "bg-gradient-to-r from-[#0277bd] via-[#0288d1] to-[#4fc3f7] shadow-sm shadow-blue-500/20"
-                        }`}
-                        style={{
-                          width: `${calculatedPct}%`,
-                        }}
-                      >
-                        {!isSuccess && !isFailed && (
-                          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/35 to-transparent -translate-x-full animate-[shimmer_1.8s_infinite]" />
+                          <div className="flex items-center gap-2 text-slate-700">
+                            <Clock className="h-3.5 w-3.5 text-[#0277bd] animate-spin shrink-0" />
+                            <span className="truncate">{publishProgress.message}</span>
+                          </div>
                         )}
                       </div>
                     </div>
-
-                    <div className="flex items-center gap-2 text-xs font-semibold">
-                      {isSuccess ? (
-                        <div className="flex items-center gap-1.5 text-emerald-700 font-bold">
-                          <Check className="h-4 w-4 text-emerald-600 shrink-0" />
-                          <span>All scenes published & connections 100% synced on Google Maps!</span>
-                        </div>
-                      ) : isFailed ? (
-                        <div className="flex items-center gap-1.5 text-red-700 font-medium">
-                          <AlertCircle className="h-4 w-4 text-red-600 shrink-0" />
-                          <span className="truncate">{publishProgress.message}</span>
-                        </div>
-                      ) : (
-                        <div className="flex items-center gap-2 text-slate-700">
-                          <Clock className="h-3.5 w-3.5 text-[#0277bd] animate-spin shrink-0" />
-                          <span className="truncate">{publishProgress.message}</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })()}
+                  );
+                })()}
 
               {/* Status Header: Consolidated Overview */}
               {(() => {
-                const isAllPublished = photos.length > 0 && photos.every((p) => p.streetview_status === "PUBLISHED");
+                const isAllPublished =
+                  photos.length > 0 && photos.every((p) => p.streetview_status === "PUBLISHED");
                 const hasProcessing = photos.some((p) => p.streetview_status === "PROCESSING");
-                const publishedCount = photos.filter((p) => p.streetview_status === "PUBLISHED").length;
+                const publishedCount = photos.filter(
+                  (p) => p.streetview_status === "PUBLISHED",
+                ).length;
 
                 return (
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
@@ -3291,9 +3551,14 @@ function PublishPage() {
                           ) : hasProcessing ? (
                             <span>Street View scenes are processing on Google...</span>
                           ) : publishedCount > 0 ? (
-                            <span>{publishedCount} of {photos.length} scenes published on Google</span>
+                            <span>
+                              {publishedCount} of {photos.length} scenes published on Google
+                            </span>
                           ) : (
-                            <span>Ready to publish {photos.length} scene{photos.length === 1 ? "" : "s"} to Google</span>
+                            <span>
+                              Ready to publish {photos.length} scene{photos.length === 1 ? "" : "s"}{" "}
+                              to Google
+                            </span>
                           )}
                         </div>
                         <p className="text-xs text-slate-500 font-medium">
@@ -3307,19 +3572,21 @@ function PublishPage() {
                     </div>
 
                     {/* Status Sync button if scenes are processing or uploaded to Google */}
-                    {accessToken && (hasProcessing || photos.some((p) => p.streetview_photo_id)) && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={refreshingStatuses || publishing}
-                        onClick={handleRefreshAllStatuses}
-                        className="text-xs font-semibold shrink-0 gap-1.5 border-slate-200 hover:bg-slate-50 cursor-pointer h-9 px-3 rounded-lg"
-                      >
-                        <RefreshCw className={`h-3.5 w-3.5 text-[#0277bd] ${refreshingStatuses ? "animate-spin" : ""}`} />
-                        {refreshingStatuses ? "Checking Google..." : "Sync Google Status"}
-                      </Button>
-                    )}
-
+                    {accessToken &&
+                      (hasProcessing || photos.some((p) => p.streetview_photo_id)) && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={refreshingStatuses || publishing}
+                          onClick={handleRefreshAllStatuses}
+                          className="text-xs font-semibold shrink-0 gap-1.5 border-slate-200 hover:bg-slate-50 cursor-pointer h-9 px-3 rounded-lg"
+                        >
+                          <RefreshCw
+                            className={`h-3.5 w-3.5 text-[#0277bd] ${refreshingStatuses ? "animate-spin" : ""}`}
+                          />
+                          {refreshingStatuses ? "Checking Google..." : "Sync Google Status"}
+                        </Button>
+                      )}
                   </div>
                 );
               })()}
@@ -3328,9 +3595,14 @@ function PublishPage() {
               <div className="flex flex-col sm:flex-row sm:items-center flex-wrap gap-3 pt-1">
                 {(() => {
                   const pendingPhotosCount = photos.filter(
-                    (p) => !p.streetview_status || p.streetview_status === "NOT_PUBLISHED" || p.streetview_status === "FAILED"
+                    (p) =>
+                      !p.streetview_status ||
+                      p.streetview_status === "NOT_PUBLISHED" ||
+                      p.streetview_status === "FAILED",
                   ).length;
-                  const failedPhotosCount = photos.filter((p) => p.streetview_status === "FAILED").length;
+                  const failedPhotosCount = photos.filter(
+                    (p) => p.streetview_status === "FAILED",
+                  ).length;
                   const isAllPublished = photos.length > 0 && pendingPhotosCount === 0;
 
                   return (
@@ -3339,21 +3611,26 @@ function PublishPage() {
                       {(() => {
                         const missingGps = photos.filter(
                           (p) =>
-                            (!p.streetview_status || p.streetview_status === "NOT_PUBLISHED" || p.streetview_status === "FAILED") &&
-                            (!p.latitude || !p.longitude)
+                            (!p.streetview_status ||
+                              p.streetview_status === "NOT_PUBLISHED" ||
+                              p.streetview_status === "FAILED") &&
+                            (!p.latitude || !p.longitude),
                         );
                         if (missingGps.length === 0) return null;
                         return (
                           <div className="w-full flex items-start gap-2 px-3 py-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium mb-1">
                             <span className="text-base leading-none mt-0.5">⚠️</span>
                             <span>
-                              <strong>{missingGps.length} scene{missingGps.length > 1 ? "s are" : " is"} missing GPS coordinates.</strong>{" "}
-                              Google Street View requires GPS to publish. Please set location on the Map tab before publishing.
+                              <strong>
+                                {missingGps.length} scene{missingGps.length > 1 ? "s are" : " is"}{" "}
+                                missing GPS coordinates.
+                              </strong>{" "}
+                              Google Street View requires GPS to publish. Please set location on the
+                              Map tab before publishing.
                             </span>
                           </div>
                         );
                       })()}
-
 
                       {isAllPublished ? (
                         <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 text-emerald-800 font-bold text-xs border border-emerald-200">
@@ -3409,8 +3686,6 @@ function PublishPage() {
                     Reset & Delete from Google
                   </Button>
                 )}
-
-
               </div>
             </div>
 
@@ -3425,17 +3700,19 @@ function PublishPage() {
                     <span className="text-muted-foreground w-8">{i + 1}</span>
                     <span className="flex-1 truncate">{p.filename}</span>
                     {/* Fix 4.4: warn per-scene when GPS is missing (will fail at Google) */}
-                    {(!p.streetview_status || p.streetview_status === "NOT_PUBLISHED" || p.streetview_status === "FAILED") &&
-                     (!p.latitude || !p.longitude) && (
-                      <span
-                        className="text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 px-1.5 py-0.5 rounded mr-1 shrink-0"
-                        title="This scene has no GPS coordinates. Set location on the Map tab before publishing."
-                      >
-                        No GPS
-                      </span>
-                    )}
+                    {(!p.streetview_status ||
+                      p.streetview_status === "NOT_PUBLISHED" ||
+                      p.streetview_status === "FAILED") &&
+                      (!p.latitude || !p.longitude) && (
+                        <span
+                          className="text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 px-1.5 py-0.5 rounded mr-1 shrink-0"
+                          title="This scene has no GPS coordinates. Set location on the Map tab before publishing."
+                        >
+                          No GPS
+                        </span>
+                      )}
 
-                     {p.streetview_status === "PUBLISHED" ? (
+                    {p.streetview_status === "PUBLISHED" ? (
                       <div className="flex items-center gap-3">
                         <span className="text-green-600 font-semibold text-xs flex items-center gap-1">
                           <CheckCheck className="h-4 w-4 text-green-600" /> PUBLISHED
@@ -3459,7 +3736,8 @@ function PublishPage() {
                               className="text-amber-700 font-semibold text-xs flex items-center gap-1"
                               title="Google has placed this 360 photo in its secondary review queue (typically 2–24 hours). Google will publish it automatically without re-uploading."
                             >
-                              <Clock className="h-4 w-4 text-amber-500 animate-spin" /> PENDING GOOGLE REVIEW
+                              <Clock className="h-4 w-4 text-amber-500 animate-spin" /> PENDING
+                              GOOGLE REVIEW
                             </span>
                             <span
                               title="Google Vision AI secondary review queue. Typically resolves in 2–24 hours."
@@ -3492,7 +3770,10 @@ function PublishPage() {
                             className="h-6 px-2 text-[11px] font-bold border-amber-300 text-amber-800 hover:bg-amber-50 cursor-pointer rounded"
                             title="Check if Google has completed processing this scene"
                           >
-                            <RefreshCw className={`h-3 w-3 mr-1 ${checkingStatusPhotoId === p.id ? "animate-spin" : ""}`} /> Check Status
+                            <RefreshCw
+                              className={`h-3 w-3 mr-1 ${checkingStatusPhotoId === p.id ? "animate-spin" : ""}`}
+                            />{" "}
+                            Check Status
                           </Button>
                         )}
                         {/* Force Retry / Re-upload — hidden for REJECTED_UNKNOWN (Google secondary review) */}
@@ -3504,10 +3785,21 @@ function PublishPage() {
                             onClick={async () => {
                               await supabase
                                 .from("photos")
-                                .update({ streetview_status: "FAILED", streetview_photo_id: null } as any)
+                                .update({
+                                  streetview_status: "FAILED",
+                                  streetview_photo_id: null,
+                                } as any)
                                 .eq("id", p.id);
                               await load();
-                              setTimeout(() => publishSinglePhoto({ ...p, streetview_status: "FAILED", streetview_photo_id: undefined }), 300);
+                              setTimeout(
+                                () =>
+                                  publishSinglePhoto({
+                                    ...p,
+                                    streetview_status: "FAILED",
+                                    streetview_photo_id: undefined,
+                                  }),
+                                300,
+                              );
                             }}
                             className="h-6 px-2 text-[11px] font-bold border-amber-200 text-amber-700 hover:bg-amber-50 hover:text-amber-800 cursor-pointer rounded"
                             title="Re-upload scene from scratch (restarts Google review)"
@@ -3531,13 +3823,19 @@ function PublishPage() {
                             title={p.streetview_rejection_reason}
                             className="text-[10px] font-bold bg-red-50 text-red-700 border border-red-200 px-1.5 py-0.5 rounded cursor-help"
                           >
-                            {p.streetview_rejection_reason === "REJECTED_NOT_PANORAMA" ? "NOT_PANORAMA" :
-                             p.streetview_rejection_reason === "REJECTED_INSUFFICIENT_GPS" ? "NO_GPS" :
-                             p.streetview_rejection_reason === "REJECTED_TOO_SMALL" ? "TOO_SMALL" :
-                             p.streetview_rejection_reason === "REJECTED_CORRUPT_DATA" ? "CORRUPT" :
-                             p.streetview_rejection_reason === "REJECTED_DUPLICATE" ? "DUPLICATE" :
-                             p.streetview_rejection_reason === "REJECTED_UNKNOWN" ? "UNKNOWN / IN REVIEW" :
-                             p.streetview_rejection_reason.replace("REJECTED_", "")}
+                            {p.streetview_rejection_reason === "REJECTED_NOT_PANORAMA"
+                              ? "NOT_PANORAMA"
+                              : p.streetview_rejection_reason === "REJECTED_INSUFFICIENT_GPS"
+                                ? "NO_GPS"
+                                : p.streetview_rejection_reason === "REJECTED_TOO_SMALL"
+                                  ? "TOO_SMALL"
+                                  : p.streetview_rejection_reason === "REJECTED_CORRUPT_DATA"
+                                    ? "CORRUPT"
+                                    : p.streetview_rejection_reason === "REJECTED_DUPLICATE"
+                                      ? "DUPLICATE"
+                                      : p.streetview_rejection_reason === "REJECTED_UNKNOWN"
+                                        ? "UNKNOWN / IN REVIEW"
+                                        : p.streetview_rejection_reason.replace("REJECTED_", "")}
                           </span>
                         )}
                         {p.streetview_photo_id && (
@@ -3549,7 +3847,10 @@ function PublishPage() {
                             className="h-6 px-2 text-[11px] font-bold border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer rounded"
                             title="Check if Google has updated status"
                           >
-                            <RefreshCw className={`h-3 w-3 mr-1 ${checkingStatusPhotoId === p.id ? "animate-spin" : ""}`} /> Check Status
+                            <RefreshCw
+                              className={`h-3 w-3 mr-1 ${checkingStatusPhotoId === p.id ? "animate-spin" : ""}`}
+                            />{" "}
+                            Check Status
                           </Button>
                         )}
                         <Button
@@ -3562,7 +3863,6 @@ function PublishPage() {
                           <RotateCcw className="h-3 w-3 mr-1" /> Retry
                         </Button>
                       </div>
-
                     ) : (
                       <span className="text-gray-400 font-semibold text-xs">NOT PUBLISHED</span>
                     )}
@@ -3579,13 +3879,23 @@ function PublishPage() {
                 <DialogDescription className="text-sm text-muted-foreground mt-2 space-y-2">
                   <div>
                     You are about to publish to Google Street View under{" "}
-                    <strong className="text-slate-900 font-bold underline">{googleEmail || user?.email}</strong>.
+                    <strong className="text-slate-900 font-bold underline">
+                      {googleEmail || user?.email}
+                    </strong>
+                    .
                   </div>
-                  {googleEmail && user?.email && googleEmail.toLowerCase() !== user.email.toLowerCase() && (
-                    <div className="text-xs bg-amber-50 text-amber-800 p-2.5 rounded-lg border border-amber-200 leading-relaxed">
-                      ⚠️ <strong>Note:</strong> Your PanoPublish login email is <span className="font-mono font-semibold">{user.email}</span>, but your Street View account is <strong className="font-mono font-bold underline">{googleEmail}</strong>. If you want to publish under a different Google account, click Cancel and use <strong>Switch Account</strong>.
-                    </div>
-                  )}
+                  {googleEmail &&
+                    user?.email &&
+                    googleEmail.toLowerCase() !== user.email.toLowerCase() && (
+                      <div className="text-xs bg-amber-50 text-amber-800 p-2.5 rounded-lg border border-amber-200 leading-relaxed">
+                        ⚠️ <strong>Note:</strong> Your PanoPublish login email is{" "}
+                        <span className="font-mono font-semibold">{user.email}</span>, but your
+                        Street View account is{" "}
+                        <strong className="font-mono font-bold underline">{googleEmail}</strong>. If
+                        you want to publish under a different Google account, click Cancel and use{" "}
+                        <strong>Switch Account</strong>.
+                      </div>
+                    )}
                   <div>Continue?</div>
                 </DialogDescription>
               </DialogHeader>
@@ -3671,7 +3981,9 @@ function PublishPage() {
           <DialogContent className="max-w-6xl w-[95vw] h-[85vh] p-0 overflow-hidden bg-black border-0 rounded-2xl flex flex-col">
             <DialogHeader className="bg-slate-900 border-b border-slate-800 p-4 flex flex-row items-center justify-between shrink-0">
               <div className="space-y-0.5">
-                <DialogTitle className="text-white text-base font-bold">Interactive Live Preview</DialogTitle>
+                <DialogTitle className="text-white text-base font-bold">
+                  Interactive Live Preview
+                </DialogTitle>
                 <DialogDescription className="text-[10px] text-slate-400 font-medium">
                   Viewing real-time compiled virtual tour player
                 </DialogDescription>
@@ -3701,7 +4013,8 @@ function PublishPage() {
               Creating Custom Tour...
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-500 font-medium">
-              Please wait while your images and connections are converted into an interactive custom tour.
+              Please wait while your images and connections are converted into an interactive custom
+              tour.
             </DialogDescription>
           </DialogHeader>
 

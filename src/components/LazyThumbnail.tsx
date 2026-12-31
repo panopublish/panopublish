@@ -23,8 +23,12 @@ export function LazyThumbnail({
 }: LazyThumbnailProps) {
   const effectiveSrc = src || fallbackSrc || "";
   const [currentSrc, setCurrentSrc] = useState(effectiveSrc);
-  const [isInView, setIsInView] = useState(() => !!effectiveSrc && loadedUrlsCache.has(effectiveSrc));
-  const [isLoaded, setIsLoaded] = useState(() => !!effectiveSrc && loadedUrlsCache.has(effectiveSrc));
+  const [isInView, setIsInView] = useState(
+    () => !!effectiveSrc && loadedUrlsCache.has(effectiveSrc),
+  );
+  const [isLoaded, setIsLoaded] = useState(
+    () => !!effectiveSrc && loadedUrlsCache.has(effectiveSrc),
+  );
   const [hasError, setHasError] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -56,7 +60,7 @@ export function LazyThumbnail({
       {
         rootMargin: "150px 0px", // Preload slightly before scrolling into view
         threshold: 0.01,
-      }
+      },
     );
 
     if (containerRef.current) {
@@ -111,8 +115,7 @@ export function LazyThumbnail({
           alt={alt}
           loading="lazy"
           decoding="async"
-          // @ts-ignore
-          fetchpriority="low"
+          fetchPriority="low"
           onLoad={handleLoad}
           onError={handleError}
           className={`w-full h-full object-cover ${

@@ -5,7 +5,9 @@ import { Logo } from "@/components/Logo";
 import { ChevronRight, ChevronDown, MessageCircle, Menu, X, Globe, Camera } from "lucide-react";
 
 const WA_NUMBER = "919408808438"; // WhatsApp business number
-const WA_MSG = encodeURIComponent("Hi! I'd like to learn more about PanoPublish virtual tour software.");
+const WA_MSG = encodeURIComponent(
+  "Hi! I'd like to learn more about PanoPublish virtual tour software.",
+);
 
 export function PublicHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -51,7 +53,8 @@ export function PublicHeader() {
                 aria-expanded="false"
                 aria-haspopup="true"
               >
-                Product <ChevronDown className="h-3.5 w-3.5 opacity-70 group-hover:opacity-100 transition-transform duration-200 group-hover:rotate-180" />
+                Product{" "}
+                <ChevronDown className="h-3.5 w-3.5 opacity-70 group-hover:opacity-100 transition-transform duration-200 group-hover:rotate-180" />
               </button>
               <div className="absolute left-0 top-full hidden group-hover:block group-focus-within:block pt-1 z-50">
                 <div className="bg-popover text-popover-foreground border rounded-lg shadow-xl py-2 w-64 ring-1 ring-black/5 animate-in fade-in-50 zoom-in-95">
@@ -60,14 +63,18 @@ export function PublicHeader() {
                     className="block px-4 py-2.5 hover:bg-accent hover:text-accent-foreground transition-colors"
                   >
                     <div className="font-semibold text-sm text-foreground">360° Virtual Tours</div>
-                    <div className="text-xs text-muted-foreground">Create, brand, and host interactive tours</div>
+                    <div className="text-xs text-muted-foreground">
+                      Create, brand, and host interactive tours
+                    </div>
                   </Link>
                   <Link
                     to={"/google-street-view-publishing/" as any}
                     className="block px-4 py-2.5 hover:bg-accent hover:text-accent-foreground transition-colors"
                   >
                     <div className="font-semibold text-sm text-foreground">Google Street View</div>
-                    <div className="text-xs text-muted-foreground">Automated path linking & Maps publishing</div>
+                    <div className="text-xs text-muted-foreground">
+                      Automated path linking & Maps publishing
+                    </div>
                   </Link>
                 </div>
               </div>
@@ -152,16 +159,24 @@ export function PublicHeader() {
                       onClick={() => setMobileMenuOpen(false)}
                       className="block p-2.5 rounded-xl hover:bg-slate-50 transition-colors"
                     >
-                      <div className="font-semibold text-sm text-foreground">360° Virtual Tours</div>
-                      <div className="text-xs text-muted-foreground">Create, brand, and host interactive tours</div>
+                      <div className="font-semibold text-sm text-foreground">
+                        360° Virtual Tours
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        Create, brand, and host interactive tours
+                      </div>
                     </Link>
                     <Link
                       to={"/google-street-view-publishing/" as any}
                       onClick={() => setMobileMenuOpen(false)}
                       className="block p-2.5 rounded-xl hover:bg-slate-50 transition-colors"
                     >
-                      <div className="font-semibold text-sm text-foreground">Google Street View</div>
-                      <div className="text-xs text-muted-foreground">Automated path linking & Maps publishing</div>
+                      <div className="font-semibold text-sm text-foreground">
+                        Google Street View
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        Automated path linking & Maps publishing
+                      </div>
                     </Link>
                   </div>
                 )}
@@ -209,7 +224,10 @@ export function PublicHeader() {
             {/* Mobile Actions / Auth */}
             <div className="pt-6 border-t space-y-3">
               <Link to="/login/" onClick={() => setMobileMenuOpen(false)} className="block">
-                <Button variant="outline" className="w-full justify-center text-sm font-bold h-11 rounded-xl">
+                <Button
+                  variant="outline"
+                  className="w-full justify-center text-sm font-bold h-11 rounded-xl"
+                >
                   Sign in
                 </Button>
               </Link>

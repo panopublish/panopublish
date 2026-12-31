@@ -21,8 +21,7 @@ export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
       {
-        title:
-          "FAQ — 360° Virtual Tour & Google Street View Publishing | PanoPublish",
+        title: "FAQ — 360° Virtual Tour & Google Street View Publishing | PanoPublish",
       },
       {
         name: "description",
@@ -84,8 +83,8 @@ function FAQPage() {
             Frequently Asked Questions
           </h1>
           <p className="text-slate-400 text-sm md:text-base max-w-xl mx-auto font-light leading-relaxed">
-            Everything you need to know about publishing 360° virtual tours to
-            Google Maps with PanoPublish.
+            Everything you need to know about publishing 360° virtual tours to Google Maps with
+            PanoPublish.
           </p>
 
           {/* Category quick-jump */}
@@ -120,10 +119,7 @@ function FAQPage() {
               </div>
 
               {/* The hub schema covers every category. */}
-              <FAQBlock
-                faqs={cat.faqs}
-                className="space-y-3"
-              />
+              <FAQBlock faqs={cat.faqs} className="space-y-3" />
             </section>
           ))}
 
@@ -131,28 +127,18 @@ function FAQPage() {
           <div className="bg-gradient-to-br from-slate-900 to-slate-950 text-white rounded-3xl p-8 text-center space-y-4 relative overflow-hidden">
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(56,189,248,0.08),transparent_60%)] pointer-events-none" />
             <div className="relative space-y-4">
-              <h2 className="text-xl font-bold font-serif">
-                Still have a question?
-              </h2>
+              <h2 className="text-xl font-bold font-serif">Still have a question?</h2>
               <p className="text-slate-400 text-sm max-w-sm mx-auto">
-                Our team is available on WhatsApp Monday–Saturday, 10 AM–7 PM
-                IST.
+                Our team is available on WhatsApp Monday–Saturday, 10 AM–7 PM IST.
               </p>
               <div className="flex flex-wrap gap-3 justify-center pt-1">
-                <a
-                  href="https://wa.me/919408808438"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                <a href="https://wa.me/919408808438" target="_blank" rel="noopener noreferrer">
                   <Button className="font-bold gap-1.5">
                     <MessageCircle className="h-4 w-4" /> Chat on WhatsApp
                   </Button>
                 </a>
                 <Link to="/contact/">
-                  <Button
-                    variant="ghost"
-                    className="text-white hover:bg-white/10 font-semibold"
-                  >
+                  <Button variant="ghost" className="text-white hover:bg-white/10 font-semibold">
                     Contact Form <ChevronRight className="h-4 w-4 ml-1" />
                   </Button>
                 </Link>

@@ -14,7 +14,7 @@ function getDeviceType(): "Mobile" | "Tablet" | "Desktop" {
   }
   if (
     /Mobile|iP(hone|od)|Android|BlackBerry|IEMobile|Kindle|Silk-Accelerated|(hpw|web)OS|Opera M(obi|ini)/i.test(
-      ua
+      ua,
     )
   ) {
     return "Mobile";
@@ -41,9 +41,7 @@ export function useHeartbeat() {
 
       const now = Date.now();
       const currentPath =
-        pathOverride ||
-        pathname ||
-        (typeof window !== "undefined" ? window.location.pathname : "");
+        pathOverride || pathname || (typeof window !== "undefined" ? window.location.pathname : "");
 
       // Debounce: minimum 12 seconds between pings unless path changed
       const pathChanged = currentPath !== lastPathRef.current;

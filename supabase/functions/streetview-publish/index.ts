@@ -1,4 +1,4 @@
-/// <reference path="../deno-types.d.ts" />
+import type {} from "../deno-types.d.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -14,7 +14,7 @@ function parseCaptureTimeSeconds(captureTime: any): number {
       str = str.replace(/^(\d{4}):(\d{2}):(\d{2})/, "$1-$2-$3").replace(" ", "T");
     }
     const ms = new Date(str).getTime();
-    sec = (!isNaN(ms) && ms > 0) ? Math.floor(ms / 1000) : nowSec - 60;
+    sec = !isNaN(ms) && ms > 0 ? Math.floor(ms / 1000) : nowSec - 60;
   }
   if (sec > nowSec) {
     sec = nowSec - 60;
@@ -68,20 +68,12 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
-
     // â”€â”€ Active upload pipeline starts here â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     // The legacy publish_photo and publish_photo_bytes server-side actions have
     // been removed. The current pipeline is: client calls start_upload to get a
     // Google upload URL, uploads the JPEG bytes directly via XHR (with progress),
     // then calls create_photo to register the pose metadata. This avoids sending
     // large image payloads through the edge function entirely.
-
-
-
-
-
-
-
 
     if (action === "start_upload") {
       const res = await fetch(
@@ -380,7 +372,9 @@ serve(async (req) => {
             headers: { Authorization: `Bearer ${access_token}`, Referer: referer },
           });
           if (!listRes.ok) {
-            throw new Error(`Failed to list photos (page ${pageCount + 1}): status ${listRes.status}`);
+            throw new Error(
+              `Failed to list photos (page ${pageCount + 1}): status ${listRes.status}`,
+            );
           }
           const listData: any = await listRes.json();
           const page = listData.photos || [];
@@ -390,14 +384,20 @@ serve(async (req) => {
         } while (pageToken && pageCount < MAX_PAGES);
 
         // Build a map of Google photoId â†’ resolved status
-        const statusMap = new Map<string, { status: string; shareLink?: string; viewCount: number; rejectionReason?: string }>();
+        const statusMap = new Map<
+          string,
+          { status: string; shareLink?: string; viewCount: number; rejectionReason?: string }
+        >();
         for (const gp of allGooglePhotos) {
           const gid = gp.photoId?.id;
           if (!gid) continue;
           const mps: string = gp.mapsPublishStatus || "";
-          const status = mps === "PUBLISHED" ? "PUBLISHED"
-            : mps.startsWith("REJECTED") ? "FAILED"
-            : "PROCESSING";
+          const status =
+            mps === "PUBLISHED"
+              ? "PUBLISHED"
+              : mps.startsWith("REJECTED")
+                ? "FAILED"
+                : "PROCESSING";
           statusMap.set(gid, {
             status,
             shareLink: gp.shareLink,
@@ -420,7 +420,9 @@ serve(async (req) => {
                   view_count: info.viewCount,
                   // Store the exact Google rejection code (REJECTED_NOT_PANORAMA, REJECTED_DUPLICATE, etc.)
                   // so the UI can show a meaningful error instead of a generic "must be 2:1" message
-                  ...(info.rejectionReason ? { streetview_rejection_reason: info.rejectionReason } : {}),
+                  ...(info.rejectionReason
+                    ? { streetview_rejection_reason: info.rejectionReason }
+                    : {}),
                 } as any)
                 .eq("streetview_photo_id", gid),
             );
@@ -428,7 +430,6 @@ serve(async (req) => {
           // Fire all updates in parallel, ignore individual errors
           await Promise.allSettled(updates);
         }
-
 
         return new Response(
           JSON.stringify({
@@ -540,7 +541,9 @@ serve(async (req) => {
                   } else {
                     failedIds.push(pid);
                     const errText = await singleRes.text();
-                    errors.push(`Photo ${pid}: HTTP ${singleRes.status} - ${errText.slice(0, 100)}`);
+                    errors.push(
+                      `Photo ${pid}: HTTP ${singleRes.status} - ${errText.slice(0, 100)}`,
+                    );
                   }
                   await new Promise((r) => setTimeout(r, 200));
                 } catch (singleErr: any) {

@@ -71,6 +71,25 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const url = new URL(request.url);
+      const host = url.hostname;
+      if (
+        url.protocol === "http:" &&
+        ["panopublish.com", "www.panopublish.com", "app.panopublish.com"].includes(host)
+      ) {
+        url.protocol = "https:";
+        url.port = "";
+        return Response.redirect(url.href, 308);
+      }
+
+      // Preserve asset-first responses after checking the scheme, including prerendered pages.
+      const assets = (env as { ASSETS?: { fetch(req: Request): Promise<Response> } })?.ASSETS;
+      if (assets && (request.method === "GET" || request.method === "HEAD")) {
+        const asset = await assets.fetch(request);
+        if (asset.status !== 404) return asset;
+        await asset.body?.cancel();
+      }
+
       // Expose Cloudflare environment bindings to process.env for SSR compatibility
       if (env && typeof env === "object") {
         globalThis.process = globalThis.process || {};
@@ -78,9 +97,6 @@ export default {
         Object.assign(globalThis.process.env, env);
         (globalThis as any).cloudflareEnv = env;
       }
-
-      const url = new URL(request.url);
-      const host = url.hostname;
 
       // Handle app subdomain specific routing/redirection
       if (host === "app.panopublish.com") {
@@ -108,7 +124,7 @@ export default {
         ];
 
         const isAppRoute = appPrefixes.some(
-          (prefix) => url.pathname === prefix || url.pathname.startsWith(prefix + "/")
+          (prefix) => url.pathname === prefix || url.pathname.startsWith(prefix + "/"),
         );
 
         if (!isAppRoute) {
@@ -195,7 +211,10 @@ export default {
         headers.set("Access-Control-Allow-Origin", "*");
         headers.set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
 
-        if (!headers.get("content-type") || headers.get("content-type") === "application/octet-stream") {
+        if (
+          !headers.get("content-type") ||
+          headers.get("content-type") === "application/octet-stream"
+        ) {
           const lower = filePath.toLowerCase();
           if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) {
             headers.set("content-type", "image/jpeg");
@@ -231,7 +250,10 @@ export default {
         if (!bucket) {
           return new Response("Cloudflare R2 Bucket binding 'BUCKET' is missing", { status: 500 });
         }
-        const body = (await request.json().catch(() => ({}))) as { paths?: string[]; prefix?: string };
+        const body = (await request.json().catch(() => ({}))) as {
+          paths?: string[];
+          prefix?: string;
+        };
         const { paths, prefix } = body;
 
         let deletedCount = 0;
@@ -319,7 +341,9 @@ export default {
               const periodEndIso = renewalEndIso(subEntity.current_end);
               if (!periodEndIso) return new Response("Missing subscription term", { status: 422 });
               const paymentEntity = webhookPayload.payload?.payment?.entity;
-              const paymentId = paymentEntity?.id || `${subscriptionId}_cycle_${subEntity.paid_count || subEntity.current_end}`;
+              const paymentId =
+                paymentEntity?.id ||
+                `${subscriptionId}_cycle_${subEntity.paid_count || subEntity.current_end}`;
               const amountInr = paymentEntity?.amount
                 ? Math.round(Number(paymentEntity.amount) / 100)
                 : subRow.amount_inr || 499;
@@ -334,7 +358,9 @@ export default {
               });
             } else if (event === "subscription.cancelled" || event === "subscription.halted") {
               await db
-                .prepare("UPDATE subscriptions SET status = 'cancelled' WHERE razorpay_subscription_id = ?")
+                .prepare(
+                  "UPDATE subscriptions SET status = 'cancelled' WHERE razorpay_subscription_id = ?",
+                )
                 .bind(subscriptionId)
                 .run();
               if (event === "subscription.halted") {
@@ -360,9 +386,7 @@ export default {
           (env as any)?.JWT_SECRET ||
           (env as any)?.INDEXNOW_API_KEY ||
           process.env.INDEXNOW_API_KEY;
-        const token = authHeader.startsWith("Bearer ")
-          ? authHeader.slice(7).trim()
-          : "";
+        const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
 
         if (!token || token !== expectedSecret) {
           return new Response(JSON.stringify({ error: "Unauthorized" }), {
@@ -396,9 +420,7 @@ export default {
         if (pathname.startsWith("/assets/")) {
           // Vite fingerprinted assets (hashed filename) — safe to cache for 1 year immutably
           headers.set("cache-control", "public, max-age=31536000, immutable");
-        } else if (
-          /\.(png|jpg|jpeg|webp|avif|svg|ico|gif|woff2|woff|ttf|otf)$/.test(pathname)
-        ) {
+        } else if (/\.(png|jpg|jpeg|webp|avif|svg|ico|gif|woff2|woff|ttf|otf)$/.test(pathname)) {
           // Public static images and fonts — 24h cache + stale-while-revalidate
           headers.set("cache-control", "public, max-age=86400, stale-while-revalidate=604800");
         } else if (/\.(js|css|mjs)$/.test(pathname) && !pathname.startsWith("/assets/")) {

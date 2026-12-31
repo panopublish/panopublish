@@ -58,7 +58,8 @@ export async function pushTourToCustom(
 
   if (photosRes.error) throw new Error("Failed to load photos: " + photosRes.error.message);
   if (connsRes.error) throw new Error("Failed to load connections: " + connsRes.error.message);
-  if (islandsRes.error) throw new Error("Failed to load islands/levels: " + islandsRes.error.message);
+  if (islandsRes.error)
+    throw new Error("Failed to load islands/levels: " + islandsRes.error.message);
 
   const sourceIslands = islandsRes.data || [];
   const sourcePhotos = photosRes.data || [];
@@ -102,7 +103,9 @@ export async function pushTourToCustom(
     },
     music: {
       enabled: initialCustomSettings?.music?.enabled ?? false,
-      track_url: initialCustomSettings?.music?.track_url || "https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3",
+      track_url:
+        initialCustomSettings?.music?.track_url ||
+        "https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3",
       track_name: initialCustomSettings?.music?.track_name || "Calm Ambient Lounge",
       volume: initialCustomSettings?.music?.volume ?? 50,
       autoplay: initialCustomSettings?.music?.autoplay !== false,
@@ -262,7 +265,10 @@ export async function pushTourToCustom(
     for (let i = 0; i < photosToInsert.length; i += batchSize) {
       const batch = photosToInsert.slice(i, i + batchSize);
       const batchPct = Math.round(55 + ((i + batch.length) / photosToInsert.length) * 20);
-      updateProgress(batchPct, `Duplicating panoramas (${Math.min(i + batch.length, photosToInsert.length)} of ${photosToInsert.length})...`);
+      updateProgress(
+        batchPct,
+        `Duplicating panoramas (${Math.min(i + batch.length, photosToInsert.length)} of ${photosToInsert.length})...`,
+      );
 
       const { data: resPhotos, error: pErr } = await supabase
         .from("photos")
@@ -283,7 +289,10 @@ export async function pushTourToCustom(
 
   // 7. Convert connections to Hotspots
   if (sourceConnections.length > 0) {
-    updateProgress(80, `Converting ${sourceConnections.length} connections to interactive hotspots...`);
+    updateProgress(
+      80,
+      `Converting ${sourceConnections.length} connections to interactive hotspots...`,
+    );
 
     const validConnections = sourceConnections.filter(
       (c: any) => photoIdMap.has(c.from_photo_id) && photoIdMap.has(c.to_photo_id),
@@ -311,7 +320,9 @@ export async function pushTourToCustom(
 
       // Convert geographic heading to 360 image texture heading (matching the arrow direction in Google Street View)
       const fromPhotoNorthHeading = fromOldPhoto?.heading || 0;
-      const arrowHeadingOnImage = Math.round(((dynamicHeading ?? 0) - fromPhotoNorthHeading + 360) % 360);
+      const arrowHeadingOnImage = Math.round(
+        ((dynamicHeading ?? 0) - fromPhotoNorthHeading + 360) % 360,
+      );
 
       const hotspotMeta = JSON.stringify({
         icon_type: meta.icon_type || "arrow",
@@ -335,9 +346,7 @@ export async function pushTourToCustom(
       const batchSize = 50;
       for (let i = 0; i < hotspotsToInsert.length; i += batchSize) {
         const batch = hotspotsToInsert.slice(i, i + batchSize);
-        const { error: connErr } = await supabase
-          .from("connections")
-          .insert(batch as any);
+        const { error: connErr } = await supabase.from("connections").insert(batch as any);
 
         if (connErr) {
           console.error("Failed to insert converted hotspots batch:", connErr);

@@ -50,17 +50,36 @@ export function calcHeading(
 }
 
 export function getSceneArrowHeading(
-  photo: { id: string; heading?: number | null; latitude?: number | null; longitude?: number | null; order_index?: number | null } | null | undefined,
-  allPhotos: Array<{ id: string; heading?: number | null; latitude?: number | null; longitude?: number | null; order_index?: number | null }>,
+  photo:
+    | {
+        id: string;
+        heading?: number | null;
+        latitude?: number | null;
+        longitude?: number | null;
+        order_index?: number | null;
+      }
+    | null
+    | undefined,
+  allPhotos: Array<{
+    id: string;
+    heading?: number | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    order_index?: number | null;
+  }>,
   allConns: Array<{ from_photo_id: string; to_photo_id: string; heading?: number | null }>,
 ): number {
   if (!photo) return 0;
   const photoHeading = photo.heading || 0;
   const currentIndex = (allPhotos || []).findIndex((p) => p.id === photo.id);
-  const currentOrder = photo.order_index != null ? photo.order_index : (currentIndex !== -1 ? currentIndex : 0);
+  const currentOrder =
+    photo.order_index != null ? photo.order_index : currentIndex !== -1 ? currentIndex : 0;
 
   // Helper to extract the resolved heading of a connection (preferring aligned heading over GPS)
-  const getConnHeading = (conn: { from_photo_id: string; to_photo_id: string; heading?: number | null }, isReverse = false): number | null => {
+  const getConnHeading = (
+    conn: { from_photo_id: string; to_photo_id: string; heading?: number | null },
+    isReverse = false,
+  ): number | null => {
     if (typeof conn.heading === "number" && !isNaN(conn.heading)) {
       return (conn.heading + (isReverse ? 180 : 0) + 360) % 360;
     }
@@ -165,7 +184,7 @@ export function transplantMetadata(originalBytes: Uint8Array, newBytes: Uint8Arr
           length > 32 &&
           (() => {
             const preview = new TextDecoder("utf-8", { fatal: false }).decode(
-              originalBytes.subarray(offset + 4, Math.min(offset + 40, originalBytes.length))
+              originalBytes.subarray(offset + 4, Math.min(offset + 40, originalBytes.length)),
             );
             return (
               preview.startsWith("http://ns.adobe.com/xap/1.0/") ||
@@ -236,7 +255,6 @@ export function transplantMetadata(originalBytes: Uint8Array, newBytes: Uint8Arr
 
   return result;
 }
-
 
 export async function processNadirClientSide(
   photoUrl: string,
@@ -412,7 +430,10 @@ export async function processNadirClientSide(
       blurCanvas.height = 0;
     } else if (typeLower === "tour level" && logoUrl) {
       const logoImg = await loadImage(logoUrl);
-      const D = Math.min(logoImg.naturalWidth || logoImg.width, logoImg.naturalHeight || logoImg.height);
+      const D = Math.min(
+        logoImg.naturalWidth || logoImg.width,
+        logoImg.naturalHeight || logoImg.height,
+      );
       const logoCanvas = document.createElement("canvas");
       logoCanvas.width = D;
       logoCanvas.height = D;
@@ -552,14 +573,24 @@ export async function getNadirProcessedUrl(
   const sizeVal = nadirSize || "13%";
   const posVal = nadirPos || "btm";
   const logoVal = logoUrl || "";
-  const headingVal = typeof arrowHeadingDeg === "number" && !isNaN(arrowHeadingDeg) ? Math.round(arrowHeadingDeg) : 0;
+  const headingVal =
+    typeof arrowHeadingDeg === "number" && !isNaN(arrowHeadingDeg)
+      ? Math.round(arrowHeadingDeg)
+      : 0;
   const cacheKey = `${photoUrl}|${typeLower}|${sizeVal}|${posVal}|${logoVal}|${headingVal}`;
 
   const cached = processedUrlCache.get(cacheKey);
   if (cached) return cached;
 
   try {
-    const blob = await processNadirClientSide(photoUrl, typeLower, sizeVal, posVal, logoVal, headingVal);
+    const blob = await processNadirClientSide(
+      photoUrl,
+      typeLower,
+      sizeVal,
+      posVal,
+      logoVal,
+      headingVal,
+    );
     const objectUrl = URL.createObjectURL(blob);
     setCachedPreviewUrl(cacheKey, objectUrl);
     return objectUrl;

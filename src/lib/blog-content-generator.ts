@@ -9,7 +9,7 @@ export function getBlogSections(
   heading: string,
   keyword: string,
   category: string,
-  competitorName?: string
+  competitorName?: string,
 ): BlogSection[] {
   const competitor = competitorName || "competitors";
   const kw = keyword.toLowerCase();
@@ -30,8 +30,8 @@ Conversely, action-focused cameras like the **Insta360 X4** offer unparalleled e
           "Ricoh Theta Z1: Best for premium indoor tours, real estate, and high-detail RAW/DNG still photography.",
           "Insta360 X4: Best for high-speed outdoor mapping, street-level video paths, and automated blue line creations.",
           "DSLR Rigs: Best for ultimate image resolution using panoramic heads, but requires tedious manual stitching.",
-          "Sturdy Light Stand: Always prefer a carbon fiber light stand over a tripod to minimize the nadir footprint."
-        ]
+          "Sturdy Light Stand: Always prefer a carbon fiber light stand over a tripod to minimize the nadir footprint.",
+        ],
       },
       {
         title: "Setup, Spacing, and Node Alignment",
@@ -44,8 +44,8 @@ If you space panoramas too far apart (e.g., 10 meters), the path links will brea
           "Set camera setting options to Multi-Bracketing mode for high-contrast scenes.",
           "Spacing threshold: Keep distance spans strictly between 3 to 5 meters (10 to 15 feet).",
           "Ensure direct line of sight between neighboring spheres to allow smooth transitions.",
-          "Auditing EXIF metadata: Verify PoseHeadingDegrees (compass heading relative to true North)."
-        ]
+          "Auditing EXIF metadata: Verify PoseHeadingDegrees (compass heading relative to true North).",
+        ],
       },
       {
         title: "Post-Processing and Nadir Logo Disk Configurations",
@@ -53,13 +53,18 @@ If you space panoramas too far apart (e.g., 10 meters), the path links will brea
 
 For professional branding, agencies look to hide the camera tripod or stand at the bottom nadir pole. PanoPublish features a browser-based nadir editor that allows you to easily overlay a custom circular logo disk (512x512 pixels, transparent PNG) over the tripod area, completely eliminating the need for tedious manual cloning in Photoshop.
 
-> **Key takeaway:** A clean nadir logo not only hides your gear but acts as a premium branding placement for your client, showing their business name, logo, or contact details directly within the 360° viewer.`
-      }
+> **Key takeaway:** A clean nadir logo not only hides your gear but acts as a premium branding placement for your client, showing their business name, logo, or contact details directly within the 360° viewer.`,
+      },
     ];
   }
 
   // 2. PRICING / COST GUIDES
-  if (slug.includes("cost") || slug.includes("price") || kw.includes("cost") || kw.includes("price")) {
+  if (
+    slug.includes("cost") ||
+    slug.includes("price") ||
+    kw.includes("cost") ||
+    kw.includes("price")
+  ) {
     return [
       {
         title: "Virtual Tour & Google Street View Cost Breakdown",
@@ -72,8 +77,8 @@ While Google Maps allows users to upload imagery for free via API connections, p
           "Camera Hardware: Ranging from ₹35,000 (consumer action cams) to ₹95,000+ (professional dual 1-inch models).",
           "Stitching Software: Optional PTGui Pro licenses for DSLR shooters (one-time fee of approx ₹25,000).",
           "Hosting Platforms: Competitors charge $20 to $50/mo in USD, whereas PanoPublish charges ₹499 to ₹2,999 flat in INR.",
-          "Payment Support: PanoPublish natively integrates Razorpay, allowing seamless payments via UPI, Net Banking, and local debit cards."
-        ]
+          "Payment Support: PanoPublish natively integrates Razorpay, allowing seamless payments via UPI, Net Banking, and local debit cards.",
+        ],
       },
       {
         title: "The Financial Case: Matterport/USD Platforms vs PanoPublish",
@@ -81,7 +86,7 @@ While Google Maps allows users to upload imagery for free via API connections, p
 
 PanoPublish completely eliminates these hidden charges. Our platform routes your high-resolution equirectangular assets directly to Google Maps via official API channels under a predictable flat monthly subscription. 
 
-Moreover, USD subscriptions subject Indian creators to foreign exchange card fees (typically 2-3.5% markup) and complex taxation documentation. Local Indian billing processed via Razorpay provides clean GST invoices, making business accounting straightforward and saving thousands of rupees in transaction overheads.`
+Moreover, USD subscriptions subject Indian creators to foreign exchange card fees (typically 2-3.5% markup) and complex taxation documentation. Local Indian billing processed via Razorpay provides clean GST invoices, making business accounting straightforward and saving thousands of rupees in transaction overheads.`,
       },
       {
         title: "Return on Investment (ROI) for Local Businesses",
@@ -89,13 +94,18 @@ Moreover, USD subscriptions subject Indian creators to foreign exchange card fee
 
 A virtual walkthrough acts as a powerful trust signal, increasing user dwell time and profile click rates. This engagement signals quality to search engines, helping the business rank higher in map search grids. 
 
-For commercial real estate developers, virtual tours help close NRI transactions and leases remotely, saving days of physical travel and justifying the minimal cost of hosting and publishing.`
-      }
+For commercial real estate developers, virtual tours help close NRI transactions and leases remotely, saving days of physical travel and justifying the minimal cost of hosting and publishing.`,
+      },
     ];
   }
 
   // 3. COMPETITOR ALTERNATIVES & COMPARISONS
-  if (slug.includes("alternative") || slug.includes("vs") || kw.includes("alternative") || kw.includes("vs")) {
+  if (
+    slug.includes("alternative") ||
+    slug.includes("vs") ||
+    kw.includes("alternative") ||
+    kw.includes("vs")
+  ) {
     const capitalizedComp = competitor.charAt(0).toUpperCase() + competitor.slice(1);
     return [
       {
@@ -109,8 +119,8 @@ Many traditional platforms like ${capitalizedComp} were designed for Western mar
           `Base Currency: PanoPublish uses flat INR pricing, whereas ${capitalizedComp} requires USD payments with high foreign exchange markups.`,
           `Street View Uploads: Unlimited under PanoPublish flat plans, compared to per-export fees on other platforms.`,
           "WebGL Viewer Performance: PanoPublish loads image tiles dynamically on demand, keeping peak GPU memory usage below 80MB.",
-          "White-Label Options: Complete custom CNAME subdomain mapping (e.g. tours.youragency.com) to present a professional look to your clients."
-        ]
+          "White-Label Options: Complete custom CNAME subdomain mapping (e.g. tours.youragency.com) to present a professional look to your clients.",
+        ],
       },
       {
         title: "Workflow and Client Management Comparison",
@@ -118,14 +128,14 @@ Many traditional platforms like ${capitalizedComp} were designed for Western mar
 
 In comparison, older platforms like ${capitalizedComp} often lock multi-user access behind expensive enterprise plans. PanoPublish includes robust multi-client workspaces starting in our mid-tier plans, enabling freelancers and agency teams to collaborate seamlessly.
 
-Furthermore, PanoPublish integrates with Cloudflare's Edge Network to serve pre-rendered HTML templates. This is critical for search engine crawler bots, as it ensures complete meta titles and structured ImageObject schemas are instantly readable, giving you a massive SEO advantage over platforms that rely solely on client-side React rendering.`
+Furthermore, PanoPublish integrates with Cloudflare's Edge Network to serve pre-rendered HTML templates. This is critical for search engine crawler bots, as it ensures complete meta titles and structured ImageObject schemas are instantly readable, giving you a massive SEO advantage over platforms that rely solely on client-side React rendering.`,
       },
       {
         title: `Why Indian Agencies Are Switching from ${capitalizedComp}`,
         content: `The shift from USD-based tools to PanoPublish is driven by cost savings and localized payments. Managing billing via Razorpay allows agency owners to pay via local credit cards, Net Banking, and UPI, without triggering compliance hurdles or dealing with card blocks.
 
-By choosing a localized alternative, creators save up to 40% on subscription costs and eliminate forex translation fees, allowing them to offer competitive packages to local retail and commercial real estate clients across India.`
-      }
+By choosing a localized alternative, creators save up to 40% on subscription costs and eliminate forex translation fees, allowing them to offer competitive packages to local retail and commercial real estate clients across India.`,
+      },
     ];
   }
 
@@ -143,13 +153,21 @@ By choosing a localized alternative, creators save up to 40% on subscription cos
     kw.includes("estate") ||
     kw.includes("construction")
   ) {
-    const industryName = slug.includes("university") ? "education and campuses" :
-                         slug.includes("museum") ? "art and cultural archives" :
-                         slug.includes("construction") ? "engineering and site monitoring" :
-                         slug.includes("airbnb") ? "hospitality and vacation rentals" :
-                         slug.includes("hotel") ? "hospitality and resorts" :
-                         slug.includes("restaurant") ? "dining and retail spaces" :
-                         slug.includes("estate") ? "commercial and residential real estate" : "local businesses";
+    const industryName = slug.includes("university")
+      ? "education and campuses"
+      : slug.includes("museum")
+        ? "art and cultural archives"
+        : slug.includes("construction")
+          ? "engineering and site monitoring"
+          : slug.includes("airbnb")
+            ? "hospitality and vacation rentals"
+            : slug.includes("hotel")
+              ? "hospitality and resorts"
+              : slug.includes("restaurant")
+                ? "dining and retail spaces"
+                : slug.includes("estate")
+                  ? "commercial and residential real estate"
+                  : "local businesses";
 
     const capitalizedIndustry = industryName.charAt(0).toUpperCase() + industryName.slice(1);
 
@@ -165,8 +183,8 @@ To maintain fast loading speeds, you must organize pages by layout level. PanoPu
           "Multi-level layouts: Group scenes logically by building floors or layout zones.",
           "Mobile Optimization: Load image tiles dynamically to stay within the 80MB GPU memory limit.",
           "Branding Nadirs: Cover tripods using a custom transparent circular logo (512x512 pixels).",
-          "Unbranded links: Generate MLS-compliant links that hide agent names and contact forms."
-        ]
+          "Unbranded links: Generate MLS-compliant links that hide agent names and contact forms.",
+        ],
       },
       {
         title: "Client Collaboration and Interactive Hotspots",
@@ -174,14 +192,14 @@ To maintain fast loading speeds, you must organize pages by layout level. PanoPu
 
 Interactive hotspots let you embed media, textual descriptions, or external links directly into the 360° environment. This is particularly useful for highlighting key amenities on college tours, artifact details in museums, or construction phase logs on engineering sites.
 
-For real estate listings, PanoPublish resolves MLS compliance issues by generating dual links for every project: a branded agency link containing lead capture forms, and an unbranded link that hides logos, maps, and agent details to comply with strict regional MLS guidelines.`
+For real estate listings, PanoPublish resolves MLS compliance issues by generating dual links for every project: a branded agency link containing lead capture forms, and an unbranded link that hides logos, maps, and agent details to comply with strict regional MLS guidelines.`,
       },
       {
         title: "SEO and Pre-Rendering Advantages",
         content: `To ensure maximum search engine visibility, PanoPublish integrates with Cloudflare's Edge Network to serve pre-rendered HTML templates. Search engine crawler bots inspect pre-rendered source files to index text, heading structures, and semantic tags. 
 
-If a page relies solely on client-side rendering, bots will see an empty HTML shell, reducing your site's local search rankings. Pre-rendering ensures that crawlers find complete title tags, meta descriptions, and structured ImageObject schemas, helping your listings rank higher in local search maps.`
-      }
+If a page relies solely on client-side rendering, bots will see an empty HTML shell, reducing your site's local search rankings. Pre-rendering ensures that crawlers find complete title tags, meta descriptions, and structured ImageObject schemas, helping your listings rank higher in local search maps.`,
+      },
     ];
   }
 
@@ -198,8 +216,8 @@ When mounting your 360° camera on a carbon fiber light stand, align the lens no
         "Position camera nodes 3 to 5 meters (10 to 15 feet) apart to satisfy Google Maps API proximity requirements.",
         "Ensure lens height is constant at 1.5 meters (human eye level) across all spheres.",
         "Use carbon fiber light stands with a small footprint to minimize bottom nadir shadows.",
-        "Verify EXIF GPS and PoseHeadingDegrees metadata using PanoPublish's browser parser."
-      ]
+        "Verify EXIF GPS and PoseHeadingDegrees metadata using PanoPublish's browser parser.",
+      ],
     },
     {
       title: "Step-by-Step Technical Setup Guidelines",
@@ -214,15 +232,15 @@ When mounting your 360° camera on a carbon fiber light stand, align the lens no
         "Step 1: Capture bracketed exposures to handle high-contrast windows and corridors.",
         "Step 2: Check JPEG files are under 50MB to maintain global CDN delivery speeds.",
         "Step 3: Align compass headings manually using the yaw rotation dial in the node editor.",
-        "Step 4: Hide tripods using transparent 512x512px PNG circular logo nadirs."
-      ]
+        "Step 4: Hide tripods using transparent 512x512px PNG circular logo nadirs.",
+      ],
     },
     {
       title: "Optimizing WebGL Performance and Search Engine Indexing",
       content: `Serving massive 16K equirectangular textures can crash mobile browsers with limited GPU specifications. PanoPublish resolves this by loading image tiles dynamically on demand, keeping peak GPU memory usage below 80MB.
 
-Additionally, to optimize SEO, PanoPublish serves pre-rendered HTML templates via Cloudflare's Edge Network. Pre-rendering ensures that Google crawler bots find complete title tags, meta descriptions, and structured ImageObject schemas, helping your listings rank higher on search engines than simple client-side React applications.`
-    }
+Additionally, to optimize SEO, PanoPublish serves pre-rendered HTML templates via Cloudflare's Edge Network. Pre-rendering ensures that Google crawler bots find complete title tags, meta descriptions, and structured ImageObject schemas, helping your listings rank higher on search engines than simple client-side React applications.`,
+    },
   ];
 }
 
@@ -231,51 +249,117 @@ export function getBlogImage(slug: string, keyword: string): string {
   const s = slug.toLowerCase();
 
   // 1. Camera / Gear
-  if (s.includes("camera") || kw.includes("camera") || s.includes("gear") || s.includes("tripod") || s.includes("theta") || s.includes("insta360") || s.includes("gopro")) {
+  if (
+    s.includes("camera") ||
+    kw.includes("camera") ||
+    s.includes("gear") ||
+    s.includes("tripod") ||
+    s.includes("theta") ||
+    s.includes("insta360") ||
+    s.includes("gopro")
+  ) {
     return "/blog-camera.webp";
   }
 
   // 2. Cost / Pricing
-  if (s.includes("cost") || s.includes("price") || s.includes("pricing") || s.includes("fees") || kw.includes("cost") || kw.includes("price")) {
+  if (
+    s.includes("cost") ||
+    s.includes("price") ||
+    s.includes("pricing") ||
+    s.includes("fees") ||
+    kw.includes("cost") ||
+    kw.includes("price")
+  ) {
     return "/blog-cost.webp";
   }
 
   // 3. Trusted Photographer / Google Trusted / Blue lines
-  if (s.includes("trusted") || s.includes("blue-line") || s.includes("program") || kw.includes("trusted") || s.includes("google-maps-360")) {
+  if (
+    s.includes("trusted") ||
+    s.includes("blue-line") ||
+    s.includes("program") ||
+    kw.includes("trusted") ||
+    s.includes("google-maps-360")
+  ) {
     return "/blog-trusted.webp";
   }
 
   // 4. Alternatives / Comparisons
-  if (s.includes("alternative") || s.includes("vs") || kw.includes("alternative") || kw.includes("vs")) {
+  if (
+    s.includes("alternative") ||
+    s.includes("vs") ||
+    kw.includes("alternative") ||
+    kw.includes("vs")
+  ) {
     return "/blog-vs.webp";
   }
 
   // 5. Publishing / Embedding / How-To
-  if (s.includes("publish") || s.includes("embed") || s.includes("overlay") || s.includes("stitching") || s.includes("exif") || s.includes("metadata") || s.includes("errors") || s.includes("nadir-blur")) {
+  if (
+    s.includes("publish") ||
+    s.includes("embed") ||
+    s.includes("overlay") ||
+    s.includes("stitching") ||
+    s.includes("exif") ||
+    s.includes("metadata") ||
+    s.includes("errors") ||
+    s.includes("nadir-blur")
+  ) {
     return "/blog-publish.webp";
   }
 
   // 6. Real Estate / Airbnb / Hotel
-  if (s.includes("estate") || s.includes("airbnb") || s.includes("hotel") || s.includes("brokers") || s.includes("residential") || s.includes("showroom")) {
+  if (
+    s.includes("estate") ||
+    s.includes("airbnb") ||
+    s.includes("hotel") ||
+    s.includes("brokers") ||
+    s.includes("residential") ||
+    s.includes("showroom")
+  ) {
     return "/blog-real-estate.webp";
   }
 
   // 7. University / College / Museum / Construction / Schools
-  if (s.includes("university") || s.includes("museum") || s.includes("construction") || s.includes("schools") || s.includes("venue") || s.includes("college") || s.includes("campus")) {
+  if (
+    s.includes("university") ||
+    s.includes("museum") ||
+    s.includes("construction") ||
+    s.includes("schools") ||
+    s.includes("venue") ||
+    s.includes("college") ||
+    s.includes("campus")
+  ) {
     return "/blog-university.webp";
   }
 
   // 8. Software / Virtual Tour editor / Hotspots / Floorplan / 3D Dollhouse
-  if (s.includes("software") || s.includes("hotspots") || s.includes("floor-plan") || s.includes("dollhouse") || s.includes("builder") || s.includes("panorama") || s.includes("virtual-tour") || s.includes("tour-builder")) {
+  if (
+    s.includes("software") ||
+    s.includes("hotspots") ||
+    s.includes("floor-plan") ||
+    s.includes("dollhouse") ||
+    s.includes("builder") ||
+    s.includes("panorama") ||
+    s.includes("virtual-tour") ||
+    s.includes("tour-builder")
+  ) {
     return "/blog-software.webp";
   }
 
   // 9. Business / Start-Up / Agency
-  if (s.includes("business") || s.includes("start") || s.includes("agency") || s.includes("agencies") || s.includes("marketing") || s.includes("seo") || s.includes("roi")) {
+  if (
+    s.includes("business") ||
+    s.includes("start") ||
+    s.includes("agency") ||
+    s.includes("agencies") ||
+    s.includes("marketing") ||
+    s.includes("seo") ||
+    s.includes("roi")
+  ) {
     return "/blog-business.webp";
   }
 
   // Default fallback
   return "/blog-publish.webp";
 }
-

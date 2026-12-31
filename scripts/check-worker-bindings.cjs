@@ -8,7 +8,9 @@ function read(args) {
   const result = spawnSync(process.execPath, [cli, ...args, "--name", "panopublish"], {
     cwd: path.join(__dirname, ".."),
     env: { ...process.env, CI: "true", WRANGLER_SEND_METRICS: "false" },
-    encoding: "utf8", timeout: 45000, windowsHide: true,
+    encoding: "utf8",
+    timeout: 45000,
+    windowsHide: true,
   });
   if (result.status !== 0) throw new Error("Wrangler lookup failed");
   return JSON.parse(result.stdout);
@@ -16,27 +18,40 @@ function read(args) {
 
 function assess(bindings, listed) {
   const types = new Map(bindings.map(({ name, type }) => [name, type]));
-  return [...required, "RAZORPAY_WEBHOOK_SECRET"].map(name => {
+  return [...required, "RAZORPAY_WEBHOOK_SECRET"].map((name) => {
     const type = types.get(name);
-    const state = type === "secret_text" && listed.has(name) ? "confirmed secret"
-      : type === "plain_text" ? "plaintext"
-      : !type && !listed.has(name) ? "absent" : "unconfirmed";
-    return { name, state, blocked: state !== "confirmed secret" &&
-      (required.includes(name) || state !== "absent") };
+    const state =
+      type === "secret_text" && listed.has(name)
+        ? "confirmed secret"
+        : type === "plain_text"
+          ? "plaintext"
+          : !type && !listed.has(name)
+            ? "absent"
+            : "unconfirmed";
+    return {
+      name,
+      state,
+      blocked: state !== "confirmed secret" && (required.includes(name) || state !== "absent"),
+    };
   });
 }
 
 function current() {
-  const [latest] = read(["deployments", "list", "--json"])
-    .sort((a, b) => Date.parse(b.created_on) - Date.parse(a.created_on));
-  if (!latest.id || !latest.versions.length ||
-      latest.versions.reduce((sum, v) => sum + v.percentage, 0) !== 100) throw new Error();
+  const [latest] = read(["deployments", "list", "--json"]).sort(
+    (a, b) => Date.parse(b.created_on) - Date.parse(a.created_on),
+  );
+  if (
+    !latest.id ||
+    !latest.versions.length ||
+    latest.versions.reduce((sum, v) => sum + v.percentage, 0) !== 100
+  )
+    throw new Error();
   return latest;
 }
 
 function verify() {
   const deployment = current();
-  const listed = new Set(read(["secret", "list", "--format", "json"]).map(s => s.name));
+  const listed = new Set(read(["secret", "list", "--format", "json"]).map((s) => s.name));
   let blocked = false;
   for (const { version_id, percentage } of deployment.versions) {
     if (!/^[a-f0-9-]{36}$/i.test(version_id)) throw new Error();
@@ -49,12 +64,20 @@ function verify() {
     }
   }
   if (current().id !== deployment.id) throw new Error();
-  console.log(blocked ? "HOLD: binding checks failed" : "Binding types verified. Check release provenance separately.");
+  console.log(
+    blocked
+      ? "HOLD: binding checks failed"
+      : "Binding types verified. Check release provenance separately.",
+  );
   return blocked ? 1 : 0;
 }
 
 module.exports = { assess };
 if (require.main === module) {
-  try { process.exitCode = verify(); }
-  catch { console.error("HOLD: unable to verify a stable deployment. Check Wrangler login and metadata."); process.exitCode = 2; }
+  try {
+    process.exitCode = verify();
+  } catch {
+    console.error("HOLD: unable to verify a stable deployment. Check Wrangler login and metadata.");
+    process.exitCode = 2;
+  }
 }

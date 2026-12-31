@@ -37,7 +37,7 @@ import {
   ArrowUpRight,
   Users,
   Info,
-  Layers2
+  Layers2,
 } from "lucide-react";
 import type { SeoPageData } from "@/lib/seo-pages-data";
 
@@ -47,7 +47,10 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
 
   const breadcrumbs = [
     { name: "Home", url: "https://panopublish.com/" },
-    { name: "Google Maps 360° Virtual Tour in Hyderabad", url: "https://panopublish.com/google-maps-360-tour-hyderabad/" },
+    {
+      name: "Google Maps 360° Virtual Tour in Hyderabad",
+      url: "https://panopublish.com/google-maps-360-tour-hyderabad/",
+    },
   ];
 
   // Verified live Street View embed from actual published tour in PanoPublish repository
@@ -58,61 +61,71 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
     {
       title: "Restaurants & Cafés",
       icon: UtensilsCrossed,
-      benefit: "Showcase dining ambiance, family seating, outdoor terraces, and private banquet sections to increase table reservations.",
+      benefit:
+        "Showcase dining ambiance, family seating, outdoor terraces, and private banquet sections to increase table reservations.",
       areas: "Jubilee Hills, Banjara Hills, Gachibowli",
     },
     {
       title: "Hotels & Resorts",
       icon: Hotel,
-      benefit: "Allow guests and business travelers to inspect lobby grandeur, deluxe room interiors, banquet halls, and amenities.",
+      benefit:
+        "Allow guests and business travelers to inspect lobby grandeur, deluxe room interiors, banquet halls, and amenities.",
       areas: "HITEC City, Financial District, Shamshabad",
     },
     {
       title: "Clinics & Healthcare",
       icon: Stethoscope,
-      benefit: "Build patient trust by presenting clean diagnostic suites, sterile waiting areas, consultation rooms, and accessibility.",
+      benefit:
+        "Build patient trust by presenting clean diagnostic suites, sterile waiting areas, consultation rooms, and accessibility.",
       areas: "Somajiguda, Begumpet, Jubilee Hills",
     },
     {
       title: "Gyms & Fitness Studios",
       icon: Dumbbell,
-      benefit: "Display workout floors, premium cardio machines, strength zones, and locker facilities to convert fence-sitters.",
+      benefit:
+        "Display workout floors, premium cardio machines, strength zones, and locker facilities to convert fence-sitters.",
       areas: "Madhapur, Kondapur, Kukatpally",
     },
     {
       title: "Retail Showrooms & Boutiques",
       icon: ShoppingBag,
-      benefit: "Guide shoppers through designer clothing aisles, jewelry counters, electronics displays, and luxury merchandise.",
+      benefit:
+        "Guide shoppers through designer clothing aisles, jewelry counters, electronics displays, and luxury merchandise.",
       areas: "Banjara Hills, Abids, Himayatnagar",
     },
     {
       title: "Corporate Offices & Coworking",
       icon: Building2,
-      benefit: "Attract enterprise tenants, tech talent, and remote recruits with modern workstation walkthroughs and meeting rooms.",
+      benefit:
+        "Attract enterprise tenants, tech talent, and remote recruits with modern workstation walkthroughs and meeting rooms.",
       areas: "HITEC City, Madhapur, Gachibowli",
     },
     {
       title: "Schools, Colleges & Academies",
       icon: GraduationCap,
-      benefit: "Provide parents and prospective outstation students with interactive tours of classrooms, science labs, and sports arenas.",
+      benefit:
+        "Provide parents and prospective outstation students with interactive tours of classrooms, science labs, and sports arenas.",
       areas: "Gachibowli, Kompally, Secunderabad",
     },
     {
       title: "Event & Wedding Venues",
       icon: PartyPopper,
-      benefit: "Give wedding planners and families a realistic sense of banquet hall dimensions, stage setup, and guest capacity.",
+      benefit:
+        "Give wedding planners and families a realistic sense of banquet hall dimensions, stage setup, and guest capacity.",
       areas: "Gandipet, Shamshabad, Kompally",
     },
     {
       title: "Real Estate & Commercial Units",
       icon: Home,
-      benefit: "Allow NRI buyers and corporate investors to inspect floor plans, architectural finishes, and property views remotely.",
+      benefit:
+        "Allow NRI buyers and corporate investors to inspect floor plans, architectural finishes, and property views remotely.",
       areas: "Tellapur, Kokapet, Financial District",
     },
     {
       title: "Salons & Luxury Spas",
       icon: Scissors,
-      benefit: "Convey hygienic standards, private treatment rooms, salon stations, and relaxing lounge atmosphere.",
+      benefit:
+        "Convey hygienic standards, private treatment rooms, salon stations, and relaxing lounge atmosphere.",
       areas: "Jubilee Hills, Banjara Hills, Kondapur",
     },
   ];
@@ -160,7 +173,8 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
     {
       factor: "Property Size & Footprint",
       why: "Larger square footage requires more camera setups to maintain unbroken lines of sight between rooms.",
-      example: "A 1,200 sq.ft clinic (6–10 shots) vs. a 35,000 sq.ft convention center (40–60+ shots).",
+      example:
+        "A 1,200 sq.ft clinic (6–10 shots) vs. a 35,000 sq.ft convention center (40–60+ shots).",
     },
     {
       factor: "Number of Viewpoints",
@@ -180,7 +194,8 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
     {
       factor: "Nadir & Privacy Processing",
       why: "Concealing tripod legs with branded client logo disks and blurring sensitive patient records or vehicle plates.",
-      example: "Basic nadir blur vs. custom circular logo disk design and extensive privacy masking.",
+      example:
+        "Basic nadir blur vs. custom circular logo disk design and extensive privacy masking.",
     },
     {
       factor: "Travel & Multi-Day Staging",
@@ -246,12 +261,30 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
   ];
 
   const localDistricts = [
-    { name: "Banjara Hills & Jubilee Hills", desc: "Fine dining, luxury boutiques, aesthetic clinics, and art galleries." },
-    { name: "HITEC City & Madhapur", desc: "Global IT campuses, tech startups, coworking spaces, and modern cafes." },
-    { name: "Gachibowli & Financial District", desc: "Business hotels, financial institutions, and corporate sports complexes." },
-    { name: "Kondapur & Kukatpally", desc: "Commercial showrooms, fitness studios, multi-cuisine restaurants, and retail malls." },
-    { name: "Begumpet & Somajiguda", desc: "Healthcare clinics, diagnostic centers, jewelry showrooms, and office parks." },
-    { name: "Secunderabad & Himayatnagar", desc: "Established heritage retail, coaching academies, banquet venues, and hotels." },
+    {
+      name: "Banjara Hills & Jubilee Hills",
+      desc: "Fine dining, luxury boutiques, aesthetic clinics, and art galleries.",
+    },
+    {
+      name: "HITEC City & Madhapur",
+      desc: "Global IT campuses, tech startups, coworking spaces, and modern cafes.",
+    },
+    {
+      name: "Gachibowli & Financial District",
+      desc: "Business hotels, financial institutions, and corporate sports complexes.",
+    },
+    {
+      name: "Kondapur & Kukatpally",
+      desc: "Commercial showrooms, fitness studios, multi-cuisine restaurants, and retail malls.",
+    },
+    {
+      name: "Begumpet & Somajiguda",
+      desc: "Healthcare clinics, diagnostic centers, jewelry showrooms, and office parks.",
+    },
+    {
+      name: "Secunderabad & Himayatnagar",
+      desc: "Established heritage retail, coaching academies, banquet venues, and hotels.",
+    },
   ];
 
   // Comprehensive Structured Data Schemas
@@ -314,14 +347,15 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      mainEntity: page.faqs?.map((faq) => ({
-        "@type": "Question",
-        name: faq.question,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: faq.answer,
-        },
-      })) || [],
+      mainEntity:
+        page.faqs?.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer,
+          },
+        })) || [],
     },
   ];
 
@@ -347,7 +381,8 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
           <div className="container relative mx-auto px-4 max-w-5xl">
             <div className="flex flex-col items-center text-center gap-5">
               <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-sky-400/25 bg-sky-400/10 text-xs font-semibold text-sky-300">
-                <MapPin className="h-3.5 w-3.5 text-sky-400" /> Hyderabad Local Business & Photographer Resource
+                <MapPin className="h-3.5 w-3.5 text-sky-400" /> Hyderabad Local Business &
+                Photographer Resource
               </span>
 
               {/* EXACT SINGLE H1 */}
@@ -360,7 +395,9 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
               </p>
 
               <p className="text-sm md:text-base text-slate-300 max-w-2xl leading-relaxed">
-                Connected 360° panoramas give potential customers an interactive way to explore restaurants, hotels, clinics, showrooms, offices, gyms, schools, event venues, and commercial properties across Hyderabad.
+                Connected 360° panoramas give potential customers an interactive way to explore
+                restaurants, hotels, clinics, showrooms, offices, gyms, schools, event venues, and
+                commercial properties across Hyderabad.
               </p>
 
               <div className="mt-4 flex flex-wrap justify-center gap-4">
@@ -407,9 +444,12 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
                   <div className="mt-3 px-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                     <span className="flex items-center gap-1.5">
                       <Camera className="h-3.5 w-3.5 text-sky-400" />
-                      360° virtual tour camera capture &amp; interactive navigation in a modern Hyderabad commercial property
+                      360° virtual tour camera capture &amp; interactive navigation in a modern
+                      Hyderabad commercial property
                     </span>
-                    <span className="text-slate-500 font-medium hidden sm:inline">PanoPublish Studio</span>
+                    <span className="text-slate-500 font-medium hidden sm:inline">
+                      PanoPublish Studio
+                    </span>
                   </div>
                 </div>
               </div>
@@ -417,13 +457,15 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
               {/* COMPACT TRUST POINTS */}
               <div className="mt-6 pt-6 border-t border-slate-800/80 flex flex-wrap justify-center items-center gap-x-6 gap-y-2 text-xs md:text-sm text-slate-300">
                 <span className="flex items-center gap-1.5">
-                  <Check className="h-4 w-4 text-emerald-400 shrink-0" /> Google Maps publishing workflow
+                  <Check className="h-4 w-4 text-emerald-400 shrink-0" /> Google Maps publishing
+                  workflow
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Check className="h-4 w-4 text-emerald-400 shrink-0" /> Connected 360° panoramas
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Check className="h-4 w-4 text-emerald-400 shrink-0" /> Built for photographers &amp; agencies
+                  <Check className="h-4 w-4 text-emerald-400 shrink-0" /> Built for photographers
+                  &amp; agencies
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Check className="h-4 w-4 text-emerald-400 shrink-0" /> INR pricing (UPI / Cards)
@@ -437,7 +479,10 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
         </section>
 
         {/* SECTION 2: LIVE / INTERACTIVE TOUR DEMO */}
-        <section id="interactive-demo" className="py-16 md:py-24 bg-slate-900 text-white scroll-mt-16">
+        <section
+          id="interactive-demo"
+          className="py-16 md:py-24 bg-slate-900 text-white scroll-mt-16"
+        >
           <div className="container mx-auto px-4 max-w-5xl">
             <div className="text-center max-w-3xl mx-auto mb-10">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-400/20 text-xs font-semibold text-blue-400 mb-3">
@@ -447,7 +492,8 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
                 Don't just read about a 360° tour. Try one.
               </h2>
               <p className="mt-3 text-slate-300 text-sm md:text-base">
-                Drag to look around and explore the space. Click the on-screen navigation arrows to walk between connected viewpoints.
+                Drag to look around and explore the space. Click the on-screen navigation arrows to
+                walk between connected viewpoints.
               </p>
             </div>
 
@@ -466,7 +512,10 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
               <div className="mt-4 px-3 py-2 flex flex-wrap items-center justify-between gap-3 text-xs md:text-sm text-slate-300 border-t border-slate-800">
                 <div className="flex items-center gap-2">
                   <Compass className="h-4 w-4 text-sky-400 shrink-0" />
-                  <span>Interactive Google Street View photo sphere published with connected navigation links.</span>
+                  <span>
+                    Interactive Google Street View photo sphere published with connected navigation
+                    links.
+                  </span>
                 </div>
                 <a
                   href={demoTourEmbedUrl}
@@ -486,15 +535,21 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
           <div className="container mx-auto px-4 max-w-5xl">
             <div className="grid md:grid-cols-[1.2fr_1fr] gap-12 items-center">
               <div>
-                <span className="text-xs uppercase tracking-wider font-bold text-primary">Concept & Definition</span>
+                <span className="text-xs uppercase tracking-wider font-bold text-primary">
+                  Concept & Definition
+                </span>
                 <h2 className="text-2xl md:text-4xl font-bold font-serif text-slate-900 mt-2">
                   What is a Google Maps 360° Virtual Tour?
                 </h2>
                 <p className="mt-4 text-slate-600 text-sm md:text-base leading-relaxed">
-                  A Google Maps 360° virtual tour is an interactive digital walkthrough created by connecting multiple panoramic photographs so viewers can move naturally from one viewpoint to another.
+                  A Google Maps 360° virtual tour is an interactive digital walkthrough created by
+                  connecting multiple panoramic photographs so viewers can move naturally from one
+                  viewpoint to another.
                 </p>
                 <p className="mt-3 text-slate-600 text-sm md:text-base leading-relaxed">
-                  When prospective customers look up your business on Google Search, Google Maps, or your Google Business Profile, they do not just see a flat photo gallery. They can step inside and look up, down, and around 360 degrees.
+                  When prospective customers look up your business on Google Search, Google Maps, or
+                  your Google Business Profile, they do not just see a flat photo gallery. They can
+                  step inside and look up, down, and around 360 degrees.
                 </p>
 
                 {/* VISUAL WORKFLOW */}
@@ -503,15 +558,25 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
                     Natural Walking Path Flow:
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-xs md:text-sm font-semibold text-slate-800">
-                    <span className="px-3 py-1.5 rounded-lg bg-white border shadow-xs">Entrance</span>
+                    <span className="px-3 py-1.5 rounded-lg bg-white border shadow-xs">
+                      Entrance
+                    </span>
                     <span className="text-slate-400">→</span>
-                    <span className="px-3 py-1.5 rounded-lg bg-white border shadow-xs">Reception</span>
+                    <span className="px-3 py-1.5 rounded-lg bg-white border shadow-xs">
+                      Reception
+                    </span>
                     <span className="text-slate-400">→</span>
-                    <span className="px-3 py-1.5 rounded-lg bg-white border shadow-xs">Interior</span>
+                    <span className="px-3 py-1.5 rounded-lg bg-white border shadow-xs">
+                      Interior
+                    </span>
                     <span className="text-slate-400">→</span>
-                    <span className="px-3 py-1.5 rounded-lg bg-white border shadow-xs">Room / Floor</span>
+                    <span className="px-3 py-1.5 rounded-lg bg-white border shadow-xs">
+                      Room / Floor
+                    </span>
                     <span className="text-slate-400">→</span>
-                    <span className="px-3 py-1.5 rounded-lg bg-white border shadow-xs">Key Amenities</span>
+                    <span className="px-3 py-1.5 rounded-lg bg-white border shadow-xs">
+                      Key Amenities
+                    </span>
                   </div>
                 </div>
               </div>
@@ -521,7 +586,8 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
                 <div className="rounded-3xl bg-gradient-to-br from-primary/10 via-sky-50 to-white p-8 border border-primary/20 shadow-lg">
                   <div className="text-primary font-serif text-5xl leading-none select-none">“</div>
                   <blockquote className="text-base md:text-lg font-medium text-slate-800 italic leading-relaxed mt-2">
-                    Instead of showing customers one photograph at a time, a connected 360° tour lets them explore the relationship between different spaces.
+                    Instead of showing customers one photograph at a time, a connected 360° tour
+                    lets them explore the relationship between different spaces.
                   </blockquote>
                   <div className="mt-6 pt-4 border-t border-slate-200 flex items-center gap-3">
                     <div className="h-10 w-10 rounded-full bg-primary/15 text-primary flex items-center justify-center font-bold font-serif text-sm">
@@ -529,7 +595,9 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
                     </div>
                     <div>
                       <div className="text-xs font-bold text-slate-900">PanoPublish Editorial</div>
-                      <div className="text-xs text-slate-500">Spatial Photography Workflow Principle</div>
+                      <div className="text-xs text-slate-500">
+                        Spatial Photography Workflow Principle
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -542,12 +610,15 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
         <section className="py-16 md:py-24 bg-slate-50 border-b">
           <div className="container mx-auto px-4 max-w-5xl">
             <div className="text-center max-w-3xl mx-auto mb-16">
-              <span className="text-xs uppercase tracking-wider font-bold text-primary">Industry Use Cases</span>
+              <span className="text-xs uppercase tracking-wider font-bold text-primary">
+                Industry Use Cases
+              </span>
               <h2 className="text-2xl md:text-4xl font-bold font-serif text-slate-900 mt-2">
                 Why Hyderabad Businesses Use 360° Tours
               </h2>
               <p className="mt-3 text-slate-600 text-sm md:text-base">
-                Different commercial sectors across Hyderabad rely on connected 360° photography to provide transparency, answer customer questions, and build credibility.
+                Different commercial sectors across Hyderabad rely on connected 360° photography to
+                provide transparency, answer customer questions, and build credibility.
               </p>
             </div>
 
@@ -593,10 +664,14 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
                   Supporting Businesses & Photographers Across Hyderabad
                 </h2>
                 <p className="mt-4 text-slate-600 text-sm md:text-base leading-relaxed">
-                  Hyderabad's commercial landscape spans distinct hubs—from high-energy hospitality zones in Jubilee Hills and Banjara Hills to multinational IT parks in HITEC City and Gachibowli.
+                  Hyderabad's commercial landscape spans distinct hubs—from high-energy hospitality
+                  zones in Jubilee Hills and Banjara Hills to multinational IT parks in HITEC City
+                  and Gachibowli.
                 </p>
                 <p className="mt-3 text-slate-600 text-sm md:text-base leading-relaxed">
-                  PanoPublish provides local photographers and agencies with a streamlined publishing suite engineered specifically for Indian businesses—featuring native INR billing via Razorpay, UPI integration, and automated 18% GST tax invoices.
+                  PanoPublish provides local photographers and agencies with a streamlined
+                  publishing suite engineered specifically for Indian businesses—featuring native
+                  INR billing via Razorpay, UPI integration, and automated 18% GST tax invoices.
                 </p>
                 <div className="mt-6 space-y-2.5 text-xs md:text-sm text-slate-700 font-medium">
                   <div className="flex items-center gap-2">
@@ -630,12 +705,15 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
         <section className="py-16 md:py-24 bg-slate-50 border-b">
           <div className="container mx-auto px-4 max-w-5xl">
             <div className="text-center max-w-2xl mx-auto mb-16">
-              <span className="text-xs uppercase tracking-wider font-bold text-primary">Visual Comparison</span>
+              <span className="text-xs uppercase tracking-wider font-bold text-primary">
+                Visual Comparison
+              </span>
               <h2 className="text-2xl md:text-4xl font-bold font-serif text-slate-900 mt-2">
                 Standard 2D Photos vs. Connected 360° Virtual Tour
               </h2>
               <p className="mt-3 text-slate-600 text-sm md:text-base">
-                Understand the fundamental difference between traditional still photography and interactive spatial navigation.
+                Understand the fundamental difference between traditional still photography and
+                interactive spatial navigation.
               </p>
             </div>
 
@@ -653,20 +731,40 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
                 </p>
                 <ul className="space-y-3.5 text-xs md:text-sm text-slate-700">
                   <li className="flex items-start gap-2.5">
-                    <span className="h-5 w-5 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">✕</span>
-                    <span><strong>Individual images:</strong> Customers view isolated pictures without understanding room layout.</span>
+                    <span className="h-5 w-5 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">
+                      ✕
+                    </span>
+                    <span>
+                      <strong>Individual images:</strong> Customers view isolated pictures without
+                      understanding room layout.
+                    </span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="h-5 w-5 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">✕</span>
-                    <span><strong>Limited spatial context:</strong> Difficult to gauge true room size, ceiling height, or corridor distances.</span>
+                    <span className="h-5 w-5 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">
+                      ✕
+                    </span>
+                    <span>
+                      <strong>Limited spatial context:</strong> Difficult to gauge true room size,
+                      ceiling height, or corridor distances.
+                    </span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="h-5 w-5 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">✕</span>
-                    <span><strong>Passive experience:</strong> Viewers swipe through pictures without being able to look around corners.</span>
+                    <span className="h-5 w-5 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">
+                      ✕
+                    </span>
+                    <span>
+                      <strong>Passive experience:</strong> Viewers swipe through pictures without
+                      being able to look around corners.
+                    </span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="h-5 w-5 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">✕</span>
-                    <span><strong>Selective viewpoints:</strong> Viewers may wonder what is outside the crop of the camera lens.</span>
+                    <span className="h-5 w-5 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">
+                      ✕
+                    </span>
+                    <span>
+                      <strong>Selective viewpoints:</strong> Viewers may wonder what is outside the
+                      crop of the camera lens.
+                    </span>
                   </li>
                 </ul>
               </div>
@@ -688,19 +786,31 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
                 <ul className="space-y-3.5 text-xs md:text-sm text-slate-700">
                   <li className="flex items-start gap-2.5">
                     <Check className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
-                    <span><strong>Interactive navigation:</strong> Viewers click arrows to walk from the entrance through every room.</span>
+                    <span>
+                      <strong>Interactive navigation:</strong> Viewers click arrows to walk from the
+                      entrance through every room.
+                    </span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <Check className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
-                    <span><strong>Complete 360° visibility:</strong> Look up at ceilings, down at flooring, and 360° around every angle.</span>
+                    <span>
+                      <strong>Complete 360° visibility:</strong> Look up at ceilings, down at
+                      flooring, and 360° around every angle.
+                    </span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <Check className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
-                    <span><strong>Better layout understanding:</strong> Clear sense of spatial flow, seating capacity, and hygiene.</span>
+                    <span>
+                      <strong>Better layout understanding:</strong> Clear sense of spatial flow,
+                      seating capacity, and hygiene.
+                    </span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <Check className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
-                    <span><strong>Google Maps integration:</strong> Displays directly on your official Google Business Profile.</span>
+                    <span>
+                      <strong>Google Maps integration:</strong> Displays directly on your official
+                      Google Business Profile.
+                    </span>
                   </li>
                 </ul>
               </div>
@@ -712,12 +822,15 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
         <section className="py-16 md:py-24 bg-white border-b">
           <div className="container mx-auto px-4 max-w-5xl">
             <div className="text-center max-w-2xl mx-auto mb-16">
-              <span className="text-xs uppercase tracking-wider font-bold text-primary">Technical Methodology</span>
+              <span className="text-xs uppercase tracking-wider font-bold text-primary">
+                Technical Methodology
+              </span>
               <h2 className="text-2xl md:text-4xl font-bold font-serif text-slate-900 mt-2">
                 How the Process Works
               </h2>
               <p className="mt-3 text-slate-600 text-sm md:text-base">
-                A structured 6-step engineering workflow from raw camera capture to live Google Maps publishing.
+                A structured 6-step engineering workflow from raw camera capture to live Google Maps
+                publishing.
               </p>
             </div>
 
@@ -763,33 +876,50 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
                 Official Google 360° Image Requirements
               </h2>
               <p className="mt-3 text-slate-300 text-sm md:text-base">
-                To be accepted by the Google Street View Publish API, equirectangular panoramas must comply with Google's published ingestion standards.
+                To be accepted by the Google Street View Publish API, equirectangular panoramas must
+                comply with Google's published ingestion standards.
               </p>
             </div>
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
               <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800">
-                <div className="text-xs font-bold text-sky-400 uppercase tracking-wider">Resolution</div>
+                <div className="text-xs font-bold text-sky-400 uppercase tracking-wider">
+                  Resolution
+                </div>
                 <div className="text-xl font-bold font-serif mt-1">3,840 × 1,920 px</div>
-                <div className="text-xs text-slate-400 mt-2">Minimum required. 5.7K to 8K recommended for crisp zoom clarity.</div>
+                <div className="text-xs text-slate-400 mt-2">
+                  Minimum required. 5.7K to 8K recommended for crisp zoom clarity.
+                </div>
               </div>
 
               <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800">
-                <div className="text-xs font-bold text-sky-400 uppercase tracking-wider">Aspect Ratio</div>
+                <div className="text-xs font-bold text-sky-400 uppercase tracking-wider">
+                  Aspect Ratio
+                </div>
                 <div className="text-xl font-bold font-serif mt-1">Strictly 2:1</div>
-                <div className="text-xs text-slate-400 mt-2">Equirectangular projection (width must be exactly double the height).</div>
+                <div className="text-xs text-slate-400 mt-2">
+                  Equirectangular projection (width must be exactly double the height).
+                </div>
               </div>
 
               <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800">
-                <div className="text-xs font-bold text-sky-400 uppercase tracking-wider">File Size</div>
+                <div className="text-xs font-bold text-sky-400 uppercase tracking-wider">
+                  File Size
+                </div>
                 <div className="text-xl font-bold font-serif mt-1">Up to 75 MB</div>
-                <div className="text-xs text-slate-400 mt-2">Maximum file limit per JPEG image uploaded to Google servers.</div>
+                <div className="text-xs text-slate-400 mt-2">
+                  Maximum file limit per JPEG image uploaded to Google servers.
+                </div>
               </div>
 
               <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800">
-                <div className="text-xs font-bold text-sky-400 uppercase tracking-wider">Sensor & Quality</div>
+                <div className="text-xs font-bold text-sky-400 uppercase tracking-wider">
+                  Sensor & Quality
+                </div>
                 <div className="text-xl font-bold font-serif mt-1">7.5 MP Minimum</div>
-                <div className="text-xs text-slate-400 mt-2">Sharp focus, gapless horizon, and seamless stitching across 360°.</div>
+                <div className="text-xs text-slate-400 mt-2">
+                  Sharp focus, gapless horizon, and seamless stitching across 360°.
+                </div>
               </div>
             </div>
 
@@ -799,7 +929,9 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
                 <Info className="h-4 w-4 text-sky-400" /> Official Google Technical References:
               </div>
               <p className="leading-relaxed text-slate-400 mb-3">
-                These technical benchmarks are established in Google's official documentation. Note that meeting these baseline requirements is necessary for ingestion, but actual rendering and indexing remain subject to Google's automated quality filters.
+                These technical benchmarks are established in Google's official documentation. Note
+                that meeting these baseline requirements is necessary for ingestion, but actual
+                rendering and indexing remain subject to Google's automated quality filters.
               </p>
               <div className="flex flex-wrap gap-4 text-xs font-semibold">
                 <a
@@ -837,12 +969,15 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
         <section className="py-16 md:py-24 bg-white border-b">
           <div className="container mx-auto px-4 max-w-5xl">
             <div className="text-center max-w-3xl mx-auto mb-14">
-              <span className="text-xs uppercase tracking-wider font-bold text-primary">Commercial Economics</span>
+              <span className="text-xs uppercase tracking-wider font-bold text-primary">
+                Commercial Economics
+              </span>
               <h2 className="text-2xl md:text-4xl font-bold font-serif text-slate-900 mt-2">
                 Google Maps 360 Tour Cost in Hyderabad
               </h2>
               <p className="mt-3 text-slate-600 text-sm md:text-base">
-                There is no fixed universal price for a 360° virtual tour. Costs depend on property layout, the number of captured scenes, and photography scope.
+                There is no fixed universal price for a 360° virtual tour. Costs depend on property
+                layout, the number of captured scenes, and photography scope.
               </p>
             </div>
 
@@ -879,7 +1014,10 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
                 Buyer Advisory:
               </div>
               <p className="leading-relaxed">
-                Publicly listed provider prices can vary significantly across Hyderabad, so businesses should compare what is included (such as exposure bracketing, custom nadir tripod logo branding, line-of-sight node linking, and post-publish support) rather than choosing solely by headline price.
+                Publicly listed provider prices can vary significantly across Hyderabad, so
+                businesses should compare what is included (such as exposure bracketing, custom
+                nadir tripod logo branding, line-of-sight node linking, and post-publish support)
+                rather than choosing solely by headline price.
               </p>
             </div>
           </div>
@@ -889,12 +1027,15 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
         <section className="py-16 md:py-24 bg-slate-50 border-b">
           <div className="container mx-auto px-4 max-w-5xl">
             <div className="text-center max-w-3xl mx-auto mb-16">
-              <span className="text-xs uppercase tracking-wider font-bold text-primary">Software Capabilities</span>
+              <span className="text-xs uppercase tracking-wider font-bold text-primary">
+                Software Capabilities
+              </span>
               <h2 className="text-2xl md:text-4xl font-bold font-serif text-slate-900 mt-2">
                 Publish Google Maps 360° Tours with PanoPublish
               </h2>
               <p className="mt-3 text-slate-600 text-sm md:text-base">
-                Everything you need to capture, organize, brand, and publish professional virtual tours in one platform.
+                Everything you need to capture, organize, brand, and publish professional virtual
+                tours in one platform.
               </p>
             </div>
 
@@ -907,16 +1048,17 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
                   <h3 className="font-bold font-serif text-slate-900 text-base mb-2">
                     {feat.title}
                   </h3>
-                  <p className="text-xs md:text-sm text-slate-600 leading-relaxed">
-                    {feat.desc}
-                  </p>
+                  <p className="text-xs md:text-sm text-slate-600 leading-relaxed">{feat.desc}</p>
                 </div>
               ))}
             </div>
 
             <div className="mt-12 text-center">
               <Link to="/signup/">
-                <Button size="lg" className="bg-primary hover:bg-primary/95 text-white font-bold px-8 h-12 shadow-md">
+                <Button
+                  size="lg"
+                  className="bg-primary hover:bg-primary/95 text-white font-bold px-8 h-12 shadow-md"
+                >
                   Start Your 7-Day Free Trial
                 </Button>
               </Link>
@@ -928,12 +1070,15 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
         <section className="py-16 md:py-24 bg-white border-b">
           <div className="container mx-auto px-4 max-w-5xl">
             <div className="text-center max-w-2xl mx-auto mb-16">
-              <span className="text-xs uppercase tracking-wider font-bold text-primary">Intuitive Studio</span>
+              <span className="text-xs uppercase tracking-wider font-bold text-primary">
+                Intuitive Studio
+              </span>
               <h2 className="text-2xl md:text-4xl font-bold font-serif text-slate-900 mt-2">
                 The PanoPublish Studio Workflow
               </h2>
               <p className="mt-3 text-slate-600 text-sm md:text-base">
-                A clean, sequential interface designed to eliminate technical hurdles for photographers and agencies.
+                A clean, sequential interface designed to eliminate technical hurdles for
+                photographers and agencies.
               </p>
             </div>
 
@@ -951,7 +1096,10 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
                 { step: "9", title: "Publish API", desc: "Direct Street View stream" },
                 { step: "10", title: "Live on Maps", desc: "Indexed within 24–48 hrs" },
               ].map((item, idx) => (
-                <div key={idx} className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center flex flex-col justify-between">
+                <div
+                  key={idx}
+                  className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center flex flex-col justify-between"
+                >
                   <div className="h-7 w-7 rounded-full bg-primary/10 text-primary font-bold text-xs flex items-center justify-center mx-auto mb-2">
                     {item.step}
                   </div>
@@ -967,12 +1115,15 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
         <section className="py-16 md:py-24 bg-slate-50 border-b">
           <div className="container mx-auto px-4 max-w-5xl">
             <div className="text-center max-w-3xl mx-auto mb-16">
-              <span className="text-xs uppercase tracking-wider font-bold text-primary">Agency & Creator Tools</span>
+              <span className="text-xs uppercase tracking-wider font-bold text-primary">
+                Agency & Creator Tools
+              </span>
               <h2 className="text-2xl md:text-4xl font-bold font-serif text-slate-900 mt-2">
                 Built for 360° Photographers Serving Hyderabad Businesses
               </h2>
               <p className="mt-3 text-slate-600 text-sm md:text-base">
-                Deliver turn-key virtual tours with client folders, custom branding, and white-label staging links.
+                Deliver turn-key virtual tours with client folders, custom branding, and white-label
+                staging links.
               </p>
             </div>
 
@@ -980,17 +1131,29 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
               {/* Scenario 1 */}
               <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col justify-between">
                 <div>
-                  <div className="text-xs font-bold text-primary uppercase tracking-wider mb-2">Example Scenario 1</div>
+                  <div className="text-xs font-bold text-primary uppercase tracking-wider mb-2">
+                    Example Scenario 1
+                  </div>
                   <h3 className="text-lg font-bold font-serif text-slate-900 mb-2">
                     Restaurant in Jubilee Hills
                   </h3>
                   <p className="text-xs text-slate-600 mb-4 leading-relaxed">
-                    12 connected panoramas covering outdoor patio, reception, main dining hall, and private dining room.
+                    12 connected panoramas covering outdoor patio, reception, main dining hall, and
+                    private dining room.
                   </p>
                   <ul className="space-y-2 text-xs text-slate-600 mb-6">
-                    <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-600" /> Shot with Ricoh Theta Z1 HDR</li>
-                    <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-600" /> Custom circular nadir logo branding</li>
-                    <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-600" /> Published to Google Street View</li>
+                    <li className="flex items-center gap-1.5">
+                      <Check className="h-3.5 w-3.5 text-emerald-600" /> Shot with Ricoh Theta Z1
+                      HDR
+                    </li>
+                    <li className="flex items-center gap-1.5">
+                      <Check className="h-3.5 w-3.5 text-emerald-600" /> Custom circular nadir logo
+                      branding
+                    </li>
+                    <li className="flex items-center gap-1.5">
+                      <Check className="h-3.5 w-3.5 text-emerald-600" /> Published to Google Street
+                      View
+                    </li>
                   </ul>
                 </div>
                 <div className="text-[11px] text-slate-400 italic border-t pt-3">
@@ -1001,17 +1164,28 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
               {/* Scenario 2 */}
               <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col justify-between">
                 <div>
-                  <div className="text-xs font-bold text-primary uppercase tracking-wider mb-2">Example Scenario 2</div>
+                  <div className="text-xs font-bold text-primary uppercase tracking-wider mb-2">
+                    Example Scenario 2
+                  </div>
                   <h3 className="text-lg font-bold font-serif text-slate-900 mb-2">
                     Hotel in HITEC City
                   </h3>
                   <p className="text-xs text-slate-600 mb-4 leading-relaxed">
-                    45 panoramas organized into 3 floors (L0 Lobby, L1 Banquet Hall, L2 Executive Suites).
+                    45 panoramas organized into 3 floors (L0 Lobby, L1 Banquet Hall, L2 Executive
+                    Suites).
                   </p>
                   <ul className="space-y-2 text-xs text-slate-600 mb-6">
-                    <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-600" /> Multi-floor island hierarchy</li>
-                    <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-600" /> Privacy blur on staff desks</li>
-                    <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-600" /> Google Maps + Website WebGL export</li>
+                    <li className="flex items-center gap-1.5">
+                      <Check className="h-3.5 w-3.5 text-emerald-600" /> Multi-floor island
+                      hierarchy
+                    </li>
+                    <li className="flex items-center gap-1.5">
+                      <Check className="h-3.5 w-3.5 text-emerald-600" /> Privacy blur on staff desks
+                    </li>
+                    <li className="flex items-center gap-1.5">
+                      <Check className="h-3.5 w-3.5 text-emerald-600" /> Google Maps + Website WebGL
+                      export
+                    </li>
                   </ul>
                 </div>
                 <div className="text-[11px] text-slate-400 italic border-t pt-3">
@@ -1022,17 +1196,29 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
               {/* Scenario 3 */}
               <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col justify-between">
                 <div>
-                  <div className="text-xs font-bold text-primary uppercase tracking-wider mb-2">Example Scenario 3</div>
+                  <div className="text-xs font-bold text-primary uppercase tracking-wider mb-2">
+                    Example Scenario 3
+                  </div>
                   <h3 className="text-lg font-bold font-serif text-slate-900 mb-2">
                     Showroom in Kondapur
                   </h3>
                   <p className="text-xs text-slate-600 mb-4 leading-relaxed">
-                    18 panoramas spanning entrance drive, customer lounge, car display floor, and service delivery bay.
+                    18 panoramas spanning entrance drive, customer lounge, car display floor, and
+                    service delivery bay.
                   </p>
                   <ul className="space-y-2 text-xs text-slate-600 mb-6">
-                    <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-600" /> Calibrated true-North heading yaw</li>
-                    <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-600" /> Customer license plates blurred</li>
-                    <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-600" /> WhatsApp shareable preview link</li>
+                    <li className="flex items-center gap-1.5">
+                      <Check className="h-3.5 w-3.5 text-emerald-600" /> Calibrated true-North
+                      heading yaw
+                    </li>
+                    <li className="flex items-center gap-1.5">
+                      <Check className="h-3.5 w-3.5 text-emerald-600" /> Customer license plates
+                      blurred
+                    </li>
+                    <li className="flex items-center gap-1.5">
+                      <Check className="h-3.5 w-3.5 text-emerald-600" /> WhatsApp shareable preview
+                      link
+                    </li>
                   </ul>
                 </div>
                 <div className="text-[11px] text-slate-400 italic border-t pt-3">
@@ -1055,10 +1241,14 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
                   Multi-Floor Properties: Organizing Levels & Islands
                 </h2>
                 <p className="mt-4 text-slate-600 text-sm md:text-base leading-relaxed">
-                  Large multi-story properties—such as shopping complexes, star hotels, medical clinics, and corporate tech parks—should not be dumped into a single disorienting list of photos.
+                  Large multi-story properties—such as shopping complexes, star hotels, medical
+                  clinics, and corporate tech parks—should not be dumped into a single disorienting
+                  list of photos.
                 </p>
                 <p className="mt-3 text-slate-600 text-sm md:text-base leading-relaxed">
-                  PanoPublish allows you to group panoramas into dedicated **Islands** (floors or distinct zones) such as **Ground Floor (L0)**, **First Floor (L1)**, and **Second Floor (L2)**.
+                  PanoPublish allows you to group panoramas into dedicated **Islands** (floors or
+                  distinct zones) such as **Ground Floor (L0)**, **First Floor (L1)**, and **Second
+                  Floor (L2)**.
                 </p>
                 <div className="mt-6 space-y-2.5 text-xs md:text-sm text-slate-700">
                   <div className="flex items-center gap-2">
@@ -1102,8 +1292,12 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
                 <div className="py-6 space-y-3">
                   {activeFloor === "L0" && (
                     <div className="space-y-2 text-xs md:text-sm">
-                      <div className="font-bold text-sky-400">Level 0: Ground Floor (Entrance & Lobby)</div>
-                      <div className="text-slate-400">6 Panoramas • Main Entrance, Reception, Waiting Lounge, Cafe Counter</div>
+                      <div className="font-bold text-sky-400">
+                        Level 0: Ground Floor (Entrance & Lobby)
+                      </div>
+                      <div className="text-slate-400">
+                        6 Panoramas • Main Entrance, Reception, Waiting Lounge, Cafe Counter
+                      </div>
                       <div className="p-3 rounded-xl bg-slate-800/60 text-slate-300">
                         🔗 Waypoint: Elevator link connecting to Floor L1 and Floor L2
                       </div>
@@ -1111,8 +1305,12 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
                   )}
                   {activeFloor === "L1" && (
                     <div className="space-y-2 text-xs md:text-sm">
-                      <div className="font-bold text-sky-400">Level 1: First Floor (Meeting Rooms & Cabins)</div>
-                      <div className="text-slate-400">8 Panoramas • Conference Room A, Executive Cabins, Workstation Bay</div>
+                      <div className="font-bold text-sky-400">
+                        Level 1: First Floor (Meeting Rooms & Cabins)
+                      </div>
+                      <div className="text-slate-400">
+                        8 Panoramas • Conference Room A, Executive Cabins, Workstation Bay
+                      </div>
                       <div className="p-3 rounded-xl bg-slate-800/60 text-slate-300">
                         🔗 Waypoint: Staircase link down to L0 Lobby and up to L2 Suites
                       </div>
@@ -1120,8 +1318,12 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
                   )}
                   {activeFloor === "L2" && (
                     <div className="space-y-2 text-xs md:text-sm">
-                      <div className="font-bold text-sky-400">Level 2: Second Floor (Suites & Terrace)</div>
-                      <div className="text-slate-400">5 Panoramas • Deluxe Suite, Boardroom, Rooftop Terrace Dining</div>
+                      <div className="font-bold text-sky-400">
+                        Level 2: Second Floor (Suites & Terrace)
+                      </div>
+                      <div className="text-slate-400">
+                        5 Panoramas • Deluxe Suite, Boardroom, Rooftop Terrace Dining
+                      </div>
                       <div className="p-3 rounded-xl bg-slate-800/60 text-slate-300">
                         🔗 Waypoint: Elevator link returning to Ground Level L0
                       </div>
@@ -1142,12 +1344,15 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
         <section className="py-16 md:py-24 bg-slate-50 border-b">
           <div className="container mx-auto px-4 max-w-5xl">
             <div className="text-center max-w-3xl mx-auto mb-14">
-              <span className="text-xs uppercase tracking-wider font-bold text-primary">Dual-Publishing Flexibility</span>
+              <span className="text-xs uppercase tracking-wider font-bold text-primary">
+                Dual-Publishing Flexibility
+              </span>
               <h2 className="text-2xl md:text-4xl font-bold font-serif text-slate-900 mt-2">
                 Google Maps vs. Standalone Custom WebGL Tour
               </h2>
               <p className="mt-3 text-slate-600 text-sm md:text-base">
-                Publish to Google Maps for discovery, or export a standalone interactive WebGL tour to host on your own website.
+                Publish to Google Maps for discovery, or export a standalone interactive WebGL tour
+                to host on your own website.
               </p>
             </div>
 
@@ -1157,44 +1362,88 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
                   <tr>
                     <th className="py-3.5 px-4 md:px-6">Feature</th>
                     <th className="py-3.5 px-4 md:px-6 text-primary">Google Maps / Street View</th>
-                    <th className="py-3.5 px-4 md:px-6 text-slate-700">Standalone Custom WebGL Tour</th>
+                    <th className="py-3.5 px-4 md:px-6 text-slate-700">
+                      Standalone Custom WebGL Tour
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   <tr>
-                    <td className="py-3 px-4 md:px-6 font-semibold text-slate-900">Primary Channel</td>
-                    <td className="py-3 px-4 md:px-6 text-slate-700">Google Maps, Google Search, Street View App</td>
-                    <td className="py-3 px-4 md:px-6 text-slate-700">Self-hosted website, client portal, or offline package</td>
+                    <td className="py-3 px-4 md:px-6 font-semibold text-slate-900">
+                      Primary Channel
+                    </td>
+                    <td className="py-3 px-4 md:px-6 text-slate-700">
+                      Google Maps, Google Search, Street View App
+                    </td>
+                    <td className="py-3 px-4 md:px-6 text-slate-700">
+                      Self-hosted website, client portal, or offline package
+                    </td>
                   </tr>
                   <tr>
-                    <td className="py-3 px-4 md:px-6 font-semibold text-slate-900">Custom Branding</td>
-                    <td className="py-3 px-4 md:px-6 text-slate-700">Google Street View UI + Circular Nadir Logo</td>
-                    <td className="py-3 px-4 md:px-6 text-slate-700">Full brand control: top-left logo, custom link, colors</td>
+                    <td className="py-3 px-4 md:px-6 font-semibold text-slate-900">
+                      Custom Branding
+                    </td>
+                    <td className="py-3 px-4 md:px-6 text-slate-700">
+                      Google Street View UI + Circular Nadir Logo
+                    </td>
+                    <td className="py-3 px-4 md:px-6 text-slate-700">
+                      Full brand control: top-left logo, custom link, colors
+                    </td>
                   </tr>
                   <tr>
-                    <td className="py-3 px-4 md:px-6 font-semibold text-slate-900">Interactive Hotspots</td>
-                    <td className="py-3 px-4 md:px-6 text-slate-700">Navigational directional arrows only</td>
-                    <td className="py-3 px-4 md:px-6 text-slate-700">8 icons: Info cards, URL links, Door, Room, Stairs</td>
+                    <td className="py-3 px-4 md:px-6 font-semibold text-slate-900">
+                      Interactive Hotspots
+                    </td>
+                    <td className="py-3 px-4 md:px-6 text-slate-700">
+                      Navigational directional arrows only
+                    </td>
+                    <td className="py-3 px-4 md:px-6 text-slate-700">
+                      8 icons: Info cards, URL links, Door, Room, Stairs
+                    </td>
                   </tr>
                   <tr>
-                    <td className="py-3 px-4 md:px-6 font-semibold text-slate-900">Background Audio</td>
-                    <td className="py-3 px-4 md:px-6 text-slate-700">Not supported on Google Maps</td>
-                    <td className="py-3 px-4 md:px-6 text-slate-700">5 ambient royalty-free background music presets</td>
+                    <td className="py-3 px-4 md:px-6 font-semibold text-slate-900">
+                      Background Audio
+                    </td>
+                    <td className="py-3 px-4 md:px-6 text-slate-700">
+                      Not supported on Google Maps
+                    </td>
+                    <td className="py-3 px-4 md:px-6 text-slate-700">
+                      5 ambient royalty-free background music presets
+                    </td>
                   </tr>
                   <tr>
-                    <td className="py-3 px-4 md:px-6 font-semibold text-slate-900">Offline Portability</td>
-                    <td className="py-3 px-4 md:px-6 text-slate-700">Cloud-hosted on Google infrastructure</td>
-                    <td className="py-3 px-4 md:px-6 text-slate-700">Downloadable offline ZIP bundle (HTML/CSS/JS)</td>
+                    <td className="py-3 px-4 md:px-6 font-semibold text-slate-900">
+                      Offline Portability
+                    </td>
+                    <td className="py-3 px-4 md:px-6 text-slate-700">
+                      Cloud-hosted on Google infrastructure
+                    </td>
+                    <td className="py-3 px-4 md:px-6 text-slate-700">
+                      Downloadable offline ZIP bundle (HTML/CSS/JS)
+                    </td>
                   </tr>
                   <tr>
-                    <td className="py-3 px-4 md:px-6 font-semibold text-slate-900">Scene Navigation</td>
-                    <td className="py-3 px-4 md:px-6 text-slate-700">Sequential blue-line node navigation</td>
-                    <td className="py-3 px-4 md:px-6 text-slate-700">Categorized scene tags dropdown for instant room jumps</td>
+                    <td className="py-3 px-4 md:px-6 font-semibold text-slate-900">
+                      Scene Navigation
+                    </td>
+                    <td className="py-3 px-4 md:px-6 text-slate-700">
+                      Sequential blue-line node navigation
+                    </td>
+                    <td className="py-3 px-4 md:px-6 text-slate-700">
+                      Categorized scene tags dropdown for instant room jumps
+                    </td>
                   </tr>
                   <tr>
-                    <td className="py-3 px-4 md:px-6 font-semibold text-slate-900">Mobile WebGL Performance</td>
-                    <td className="py-3 px-4 md:px-6 text-slate-700">Standard Google Maps mobile rendering</td>
-                    <td className="py-3 px-4 md:px-6 text-slate-700">1024x1024 CubeGeometry tiles preventing GPU crashes</td>
+                    <td className="py-3 px-4 md:px-6 font-semibold text-slate-900">
+                      Mobile WebGL Performance
+                    </td>
+                    <td className="py-3 px-4 md:px-6 text-slate-700">
+                      Standard Google Maps mobile rendering
+                    </td>
+                    <td className="py-3 px-4 md:px-6 text-slate-700">
+                      1024x1024 CubeGeometry tiles preventing GPU crashes
+                    </td>
                   </tr>
                 </tbody>
               </table>
@@ -1206,12 +1455,15 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
         <section className="py-16 md:py-24 bg-white border-b">
           <div className="container mx-auto px-4 max-w-4xl">
             <div className="text-center max-w-2xl mx-auto mb-16">
-              <span className="text-xs uppercase tracking-wider font-bold text-primary">Got Questions?</span>
+              <span className="text-xs uppercase tracking-wider font-bold text-primary">
+                Got Questions?
+              </span>
               <h2 className="text-2xl md:text-4xl font-bold font-serif text-slate-900 mt-2">
                 Frequently Asked Questions
               </h2>
               <p className="mt-3 text-slate-600 text-sm md:text-base">
-                Factual, clear answers about Google Maps 360° virtual tours in Hyderabad and PanoPublish.
+                Factual, clear answers about Google Maps 360° virtual tours in Hyderabad and
+                PanoPublish.
               </p>
             </div>
 
@@ -1259,17 +1511,26 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
               Capture the space. Connect the views. Publish the experience.
             </p>
             <p className="mt-2 text-slate-400 text-sm md:text-base max-w-2xl mx-auto">
-              Whether you are a local Hyderabad business showcasing your venue or a commercial 360° photographer managing multiple client accounts, PanoPublish gives you a fast, reliable publishing studio.
+              Whether you are a local Hyderabad business showcasing your venue or a commercial 360°
+              photographer managing multiple client accounts, PanoPublish gives you a fast, reliable
+              publishing studio.
             </p>
 
             <div className="mt-10 flex flex-wrap justify-center gap-4">
               <Link to="/signup/">
-                <Button size="lg" className="bg-primary hover:bg-primary/95 text-white font-bold px-8 h-12 shadow-xl shadow-primary/30">
+                <Button
+                  size="lg"
+                  className="bg-primary hover:bg-primary/95 text-white font-bold px-8 h-12 shadow-xl shadow-primary/30"
+                >
                   Start Your 7-Day Free Trial
                 </Button>
               </Link>
               <Link to="/pricing/">
-                <Button variant="outline" size="lg" className="border-slate-700 text-slate-100 hover:bg-slate-900 font-semibold px-6 h-12">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="border-slate-700 text-slate-100 hover:bg-slate-900 font-semibold px-6 h-12"
+                >
                   Explore PanoPublish Pricing
                 </Button>
               </Link>
@@ -1288,40 +1549,82 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
               Related PanoPublish Resources & Guides
             </h3>
             <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 text-xs md:text-sm">
-              <Link to="/$slug/" params={{ slug: "google-street-view-publishing" }} className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800">
+              <Link
+                to="/$slug/"
+                params={{ slug: "google-street-view-publishing" }}
+                className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800"
+              >
                 Google Street View Publishing
               </Link>
-              <Link to="/$slug/" params={{ slug: "360-virtual-tour-publishing-platform" }} className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800">
+              <Link
+                to="/$slug/"
+                params={{ slug: "360-virtual-tour-publishing-platform" }}
+                className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800"
+              >
                 360 Virtual Tour Platform
               </Link>
-              <Link to="/pricing/" className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800">
+              <Link
+                to="/pricing/"
+                className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800"
+              >
                 PanoPublish INR Pricing
               </Link>
-              <Link to="/case-studies/" className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800">
+              <Link
+                to="/case-studies/"
+                className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800"
+              >
                 Real Business Case Studies
               </Link>
-              <Link to="/$slug/" params={{ slug: "matterport-alternative" }} className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800">
+              <Link
+                to="/$slug/"
+                params={{ slug: "matterport-alternative" }}
+                className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800"
+              >
                 Matterport Alternative Guide
               </Link>
-              <Link to="/$slug/" params={{ slug: "cloudpano-alternative" }} className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800">
+              <Link
+                to="/$slug/"
+                params={{ slug: "cloudpano-alternative" }}
+                className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800"
+              >
                 CloudPano Alternative Guide
               </Link>
-              <Link to="/$slug/" params={{ slug: "tourbuilder-alternative-india" }} className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800">
+              <Link
+                to="/$slug/"
+                params={{ slug: "tourbuilder-alternative-india" }}
+                className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800"
+              >
                 TourBuilder India Alternative
               </Link>
-              <Link to="/$slug/" params={{ slug: "gothru-alternative" }} className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800">
+              <Link
+                to="/$slug/"
+                params={{ slug: "gothru-alternative" }}
+                className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800"
+              >
                 GoThru Alternative Guide
               </Link>
-              <Link to="/faq/" className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800">
+              <Link
+                to="/faq/"
+                className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800"
+              >
                 Frequently Asked Questions
               </Link>
-              <Link to="/contact/" className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800">
+              <Link
+                to="/contact/"
+                className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800"
+              >
                 Contact & WhatsApp Support
               </Link>
-              <a href="/authors/prashant-kumar/" className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800">
+              <a
+                href="/authors/prashant-kumar/"
+                className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800"
+              >
                 Author: Prashant Kumar
               </a>
-              <Link to="/signup/" className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800">
+              <Link
+                to="/signup/"
+                className="p-3.5 rounded-xl border border-slate-200 hover:border-primary/50 hover:bg-slate-50 transition-colors font-medium text-slate-800"
+              >
                 Start Free Trial
               </Link>
             </div>
@@ -1340,12 +1643,17 @@ export function HyderabadTourLanding({ page }: { page: SeoPageData }) {
                   Author & Technical Reviewer
                 </div>
                 <h4 className="text-lg font-bold font-serif text-slate-900">
-                  <a href="/authors/prashant-kumar/" className="hover:text-primary transition-colors">
+                  <a
+                    href="/authors/prashant-kumar/"
+                    className="hover:text-primary transition-colors"
+                  >
                     Prashant Kumar
                   </a>
                 </h4>
                 <p className="text-xs md:text-sm text-slate-600 leading-relaxed">
-                  Founder of PanoPublish and Google Street View specialist with hands-on experience helping Indian businesses and 360° photographers publish connected virtual tours to Google Maps.
+                  Founder of PanoPublish and Google Street View specialist with hands-on experience
+                  helping Indian businesses and 360° photographers publish connected virtual tours
+                  to Google Maps.
                 </p>
               </div>
               <a href="/authors/prashant-kumar/">

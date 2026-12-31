@@ -12,7 +12,9 @@ import { useState, useMemo } from "react";
 export const Route = createFileRoute("/blog/")({
   loader: async () => {
     const { seoPages } = await import("@/lib/seo-pages-data");
-    const rawBlogs = Object.values(seoPages).filter((page) => page.type === "blog") as SeoPageData[];
+    const rawBlogs = Object.values(seoPages).filter(
+      (page) => page.type === "blog",
+    ) as SeoPageData[];
     const posts = rawBlogs.sort((a, b) => parseBlogDate(b.date) - parseBlogDate(a.date));
     const cities = Object.values(seoPages)
       .filter((p) => p.type === "city")
@@ -20,8 +22,16 @@ export const Route = createFileRoute("/blog/")({
     return {
       cities,
       // Serialize only the fields used by the cards and filters.
-      posts: posts.map(({ slug, heading, introText, category, image, date, readTime, author }) =>
-        ({ slug, heading, introText, category, image, date, readTime, author })),
+      posts: posts.map(({ slug, heading, introText, category, image, date, readTime, author }) => ({
+        slug,
+        heading,
+        introText,
+        category,
+        image,
+        date,
+        readTime,
+        author,
+      })),
     };
   },
   head: () => ({
@@ -52,22 +62,58 @@ function parseBlogDate(dateStr?: string): number {
   return isNaN(timestamp) ? 0 : timestamp;
 }
 
-function matchesCategory(blogCategory: string | undefined, blogTitle: string, selectedCategory: string): boolean {
+function matchesCategory(
+  blogCategory: string | undefined,
+  blogTitle: string,
+  selectedCategory: string,
+): boolean {
   if (selectedCategory === "All") return true;
   const cat = (blogCategory || "").toLowerCase();
   const title = blogTitle.toLowerCase();
 
   switch (selectedCategory) {
     case "Google Street View":
-      return cat.includes("street view") || cat.includes("google") || title.includes("street view") || title.includes("google maps");
+      return (
+        cat.includes("street view") ||
+        cat.includes("google") ||
+        title.includes("street view") ||
+        title.includes("google maps")
+      );
     case "360° Photography":
-      return cat.includes("photography") || cat.includes("camera") || cat.includes("gear") || title.includes("photography") || title.includes("stitching") || title.includes("camera");
+      return (
+        cat.includes("photography") ||
+        cat.includes("camera") ||
+        cat.includes("gear") ||
+        title.includes("photography") ||
+        title.includes("stitching") ||
+        title.includes("camera")
+      );
     case "Virtual Tour Software":
-      return cat.includes("software") || cat.includes("virtual tour") || cat.includes("platform") || title.includes("software") || title.includes("builder");
+      return (
+        cat.includes("software") ||
+        cat.includes("virtual tour") ||
+        cat.includes("platform") ||
+        title.includes("software") ||
+        title.includes("builder")
+      );
     case "Industry Solutions":
-      return cat.includes("industry") || cat.includes("solutions") || title.includes("real estate") || title.includes("hotel") || title.includes("school") || title.includes("restaurant");
+      return (
+        cat.includes("industry") ||
+        cat.includes("solutions") ||
+        title.includes("real estate") ||
+        title.includes("hotel") ||
+        title.includes("school") ||
+        title.includes("restaurant")
+      );
     case "Business & Marketing":
-      return cat.includes("business") || cat.includes("agency") || cat.includes("pricing") || title.includes("business") || title.includes("client") || title.includes("monetiz");
+      return (
+        cat.includes("business") ||
+        cat.includes("agency") ||
+        cat.includes("pricing") ||
+        title.includes("business") ||
+        title.includes("client") ||
+        title.includes("monetiz")
+      );
     default:
       return true;
   }
@@ -124,7 +170,8 @@ function BlogIndex() {
             The PanoPublish Blog
           </h1>
           <p className="text-slate-400 text-sm md:text-base max-w-xl mx-auto font-light leading-relaxed">
-            Your master guide to 360° photography, Google Street View optimization, and building a digital media business in India.
+            Your master guide to 360° photography, Google Street View optimization, and building a
+            digital media business in India.
           </p>
         </div>
       </section>
@@ -230,7 +277,9 @@ function BlogIndex() {
             {/* Articles Header */}
             <div className="flex items-center justify-between">
               <h3 className="text-lg md:text-xl font-bold font-serif text-foreground">
-                {selectedCategory === "All" ? "All Articles (Recently Published First)" : `${selectedCategory} Articles`}
+                {selectedCategory === "All"
+                  ? "All Articles (Recently Published First)"
+                  : `${selectedCategory} Articles`}
               </h3>
               <span className="text-xs text-muted-foreground font-medium">
                 Showing {filteredBlogs.length} articles
@@ -240,8 +289,17 @@ function BlogIndex() {
             {/* Grid of articles */}
             {filteredBlogs.length === 0 ? (
               <div className="text-center py-16 bg-white rounded-2xl border space-y-3">
-                <p className="text-muted-foreground text-sm font-medium">No articles found matching your criteria.</p>
-                <Button variant="outline" size="sm" onClick={() => { setSelectedCategory("All"); setSearchQuery(""); }}>
+                <p className="text-muted-foreground text-sm font-medium">
+                  No articles found matching your criteria.
+                </p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setSelectedCategory("All");
+                    setSearchQuery("");
+                  }}
+                >
                   Clear Filters
                 </Button>
               </div>
@@ -299,7 +357,8 @@ function BlogIndex() {
                           size="sm"
                           className="w-full text-xs font-bold justify-between group-hover:text-primary p-0"
                         >
-                          Read Guide <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
+                          Read Guide{" "}
+                          <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
                         </Button>
                       </Link>
                     </CardFooter>
@@ -315,21 +374,22 @@ function BlogIndex() {
                   Virtual Tour Services in India
                 </h3>
                 <p className="text-muted-foreground text-xs md:text-sm">
-                  Explore our local 360° publishing and maps optimization services in top business hubs.
+                  Explore our local 360° publishing and maps optimization services in top business
+                  hubs.
                 </p>
               </div>
 
               <div className="flex flex-wrap gap-2.5 justify-center max-w-4xl mx-auto pt-4">
                 {cities.map((city) => (
-                    <Link
-                      key={city.slug}
-                      to="/$slug/"
-                      params={{ slug: city.slug }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border bg-white text-xs md:text-sm font-semibold text-foreground hover:text-primary hover:border-primary/30 hover:shadow-xs transition-all"
-                    >
-                      <MapPin className="h-3.5 w-3.5 text-primary" /> {city.cityName}
-                    </Link>
-                  ))}
+                  <Link
+                    key={city.slug}
+                    to="/$slug/"
+                    params={{ slug: city.slug }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border bg-white text-xs md:text-sm font-semibold text-foreground hover:text-primary hover:border-primary/30 hover:shadow-xs transition-all"
+                  >
+                    <MapPin className="h-3.5 w-3.5 text-primary" /> {city.cityName}
+                  </Link>
+                ))}
               </div>
             </div>
           </div>
